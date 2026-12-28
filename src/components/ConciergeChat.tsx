@@ -2,15 +2,22 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
+import { ConciergeMarkdown } from "@/components/ConciergeMarkdown";
+import { FloorplanCard, ProjectionCard } from "@/components/ConciergeAttachments";
+import type { ConciergeApiResponse, ConciergeAttachment } from "@/lib/concierge-types";
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
-
-type ConciergeResponse = {
-  ok?: boolean;
-  reply?: string;
-  requiresLeadUnlock?: boolean;
-  error?: string;
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+  attachments?: ConciergeAttachment[];
 };
+
+const SUGGESTIONS = [
+  "Show me floor plans",
+  "Show me the 1 Bedroom Villa floor plan",
+  "Share Davidson projections",
+  "How much is unit 507?",
+];
 
 export function ConciergeChat() {
   const [open, setOpen] = useState(false);
@@ -18,8 +25,13 @@ export function ConciergeChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      content:
-        "Welcome to the Beachmaker Concierge. Ask about fee-simple ownership, amenities, Madeira Beach, or unlock current pricing and Davidson projections with your contact details.",
+      content: [
+        "Welcome to the Beachmaker Concierge.",
+        "",
+        "Ask about fee-simple ownership, amenities, Madeira Beach, or floor plans anytime.",
+        "",
+        "Unlock with your contact details to view current pricing and Davidson Hospitality Group projections.",
+      ].join("\n"),
     },
   ]);
   const [unlocked, setUnlocked] = useState(false);
@@ -44,7 +56,7 @@ export function ConciergeChat() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: question, unlocked: nextUnlocked }),
       });
-      const data = (await response.json()) as ConciergeResponse;
+      const data = (await response.json()) as ConciergeApiResponse;
       if (data.requiresLeadUnlock) {
         setPendingQuestion(question);
         setShowUnlock(true);
@@ -55,11 +67,19 @@ export function ConciergeChat() {
             content:
               data.reply ||
               "I can share current unit pricing, reservation deposit math, and Davidson Hospitality Group's third-party projections right here once you share your name, email, and phone below.",
+            attachments: data.attachments,
           },
         ]);
         return;
       }
-      setMessages((prev) => [...prev, { role: "assistant", content: data.reply || "Please try again." }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: data.reply || "Please try again.",
+          attachments: data.attachments,
+        },
+      ]);
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -75,6 +95,12 @@ export function ConciergeChat() {
     const question = input.trim();
     if (!question || busy) return;
     setInput("");
+    setMessages((prev) => [...prev, { role: "user", content: question }]);
+    await ask(question);
+  }
+
+  async function sendSuggestion(question: string) {
+    if (busy) return;
     setMessages((prev) => [...prev, { role: "user", content: question }]);
     await ask(question);
   }
@@ -106,7 +132,10 @@ export function ConciergeChat() {
       if (question) {
         setMessages((prev) => [
           ...prev,
-          { role: "assistant", content: "Thank you — pricing and projections are unlocked for this session." },
+          {
+            role: "assistant",
+            content: "Thank you — pricing and projections are unlocked for this session.",
+          },
         ]);
         await ask(question, true);
       }
@@ -130,7 +159,7 @@ export function ConciergeChat() {
 
       {open ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-[90] flex h-[min(92vh,720px)] flex-col border border-[#94795D]/40 bg-[#E7E0D0] text-[#1D252D] md:inset-x-auto md:right-8 md:bottom-8 md:h-[min(80vh,680px)] md:w-[420px]"
+          className="fixed inset-x-0 bottom-0 z-[90] flex h-[min(92vh,760px)] flex-col border border-[#94795D]/40 bg-[#E7E0D0] text-[#1D252D] md:inset-x-auto md:right-8 md:bottom-8 md:h-[min(84vh,720px)] md:w-[440px]"
           role="dialog"
           aria-modal="true"
           aria-label="Beachmaker Concierge"
@@ -152,21 +181,41 @@ export function ConciergeChat() {
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {messages.map((message, index) => (
-              <div
-                key={`${message.role}-${index}`}
-                className={`max-w-[92%] whitespace-pre-wrap px-3 py-2 text-sm leading-6 ${
-                  message.role === "user"
-                    ? "ml-auto bg-[#1D252D] text-[#E7E0D0]"
-                    : "bg-white/55 text-[#1D252D]"
-                }`}
-                data-concierge-msg={message.role}
-              >
-                {message.content}
+              <div key={`${message.role}-${index}`} className="space-y-2">
+                <div
+                  className={`max-w-[95%] px-3 py-2.5 ${
+                    message.role === "user"
+                      ? "ml-auto bg-[#1D252D] text-[#E7E0D0]"
+                      : "bg-white/55 text-[#1D252D]"
+                  }`}
+                  data-concierge-msg={message.role}
+                >
+                  {message.role === "assistant" ? (
+                    <ConciergeMarkdown content={message.content} />
+                  ) : (
+                    <p className="text-sm leading-6">{message.content}</p>
+                  )}
+                </div>
+                {message.attachments?.length ? (
+                  <div className="max-w-[95%] space-y-2.5" data-concierge-attachments>
+                    {message.attachments.map((attachment) =>
+                      attachment.kind === "floorplan" ? (
+                        <FloorplanCard key={attachment.id} plan={attachment} />
+                      ) : (
+                        <ProjectionCard key={attachment.id} doc={attachment} />
+                      ),
+                    )}
+                  </div>
+                ) : null}
               </div>
             ))}
 
             {showUnlock ? (
-              <form onSubmit={onUnlock} className="space-y-3 border border-[#94795D]/40 bg-white/70 p-3" data-concierge-unlock>
+              <form
+                onSubmit={onUnlock}
+                className="space-y-3 border border-[#94795D]/40 bg-white/70 p-3"
+                data-concierge-unlock
+              >
                 <p className="text-[11px] uppercase tracking-[0.16em] text-[#94795D]">Unlock pricing</p>
                 <input
                   className="w-full border border-[#1D252D]/20 bg-transparent px-3 py-2 text-sm"
@@ -199,6 +248,23 @@ export function ConciergeChat() {
               </form>
             ) : null}
             <div ref={endRef} />
+          </div>
+
+          <div className="border-t border-[#1D252D]/10 px-3 pt-2">
+            <div className="flex gap-1.5 overflow-x-auto pb-2">
+              {SUGGESTIONS.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => sendSuggestion(suggestion)}
+                  className="shrink-0 border border-[#94795D]/45 bg-white/40 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.1em] text-[#1D252D] disabled:opacity-50"
+                  data-concierge-chip
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
           </div>
 
           <form onSubmit={onSend} className="border-t border-[#1D252D]/15 p-3">

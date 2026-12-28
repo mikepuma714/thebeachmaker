@@ -3,7 +3,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
-import { buildJeffSmsHref, JEFF_PHONE_DISPLAY, TEXT_DEFAULT_NOTE } from "@/lib/site-contact";
+import {
+  buildTextSmsHref,
+  TEXT_CONTACT_NAME,
+  TEXT_DEFAULT_NOTE,
+  TEXT_PHONE_DISPLAY,
+} from "@/lib/site-contact";
 
 type Props = {
   open: boolean;
@@ -61,7 +66,7 @@ export function TextWithUsModal({ open, onClose }: Props) {
     }
 
     setStatus("submitting");
-    const href = buildJeffSmsHref(note, fullName);
+    const href = buildTextSmsHref(note, fullName);
     try {
       await fetch("/api/leads", {
         method: "POST",
@@ -91,21 +96,10 @@ export function TextWithUsModal({ open, onClose }: Props) {
 
     setSmsHref(href);
     setStatus("done");
-    // Launch Messages immediately on phones/tablets; keep desktop on the
-    // confirmation + QR (sms: often cannot open a composer in desktop Chrome).
-    const mobile =
-      typeof navigator !== "undefined" &&
-      (/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-        window.matchMedia("(pointer: coarse)").matches);
-    if (mobile) {
-      window.setTimeout(() => {
-        window.location.href = href;
-      }, 50);
-    }
   }
 
   const title = useMemo(
-    () => (status === "done" ? "Message Jeff" : "Text With Us"),
+    () => (status === "done" ? `Message ${TEXT_CONTACT_NAME}` : "Text With Us"),
     [status],
   );
 
@@ -142,20 +136,20 @@ export function TextWithUsModal({ open, onClose }: Props) {
         {status === "done" ? (
           <div className="space-y-5" data-text-success>
             <p className="text-sm leading-6 text-[#1D252D]/85">
-              Your note was logged. On mobile or Mac, Messages should open to Jeff at {JEFF_PHONE_DISPLAY}.
-              Prefer scanning from desktop? Use the QR code below.
+              Your note was logged. Prefer scanning from desktop? Use the QR code below to text{" "}
+              {TEXT_CONTACT_NAME} at {TEXT_PHONE_DISPLAY}.
             </p>
             <a
               href={smsHref}
               className="inline-flex bg-[#94795D] px-5 py-3 text-xs uppercase tracking-[0.18em] text-[#E7E0D0]"
             >
-              Open Messages: {JEFF_PHONE_DISPLAY}
+              Open Messages: {TEXT_PHONE_DISPLAY}
             </a>
             {qrDataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={qrDataUrl}
-                alt={`QR code to text Jeff at ${JEFF_PHONE_DISPLAY}`}
+                alt={`QR code to text ${TEXT_CONTACT_NAME} at ${TEXT_PHONE_DISPLAY}`}
                 className="mt-2 h-48 w-48 border border-[#94795D]/30 bg-[#E7E0D0] p-2"
               />
             ) : null}
@@ -226,15 +220,16 @@ export function TextWithUsModal({ open, onClose }: Props) {
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="inline-flex bg-[#94795D] px-5 py-3 text-xs uppercase tracking-[0.18em] text-[#E7E0D0] disabled:opacity-60"
+              className="w-full bg-[#1D252D] px-5 py-3 text-xs uppercase tracking-[0.18em] text-[#E7E0D0] disabled:opacity-60"
             >
-              {status === "submitting" ? "Starting…" : "Start Text with Jeff"}
+              {status === "submitting" ? "Starting…" : `Start Text with ${TEXT_CONTACT_NAME}`}
             </button>
-            <div className="border-t border-[#1D252D]/15 pt-4">
-              <ComplianceNotice tone="form" />
-            </div>
           </form>
         )}
+
+        <div className="mt-6 border-t border-[#1D252D]/15 pt-4">
+          <ComplianceNotice tone="form" />
+        </div>
       </div>
     </div>
   );

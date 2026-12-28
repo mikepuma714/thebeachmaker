@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useInquiry } from "@/components/InquiryProvider";
 import { TextWithUsModal } from "@/components/TextWithUsModal";
+import { TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 import { NAV } from "@/lib/site";
 
 export function Header() {
@@ -91,10 +92,25 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Mobile: instant native SMS to Mike — no modal. */}
+            <a
+              href={TEXT_INSTANT_SMS_HREF}
+              data-text-with-us
+              data-text-with-us-mobile
+              className={`inline-flex px-3 py-2 text-[11px] uppercase tracking-[0.16em] md:hidden ${
+                light
+                  ? "border border-[#94795D] bg-[#94795D]/20 text-ivory"
+                  : "border border-[#94795D] text-[#1D252D]"
+              }`}
+            >
+              Text With Us
+            </a>
+            {/* Desktop: lead-sheet modal + QR to text Mike. */}
             <button
               type="button"
               onClick={() => setTextOpen(true)}
               data-text-with-us
+              data-text-with-us-desktop
               className={`hidden px-3 py-2 text-[11px] uppercase tracking-[0.16em] md:inline-flex ${
                 light
                   ? "border border-[#94795D] bg-[#94795D]/20 text-ivory hover:bg-[#94795D] hover:text-[#1D252D]"
@@ -143,17 +159,14 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
-              <button
-                type="button"
-                data-text-with-us-mobile
-                onClick={() => {
-                  setMenuFor(null);
-                  setTextOpen(true);
-                }}
-                className="mt-2 border border-[#94795D] px-4 py-3 text-xs uppercase tracking-[0.18em] text-[#1D252D]"
+              <a
+                href={TEXT_INSTANT_SMS_HREF}
+                data-text-with-us-mobile-menu
+                onClick={() => setMenuFor(null)}
+                className="mt-2 border border-[#94795D] px-4 py-3 text-center text-xs uppercase tracking-[0.18em] text-[#1D252D]"
               >
                 Text With Us
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={() => {
