@@ -5,6 +5,7 @@ import type {
   ConciergeFloorplanAttachment,
   ConciergeProjectionAttachment,
 } from "@/lib/concierge-types";
+import { lockPageScroll } from "@/lib/page-scroll-lock";
 
 function FloorplanLightbox({
   plan,
@@ -18,18 +19,28 @@ function FloorplanLightbox({
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1D252D]/92 p-4">
+    <div
+      className="fixed inset-0 z-[120] flex items-center justify-center overscroll-contain bg-[#1D252D]/92 p-4"
+      data-lenis-prevent
+      data-lenis-prevent-wheel
+      data-lenis-prevent-touch
+      data-floorplan-lightbox
+    >
       <button type="button" className="absolute inset-0" aria-label="Dismiss floor plan overlay" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-5xl pointer-events-auto">
+      <div
+        className="relative z-10 w-full max-w-5xl pointer-events-auto overscroll-contain"
+        data-lenis-prevent
+        data-lenis-prevent-wheel
+        data-lenis-prevent-touch
+      >
         <div className="mb-3 flex items-center justify-between gap-3 text-[#E7E0D0]">
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#94795D]">Floor plan</p>
@@ -44,7 +55,12 @@ function FloorplanLightbox({
             Close
           </button>
         </div>
-        <div className="floorplan-surface floorplan-frame max-h-[80vh] overflow-auto p-4 md:p-6">
+        <div
+          className="floorplan-surface floorplan-frame max-h-[80vh] overflow-auto overscroll-contain p-4 md:p-6"
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={plan.imageUrl}
@@ -69,18 +85,29 @@ function ProjectionModal({
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1D252D]/92 p-3 sm:p-6">
+    <div
+      className="fixed inset-0 z-[120] flex items-center justify-center overscroll-contain bg-[#1D252D]/92 p-3 sm:p-6"
+      data-lenis-prevent
+      data-lenis-prevent-wheel
+      data-lenis-prevent-touch
+      data-projection-modal-backdrop
+    >
       <button type="button" className="absolute inset-0" aria-label="Close projection" onClick={onClose} />
-      <div className="relative z-10 max-h-[92vh] w-full max-w-3xl overflow-y-auto border border-[#94795D]/40 bg-[#E7E0D0] text-[#1D252D]">
+      <div
+        className="relative z-10 max-h-[92vh] w-full max-w-3xl overflow-y-auto overscroll-contain border border-[#94795D]/40 bg-[#E7E0D0] text-[#1D252D]"
+        data-lenis-prevent
+        data-lenis-prevent-wheel
+        data-lenis-prevent-touch
+        data-projection-modal
+      >
         <div className="flex items-start justify-between gap-3 bg-[#1D252D] px-5 py-4 text-[#E7E0D0]">
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#94795D]">

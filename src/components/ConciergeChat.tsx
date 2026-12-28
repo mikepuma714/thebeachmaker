@@ -174,11 +174,14 @@ export function ConciergeChat() {
 
       {open ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-[90] flex h-[min(92vh,760px)] flex-col border border-[#94795D]/40 bg-[#E7E0D0] text-[#1D252D] md:inset-x-auto md:right-8 md:bottom-8 md:h-[min(84vh,720px)] md:w-[440px]"
+          className="fixed inset-x-0 bottom-0 z-[90] flex h-[min(92vh,760px)] flex-col overscroll-contain border border-[#94795D]/40 bg-[#E7E0D0] text-[#1D252D] md:inset-x-auto md:right-8 md:bottom-8 md:h-[min(84vh,720px)] md:w-[440px]"
           role="dialog"
           aria-modal="true"
           aria-label="Beachmaker Concierge"
           data-concierge-drawer
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
         >
           <div className="flex items-center justify-between border-b border-[#1D252D]/15 bg-[#1D252D] px-4 py-3 text-[#E7E0D0]">
             <div>
@@ -194,7 +197,13 @@ export function ConciergeChat() {
             </button>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+          <div
+            className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4"
+            data-concierge-messages
+            data-lenis-prevent
+            data-lenis-prevent-wheel
+            data-lenis-prevent-touch
+          >
             {messages.map((message, index) => (
               <div key={`${message.role}-${index}`} className="space-y-2">
                 <div
@@ -346,7 +355,12 @@ export function ConciergeChat() {
                 Send
               </button>
             </div>
-            <div className="mt-3 max-h-24 overflow-y-auto opacity-80">
+            <div
+              className="mt-3 max-h-24 overflow-y-auto overscroll-contain opacity-80"
+              data-lenis-prevent
+              data-lenis-prevent-wheel
+              data-lenis-prevent-touch
+            >
               <ComplianceNotice tone="form" />
             </div>
           </form>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { lockPageScroll } from "@/lib/page-scroll-lock";
 import {
   buildTextSmsHref,
   TEXT_CONTACT_NAME,
@@ -28,11 +29,10 @@ export function TextWithUsModal({ open, onClose, note }: Props) {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [open, onClose]);
 
@@ -73,8 +73,11 @@ export function TextWithUsModal({ open, onClose, note }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[85] flex items-end justify-center bg-[#1D252D]/70 p-4 sm:items-center"
+      className="fixed inset-0 z-[85] flex items-end justify-center overscroll-contain bg-[#1D252D]/70 p-4 sm:items-center"
       role="presentation"
+      data-lenis-prevent
+      data-lenis-prevent-wheel
+      data-lenis-prevent-touch
     >
       <button type="button" className="absolute inset-0 cursor-default" aria-label="Close" onClick={onClose} />
       <div
@@ -82,7 +85,10 @@ export function TextWithUsModal({ open, onClose, note }: Props) {
         aria-modal="true"
         aria-labelledby="text-with-us-title"
         data-text-qr-modal
-        className="relative z-10 w-full max-w-sm border border-[#94795D]/35 bg-[#E7E0D0] p-6 text-[#1D252D] sm:p-7"
+        data-lenis-prevent
+        data-lenis-prevent-wheel
+        data-lenis-prevent-touch
+        className="relative z-10 max-h-[92vh] w-full max-w-sm overflow-y-auto overscroll-contain border border-[#94795D]/35 bg-[#E7E0D0] p-6 text-[#1D252D] sm:p-7"
       >
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>

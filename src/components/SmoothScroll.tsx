@@ -22,6 +22,8 @@ export function SmoothScroll() {
       duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       touchMultiplier: 1.6,
+      // Never hijack wheel/touch that originates inside overlays, drawers, or modals.
+      prevent: (node) => Boolean(node.closest("[data-lenis-prevent]")),
     });
 
     window.__beachmakerLenis = lenis;

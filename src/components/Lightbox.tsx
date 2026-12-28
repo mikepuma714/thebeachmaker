@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect } from "react";
+import { lockPageScroll } from "@/lib/page-scroll-lock";
 
 export type LightboxImage = {
   src: string;
@@ -25,11 +26,10 @@ export function Lightbox({
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlock();
     };
   }, [image, onClose]);
 
@@ -38,18 +38,31 @@ export function Lightbox({
   const floorplan = image.variant === "floorplan";
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-bathysmal/90 p-4">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center overscroll-contain bg-bathysmal/90 p-4"
+      data-lenis-prevent
+      data-lenis-prevent-wheel
+      data-lenis-prevent-touch
+    >
       <button type="button" className="absolute inset-0" aria-label="Close image" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-5xl">
+      <div
+        className="relative z-10 w-full max-w-5xl overscroll-contain"
+        data-lenis-prevent
+        data-lenis-prevent-wheel
+        data-lenis-prevent-touch
+      >
         <div className="mb-3 flex justify-end">
           <button type="button" onClick={onClose} className="text-xs uppercase tracking-[0.16em] text-ivory">
             Close
           </button>
         </div>
         <div
-          className={`relative max-h-[80vh] overflow-auto p-4 md:p-6 ${
+          className={`relative max-h-[80vh] overflow-auto overscroll-contain p-4 md:p-6 ${
             floorplan ? "floorplan-surface floorplan-frame" : "bg-bathysmal-mid"
           }`}
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
         >
           {floorplan ? (
             // Native img keeps mix-blend-mode reliable across browsers.

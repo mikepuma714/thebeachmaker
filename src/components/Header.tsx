@@ -147,7 +147,13 @@ export function Header() {
         </div>
 
         {menuOpen ? (
-          <div id="mobile-nav" className="border-t border-ink/10 bg-linen px-5 py-5 text-ink xl:hidden">
+          <div
+            id="mobile-nav"
+            className="max-h-[min(70vh,520px)] overflow-y-auto overscroll-contain border-t border-ink/10 bg-linen px-5 py-5 text-ink xl:hidden"
+            data-lenis-prevent
+            data-lenis-prevent-wheel
+            data-lenis-prevent-touch
+          >
             <nav className="flex flex-col gap-4" aria-label="Mobile">
               {NAV.map((item) => (
                 <Link
