@@ -15,6 +15,7 @@ export type Article = {
   updatedAt: string;
   author: string;
   category: string;
+  image: string;
   keywords: string[];
   faq: ArticleFaq[];
   body: string;
@@ -114,14 +115,22 @@ function toArticle(filename: string, raw: string): Article | null {
         .filter((item): item is ArticleFaq => item !== null)
     : [];
 
+  const publishedAt =
+    asString(data.datePublished) || asString(data.publishedAt);
+  const updatedAt =
+    asString(data.dateModified) ||
+    asString(data.updatedAt) ||
+    publishedAt;
+
   return {
     title,
     slug,
     description: asString(data.description),
-    publishedAt: asString(data.publishedAt),
-    updatedAt: asString(data.updatedAt) || asString(data.publishedAt),
+    publishedAt,
+    updatedAt,
     author: asString(data.author, "The Beachmaker"),
     category: asString(data.category, "Journal"),
+    image: asString(data.image),
     keywords,
     faq,
     body,

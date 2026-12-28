@@ -11,6 +11,7 @@ import { RenderingExplorer } from "@/components/RenderingExplorer";
 import { ResidencesExplorer } from "@/components/ResidencesExplorer";
 import { ScrollIntro } from "@/components/ScrollIntro";
 import { SectionHeading } from "@/components/SectionHeading";
+import { homepageGraphJsonLd } from "@/lib/seo";
 import {
   DISCLOSURE,
   ENTITY_DEFINITION,
@@ -20,58 +21,14 @@ import {
   OCCUPANCY_DRIVERS,
   OWNERSHIP_PILLARS,
   PROCESS_STEPS,
-  SITE_NAME,
   STAT_STRIP,
   TIMESHARE_COMPARISON,
-  siteUrl,
 } from "@/lib/site";
 
 export default function HomePage() {
-  const organization = {
-    "@context": "https://schema.org",
-    "@type": ["Organization", "Resort"],
-    name: SITE_NAME,
-    description: ENTITY_DEFINITION,
-    url: siteUrl(),
-    logo: `${siteUrl()}/images/brand/logo-full-dark.png`,
-    image: `${siteUrl()}/images/exterior-gulf-side-sunset-hero.webp`,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Madeira Beach",
-      addressRegion: "FL",
-      addressCountry: "US",
-    },
-  };
-
-  const breadcrumb = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl() },
-      { "@type": "ListItem", position: 2, name: "Residences", item: `${siteUrl()}/residences` },
-      { "@type": "ListItem", position: 3, name: "Penthouses", item: `${siteUrl()}/penthouses` },
-      { "@type": "ListItem", position: 4, name: "Inquire", item: `${siteUrl()}/inquire` },
-    ],
-  };
-
-  const faq = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQS.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  };
-
   return (
     <>
-      <JsonLd data={organization} />
-      <JsonLd data={breadcrumb} />
-      <JsonLd data={faq} />
+      <JsonLd data={homepageGraphJsonLd(FAQS)} />
       <ScrollIntro />
       <div id="after-intro" tabIndex={-1} className="scroll-mt-24" />
 
@@ -128,6 +85,20 @@ export default function HomePage() {
                 <p className="mt-4 text-sm leading-7 text-ivory/78">{pillar.body}</p>
               </article>
             ))}
+          </div>
+          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs uppercase tracking-[0.18em] text-champagne">
+            <Link href="/condo-hotel-ownership" className="hover:text-goldsands">
+              Condo-hotel ownership guide
+            </Link>
+            <Link href="/investment-financing" className="hover:text-goldsands">
+              Investing & financing
+            </Link>
+            <Link href="/1031-exchange" className="hover:text-goldsands">
+              1031 exchange
+            </Link>
+            <Link href="/madeira-beach-short-term-rentals" className="hover:text-goldsands">
+              Madeira Beach STRs
+            </Link>
           </div>
         </div>
       </section>
@@ -338,9 +309,14 @@ export default function HomePage() {
               </article>
             ))}
           </div>
-          <Link href="/area" className="mt-10 inline-block text-xs uppercase tracking-[0.18em] text-bronze">
-            Explore the area
-          </Link>
+          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs uppercase tracking-[0.18em] text-bronze">
+            <Link href="/area" className="hover:text-ink">
+              Explore the area
+            </Link>
+            <Link href="/madeira-beach-short-term-rentals" className="hover:text-ink">
+              Madeira Beach & short-term rentals
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -350,6 +326,9 @@ export default function HomePage() {
           <div className="mt-10">
             <FaqList items={FAQS} />
           </div>
+          <Link href="/faq" className="mt-10 inline-block text-xs uppercase tracking-[0.18em] text-bronze">
+            Open the full FAQ hub
+          </Link>
         </div>
       </section>
 

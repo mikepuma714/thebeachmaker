@@ -2,10 +2,11 @@
 title: Owning at The Beachmaker in Madeira Beach
 slug: owning-at-the-beachmaker-madeira-beach
 description: A buyer-first guide to The Beachmaker, Autograph Collection Residences in Madeira Beach — Residences, Private Penthouse homes, Founders Club, Autograph Collection management, amenities, and the path to ownership.
-publishedAt: 2026-12-28
-updatedAt: 2026-12-28
+datePublished: 2026-12-28
+dateModified: 2026-12-28
 author: The Beachmaker
 category: Ownership
+image: /images/exterior-gulf-side-sunset-hero.webp
 keywords: [The Beachmaker, Madeira Beach, Autograph Collection Residences, Founders Club, Private Penthouse Residences, John's Pass, hands-off ownership]
 faq:
   - question: What does ownership at The Beachmaker include?

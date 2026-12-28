@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
         destination: "/penthouses",
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.thebeachmaker.com" }],
+        destination: "https://thebeachmaker.com/:path*",
+        permanent: true,
+      },
     ];
   },
   turbopack: {

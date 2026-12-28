@@ -18,8 +18,19 @@ Cozina three-meal restaurant & exhibition pizza kitchen; Bom Bom Pool Bar; Archi
 ## Founders Club
 Earliest owners may receive first selection of premier Residences, a luxury furniture package, and full amenity access.
 
+## Public guides (SEO / AEO)
+- /condo-hotel-ownership — Condo-hotel ownership & rental program
+- /residences — Residences & floor plans (no public price list)
+- /investment-financing — Investing & financing overview (not advice)
+- /1031-exchange — 1031 exchange educational overview
+- /faq — FAQ hub
+- /madeira-beach-short-term-rentals — Madeira Beach & managed ownership
+- /insights — Editorial insights (auto-published from content/articles/)
+- /articles — Legacy journal URL (same articles as /insights)
+
 ## Important
-Pricing, deposits, revenue splits, and timing are confirmed with the sales team and Florida offering documents (§718.503). Oral representations cannot be relied upon.
+Current pricing, construction schedule, owner program economics, and third-party projections are confirmed with the Beachmaker Concierge or sales team — not published as hardcoded figures on static public pages. Florida offering documents (§718.503) control. Oral representations cannot be relied upon.
 
 Site: https://thebeachmaker.com
 Sitemap: https://thebeachmaker.com/sitemap.xml
+Robots: https://thebeachmaker.com/robots.txt

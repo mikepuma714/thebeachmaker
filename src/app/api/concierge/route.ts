@@ -176,7 +176,7 @@ function publicReply(message: string): string {
   }
   if (/penthouse/i.test(message) && wantsFloorPlan(message)) {
     return [
-      "Private Penthouse Residences (**801–810**) are bespoke Level 8 homes — floor plans are reviewed privately with the sales team.",
+      "Private Penthouse Residences (**801–810**) are bespoke floor-8 homes — floor plans are reviewed privately with the sales team.",
       "",
       "- Typical footprints span roughly **2,178–3,099 SF AC** with generous terraces",
       "- Unlimited personal use / full-time living where permitted",

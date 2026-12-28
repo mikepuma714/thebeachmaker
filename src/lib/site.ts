@@ -15,7 +15,7 @@ export const NAV = [
   { href: "/#floor-plans", label: "Floor Plans" },
   { href: "/#amenities", label: "Amenities" },
   { href: "/#area", label: "Area" },
-  { href: "/articles", label: "Articles" },
+  { href: "/insights", label: "Insights" },
 ] as const;
 
 export const INTERESTS = [

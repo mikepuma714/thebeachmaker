@@ -45,8 +45,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/exterior-gulf-side-sunset-hero.webp",
-        width: 1600,
-        height: 900,
+        width: 1200,
+        height: 630,
         alt: "Gulf-side sunset view of The Beachmaker Residences in Madeira Beach",
       },
     ],
