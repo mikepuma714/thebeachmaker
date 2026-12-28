@@ -71,9 +71,6 @@ export function Lightbox({
             />
           )}
         </div>
-        {image.caption ? (
-          <p className="mt-3 text-center text-sm tracking-wide text-ivory/85">{image.caption}</p>
-        ) : null}
       </div>
     </div>
   );

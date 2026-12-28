@@ -6,7 +6,7 @@ import { InquiryModal } from "@/components/InquiryModal";
 import { InquiryProvider } from "@/components/InquiryProvider";
 import { JsonLd } from "@/components/JsonLd";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { SITE_NAME, siteUrl } from "@/lib/site";
+import { ENTITY_DEFINITION, SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const baskerville = Libre_Baskerville({
@@ -29,25 +29,24 @@ export const metadata: Metadata = {
     default: "The Beachmaker, Autograph Collection Residences | Madeira Beach",
     template: "%s | The Beachmaker",
   },
-  description:
-    "The Beachmaker, Autograph Collection Residences in Madeira Beach, Florida. 161 exclusive Residences and 10 Level 8 private homes — deeded ownership with Autograph Collection hotel management outside personal stays.",
+  description: ENTITY_DEFINITION,
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "The Beachmaker, Autograph Collection Residences",
     description:
-      "161 exclusive residences and 10 Level 8 private homes in Madeira Beach, Florida. The glamour of your everyday.",
+      "161 fee-simple Resort Residences with 90 personal-use days and Autograph Collection hotel management, plus 10 Private Penthouse Residences in Madeira Beach — one mile from John's Pass.",
     url: "/",
     siteName: SITE_NAME,
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: "/images/hero-poster.webp",
-        width: 1920,
-        height: 1080,
-        alt: "Golden-hour aerial of The Beachmaker resort from the Gulf side at sunset",
+        url: "/images/exterior-gulf-side-sunset-hero.webp",
+        width: 1600,
+        height: 900,
+        alt: "Gulf-side sunset view of The Beachmaker Residences in Madeira Beach",
       },
     ],
   },
@@ -55,8 +54,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "The Beachmaker, Autograph Collection Residences",
     description:
-      "161 exclusive residences and 10 Level 8 private homes in Madeira Beach, Florida.",
-    images: ["/images/hero-poster.webp"],
+      "161 fee-simple Resort Residences and 10 Private Penthouse Residences in Madeira Beach, Florida.",
+    images: ["/images/exterior-gulf-side-sunset-hero.webp"],
   },
   robots: {
     index: true,
@@ -67,10 +66,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const organization = {
     "@context": "https://schema.org",
-    "@type": ["Organization", "RealEstateAgent"],
+    "@type": ["Organization", "Resort"],
     name: SITE_NAME,
     url: siteUrl(),
     logo: `${siteUrl()}/images/brand/logo-full-dark.png`,
+    description: ENTITY_DEFINITION,
     areaServed: "Madeira Beach, FL",
   };
 

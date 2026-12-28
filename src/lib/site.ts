@@ -107,16 +107,16 @@ export const OCCUPANCY_DRIVERS = [
 
 export const HERITAGE = {
   johnsPass: {
-    title: "John's Pass",
-    body: "The pass itself owes its name to legend and storm. After the Great Gale of 1848 reshaped the barrier islands, former pirate and sponge fisherman John Levique was among the first to navigate the new cut—giving the channel the name John's Pass.",
+    title: "John's Pass Village & Boardwalk",
+    body: "Carved by a hurricane on September 27, 1848, the pass took its name from pirate John Levique, who made the first passage. Today it is a historic turn-of-the-century fishing village and Pinellas County’s #1 tourist attraction — 100+ merchants, waterfront dining, a fishing fleet, dolphin and shelling tours, and boating — just one mile from The Beachmaker.",
   },
   madeiraFounding: {
-    title: "Madeira Beach founding",
-    body: "Developer Walter Mitchell and coastal pioneer John Archibald famously wagered a chess match for naming rights on the island’s bridge. Mitchell prevailed, and the Mitchell Bridge still links Madeira Beach to the mainland while honoring that friendly contest.",
+    title: "Madeira Beach’s 1920s founding",
+    body: "Named after the Portuguese island of Madeira (“wood”) for its wooded mangrove shoreline, Madeira Beach was pioneered by 1920s developers Noel Mitchell and Alfred Archibald. Their friendly chess-match gamble named the iconic Mitchell Bridge — Mitchell named it; Archibald drove the first vehicle across — before they opened a casino, bath house, and restaurant for friends and family.",
   },
   townCenter: {
-    title: "Madeira Beach Town Center",
-    body: "Art Deco–influenced streetscapes frame a three-acre public park at the heart of Town Center. A third-floor pedestrian bridge carries residents and guests over Gulf Boulevard to the sand, while Archibald Memorial Park remembers the community’s early champions.",
+    title: "Madeira Beach’s new Town Center",
+    body: "Modern Art Deco architecture with a casual beach vibe sits on a triangular block between downtown Madeira and Archibald Memorial Park, anchored by a 3-acre public ground-level park and a 3rd-floor pedestrian bridge that leads directly to the Gulf beach.",
   },
 } as const;
 
@@ -429,12 +429,6 @@ export const PENTHOUSE_HIGHLIGHTS = [
     body: "Whitewashed Driftwood, Forest Storm, and Sand Comber — full interior narratives for living, kitchen & bar, primary bedroom, and primary bath.",
   },
 ] as const;
-
-/** @deprecated Import PENTHOUSE_UNITS — retained for existing components */
-export const LEVEL8_UNITS = PENTHOUSE_UNITS;
-
-/** @deprecated Import PENTHOUSE_HIGHLIGHTS — retained for existing components */
-export const LEVEL8_HIGHLIGHTS = PENTHOUSE_HIGHLIGHTS;
 
 export const SCHEMES = [
   {
@@ -830,16 +824,16 @@ export const RESIDENCE_SUMMARY = {
     {
       id: "63028",
       aspect: "1461 / 1080",
-      label: "Gulf elevation",
+      label: "Gulf-Side & Pool Elevation",
       detail:
-        "Interactive Gulf-front elevation highlighting Resort Residence floors, pool terrace, and Private Penthouse Residences.",
+        "79 residences on floors 4–7 plus 10 amenities — interactive Gulf-front and pool elevation with Private Penthouse Residences above.",
     },
     {
       id: "63019",
       aspect: "1448 / 1080",
-      label: "Town Center elevation",
+      label: "Street-Front Elevation",
       detail:
-        "Interactive street-front elevation at Madeira Beach Town Center with porte cochere and pedestrian bridge context.",
+        "82 residences on floors 4–7 plus 8 amenities — interactive street-front elevation at Madeira Beach Town Center.",
     },
   ],
 } as const;
@@ -863,7 +857,7 @@ export const FAQS = [
   {
     question: "What supports occupancy and long-term demand?",
     answer:
-      "Finite inventory—only 161 Resort Residences and 10 Private Penthouse Residences—pairs with Marriott Bonvoy distribution, on-site dining and dual pools, Town Center park and pedestrian bridge access, and proximity to John's Pass Village, which draws roughly four million visitors annually.",
+      "Finite inventory—only 161 Resort Residences and 10 Private Penthouse Residences—pairs with Marriott Bonvoy distribution, on-site dining and dual pools, Town Center park and pedestrian beach bridge access, and proximity to John's Pass Village, which draws roughly four million visitors annually to Madeira Beach.",
   },
   {
     question: "Can purchasers use a 1031 exchange or Rev. Proc. 2008-16?",

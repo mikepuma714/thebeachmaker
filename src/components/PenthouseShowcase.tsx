@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Lightbox, type LightboxImage } from "@/components/Lightbox";
-import { LEVEL8_HIGHLIGHTS, LEVEL8_UNITS, SCHEMES } from "@/lib/site";
+import { PENTHOUSE_HIGHLIGHTS, PENTHOUSE_UNITS, SCHEMES } from "@/lib/site";
 
-export function Level8Showcase() {
+export function PenthouseShowcase() {
   const [schemeId, setSchemeId] = useState<(typeof SCHEMES)[number]["id"]>("A");
   const [roomId, setRoomId] = useState<string>("living-room");
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null);
@@ -14,14 +14,14 @@ export function Level8Showcase() {
 
   return (
     <div>
-      <div className="grid gap-6 border border-bronze/25 bg-linen p-6 md:grid-cols-5 md:gap-0 md:p-0">
-        {LEVEL8_HIGHLIGHTS.map((item, index) => (
+      <div className="grid gap-6 border border-bronze/25 bg-linen p-6 md:grid-cols-3 md:gap-0 md:p-0 lg:grid-cols-6">
+        {PENTHOUSE_HIGHLIGHTS.map((item, index) => (
           <div
             key={item.title}
-            className={`md:px-5 md:py-6 ${index > 0 ? "border-t border-bronze/20 md:border-l md:border-t-0" : ""}`}
+            className={`md:px-4 md:py-6 ${index > 0 ? "border-t border-bronze/20 md:border-l md:border-t-0" : ""}`}
           >
             <p className="text-[11px] uppercase tracking-[0.16em] text-bronze">0{index + 1}</p>
-            <h3 className="mt-2 font-serif text-lg text-ink md:text-xl">{item.title}</h3>
+            <h3 className="mt-2 font-serif text-lg text-ink">{item.title}</h3>
             <p className="mt-2 text-sm leading-6 text-ink-soft">{item.body}</p>
           </div>
         ))}
@@ -38,10 +38,8 @@ export function Level8Showcase() {
               setSchemeId(item.id);
               setRoomId("living-room");
             }}
-            className={`border px-4 py-2 text-[11px] uppercase tracking-[0.16em] transition-colors ${
-              schemeId === item.id
-                ? "border-ink bg-ink text-ivory"
-                : "border-ink/20 text-ink hover:border-bronze"
+            className={`border px-4 py-2 text-[11px] uppercase tracking-[0.16em] ${
+              schemeId === item.id ? "border-ink bg-ink text-ivory" : "border-ink/20 text-ink"
             }`}
           >
             {item.name}
@@ -53,22 +51,16 @@ export function Level8Showcase() {
         <button
           type="button"
           className="relative block aspect-[3/2] w-full overflow-hidden bg-pebble"
-          onClick={() => setLightbox({ ...room, variant: "photo", caption: `${scheme.name} · ${room.label}` })}
+          onClick={() => setLightbox({ ...room, variant: "photo" })}
         >
-          <Image
-            src={room.src}
-            alt={room.alt}
-            fill
-            sizes="(min-width: 1024px) 60vw, 100vw"
-            className="object-cover"
-          />
+          <Image src={room.src} alt={room.alt} fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
         </button>
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-bronze">Design Poole Interior</p>
           <h3 className="mt-2 font-serif text-3xl italic text-ink">{scheme.name}</h3>
           <p className="mt-3 text-sm leading-7 text-ink-soft">
-            Four compositions for each Level 8 interior scheme: living room, kitchen and bar, primary bedroom, and
-            primary bath. Renderings are artist&apos;s conceptions.
+            Four compositions for each Private Penthouse Residence interior scheme. Renderings are artist&apos;s
+            conceptions.
           </p>
           <div className="mt-6 grid grid-cols-2 gap-3">
             {scheme.rooms.map((item) => (
@@ -76,9 +68,7 @@ export function Level8Showcase() {
                 key={item.id}
                 type="button"
                 onClick={() => setRoomId(item.id)}
-                className={`border p-2 text-left transition-colors ${
-                  roomId === item.id ? "border-bronze" : "border-ink/15 hover:border-bronze/50"
-                }`}
+                className={`border p-2 text-left ${roomId === item.id ? "border-bronze" : "border-ink/15"}`}
               >
                 <span className="relative block aspect-[4/3] overflow-hidden bg-pebble">
                   <Image src={item.src} alt={item.alt} fill sizes="20vw" className="object-cover" />
@@ -93,11 +83,10 @@ export function Level8Showcase() {
       <div className="mt-14 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-bronze">Units 801–810</p>
-          <h3 className="mt-2 font-serif text-3xl text-ink">Level 8 Residences</h3>
+          <h3 className="mt-2 font-serif text-3xl text-ink">Private Penthouse Residences</h3>
           <p className="mt-3 text-sm leading-7 text-ink-soft">
-            Square footages below are taken from the Level 8 unit diagram and confirmed by PEACE Architecture,
-            Architect of Record. Dimensions are approximate. Bedroom counts, bath counts, balcony areas, and exposures
-            are confirmed in the offering documents.
+            Square footages below are taken from the penthouse unit diagram and confirmed by PEACE Architecture,
+            Architect of Record. Dimensions are approximate.
           </p>
           <table className="mt-6 w-full border-collapse text-sm">
             <thead>
@@ -107,7 +96,7 @@ export function Level8Showcase() {
               </tr>
             </thead>
             <tbody>
-              {LEVEL8_UNITS.map((unit) => (
+              {PENTHOUSE_UNITS.map((unit) => (
                 <tr key={unit.unit} className="border-b border-ink/10">
                   <td className="py-3 text-ink">Unit {unit.unit}</td>
                   <td className="py-3 text-ink-soft">{unit.sf} SF</td>
@@ -121,19 +110,18 @@ export function Level8Showcase() {
           className="floorplan-surface floorplan-frame p-3"
           onClick={() =>
             setLightbox({
-              src: "/images/level-8-unit-type-diagram.png",
-              alt: "Level 8 Residence diagram for Units 801 through 810 at The Beachmaker",
+              src: "/images/penthouse-unit-type-diagram.png",
+              alt: "Private Penthouse Residence diagram for Units 801 through 810 at The Beachmaker",
               width: 2560,
               height: 1440,
               variant: "floorplan",
-              caption: "Level 8 · Units 801–810",
             })
           }
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/level-8-unit-type-diagram.png"
-            alt="Level 8 Residence diagram for Units 801 through 810 at The Beachmaker"
+            src="/images/penthouse-unit-type-diagram.png"
+            alt="Private Penthouse Residence diagram for Units 801 through 810 at The Beachmaker"
             width={2560}
             height={1440}
             className="floorplan-blend h-auto w-full"

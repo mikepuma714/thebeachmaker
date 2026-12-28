@@ -46,7 +46,9 @@ export function ScrollIntro() {
   const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const pinTriggerRef = useRef<ScrollTrigger | null>(null);
   const [scrub, setScrub] = useState(false);
+  const [framesReady, setFramesReady] = useState(false);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,7 +64,10 @@ export function ScrollIntro() {
   }, []);
 
   useEffect(() => {
-    if (!scrub) return;
+    if (!scrub) {
+      setFramesReady(false);
+      return;
+    }
     const section = sectionRef.current;
     const pin = pinRef.current;
     const canvas = canvasRef.current;
@@ -129,6 +134,11 @@ export function ScrollIntro() {
 
     async function preload() {
       await loadFrame(0);
+      if (cancelled) return;
+      resize();
+      paint(0);
+      setFramesReady(true);
+
       const queue = FRAMES.map((_, index) => index).filter((index) => index !== 0);
       const workers = Array.from({ length: 4 }, async () => {
         while (queue.length && !cancelled) {
@@ -138,63 +148,65 @@ export function ScrollIntro() {
         }
       });
       await Promise.all(workers);
+      if (!cancelled) paint(pinTriggerRef.current?.progress ?? 0);
     }
 
     resize();
-    paint(0);
     window.addEventListener("resize", resize);
 
     const ctx = gsap.context(() => {
       const lines = copyRef.current?.querySelectorAll<HTMLElement>("[data-intro-line]");
       if (lines?.length) {
-        gsap.set(lines, { yPercent: 110 });
+        gsap.set(lines, { yPercent: 100 });
         gsap.to(lines, {
           yPercent: 0,
           duration: 1,
           ease: "power3.out",
           stagger: 0.08,
-          scrollTrigger: {
-            trigger: section,
-            start: "top 70%",
-            toggleActions: "play none none reverse",
-          },
+          delay: 0.15,
         });
       }
 
-      ScrollTrigger.create({
+      pinTriggerRef.current = ScrollTrigger.create({
         trigger: section,
         start: "top top",
         end: "bottom bottom",
         pin: pin,
         scrub: true,
-        onUpdate: (self) => paint(self.progress),
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          paint(self.progress);
+          if (copyRef.current) {
+            const fade = self.progress > 0.9 ? 1 - (self.progress - 0.9) / 0.1 : 1;
+            copyRef.current.style.opacity = String(Math.max(0, fade));
+          }
+        },
       });
     }, section);
 
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(() => {
-          if (!cancelled) void preload();
-        }, { timeout: 900 })
-      : window.setTimeout(() => {
-          if (!cancelled) void preload();
-        }, 250);
+    void preload();
 
     return () => {
       cancelled = true;
+      pinTriggerRef.current = null;
       ctx.revert();
       window.removeEventListener("resize", resize);
-      if (window.cancelIdleCallback && typeof idle === "number") {
-        window.cancelIdleCallback(idle);
-      } else {
-        window.clearTimeout(idle);
-      }
+      setFramesReady(false);
     };
   }, [scrub]);
 
   function skipIntro() {
-    const target = document.getElementById("after-intro");
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    target?.focus();
+    const section = sectionRef.current;
+    if (!section) return;
+    const targetTop = section.offsetTop + section.offsetHeight + 8;
+    const lenis = window.__beachmakerLenis;
+    if (lenis) {
+      lenis.scrollTo(targetTop, { immediate: true });
+    } else {
+      window.scrollTo({ top: targetTop, behavior: "auto" });
+    }
+    const after = document.getElementById("after-intro");
+    after?.focus({ preventScroll: true });
   }
 
   return (
@@ -206,16 +218,20 @@ export function ScrollIntro() {
           fill
           priority
           sizes="100vw"
-          className={`object-cover ${scrub ? "opacity-0" : ""}`}
+          className={`object-cover transition-opacity duration-500 ${scrub && framesReady ? "opacity-0" : "opacity-100"}`}
         />
         {scrub ? (
-          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+          <canvas
+            ref={canvasRef}
+            className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${framesReady ? "opacity-100" : "opacity-0"}`}
+            aria-hidden="true"
+          />
         ) : null}
         <div className="scrim-editorial absolute inset-0" />
 
         <div
           ref={copyRef}
-          className="relative z-10 flex h-full flex-col justify-end px-5 pb-16 pt-32 md:px-12 md:pb-20 md:pt-40"
+          className="relative z-10 flex h-full flex-col justify-end px-5 pb-14 pt-28 md:px-12 md:pb-20 md:pt-36"
         >
           <p
             data-intro-line

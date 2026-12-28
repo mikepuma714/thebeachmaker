@@ -5,10 +5,11 @@ import { siteUrl } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const articles = await getArticles();
+  const lastmod = new Date("2026-12-28");
   const routes = [
     "",
     "/residences",
-    "/level-8",
+    "/penthouses",
     "/floor-plans",
     "/amenities",
     "/area",
@@ -20,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...routes.map((route) => ({
       url: `${base}${route || "/"}`,
-      lastModified: new Date("2026-12-28"),
+      lastModified: lastmod,
       changeFrequency: "weekly" as const,
       priority: route === "" ? 1 : 0.7,
     })),

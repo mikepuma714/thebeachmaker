@@ -42,14 +42,14 @@ export function ResidencesExplorer({ showFloorPlans = true }: { showFloorPlans?:
 
       {levelEight ? (
         <div className="mt-8 border border-bronze/30 bg-linen-deep/50 p-6 md:p-8">
-          <p className="text-xs uppercase tracking-[0.18em] text-bronze">Level 8</p>
-          <h3 className="mt-3 font-serif text-3xl text-ink">Private Residences, Units 801–810</h3>
+          <p className="text-xs uppercase tracking-[0.18em] text-bronze">Penthouses</p>
+          <h3 className="mt-3 font-serif text-3xl text-ink">Private Penthouse Residences, Units 801–810</h3>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-ink-soft">
-            Level 8 is reserved for ten private homes — 2,180–2,986 SF interiors with balconies up to 1,474 SF,
-            Design Poole schemes, and Wolf / Cove / Kohler / Electrolux finishes.
+            Ten Private Penthouse Residences with unlimited personal use — 2,180–2,986 SF interiors with balconies up
+            to 1,474 SF, Design Poole schemes, and Wolf / Cove / Kohler / Electrolux finishes.
           </p>
-          <Link href="/#level-8" className="mt-5 inline-block text-xs uppercase tracking-[0.18em] text-bronze">
-            View Level 8
+          <Link href="/#penthouses" className="mt-5 inline-block text-xs uppercase tracking-[0.18em] text-bronze">
+            View Penthouses
           </Link>
         </div>
       ) : (
@@ -132,8 +132,7 @@ export function ResidencesExplorer({ showFloorPlans = true }: { showFloorPlans?:
                         onClick={() =>
                           setLightbox({
                             ...plan,
-                            variant: "floorplan",
-                            caption: plan.label,
+                            variant: "floorplan"
                           })
                         }
                       >
@@ -161,8 +160,7 @@ export function ResidencesExplorer({ showFloorPlans = true }: { showFloorPlans?:
                             onClick={() =>
                               setLightbox({
                                 ...plan,
-                                variant: "floorplan",
-                                caption: plan.label,
+                                variant: "floorplan"
                               })
                             }
                             className="text-left text-xs uppercase tracking-[0.16em] text-bronze underline-offset-4 hover:underline"

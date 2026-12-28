@@ -1,15 +1,15 @@
 ---
 title: Owning at The Beachmaker in Madeira Beach
 slug: owning-at-the-beachmaker-madeira-beach
-description: A buyer-first guide to The Beachmaker, Autograph Collection Residences in Madeira Beach — Residences, Level 8 private homes, Founders Club, Autograph Collection management, amenities, and the path to ownership.
+description: A buyer-first guide to The Beachmaker, Autograph Collection Residences in Madeira Beach — Residences, Private Penthouse homes, Founders Club, Autograph Collection management, amenities, and the path to ownership.
 publishedAt: 2026-12-28
 updatedAt: 2026-12-28
 author: The Beachmaker
 category: Ownership
-keywords: [The Beachmaker, Madeira Beach, Autograph Collection Residences, Founders Club, Level 8, John's Pass, hands-off ownership]
+keywords: [The Beachmaker, Madeira Beach, Autograph Collection Residences, Founders Club, Private Penthouse Residences, John's Pass, hands-off ownership]
 faq:
   - question: What does ownership at The Beachmaker include?
-    answer: The Beachmaker offers 161 exclusive Residences and 10 Level 8 private homes in Madeira Beach, Florida. You own your Residence outright and may use it personally whenever you choose; outside personal stays it operates as part of Marriott’s Autograph Collection hotel.
+    answer: The Beachmaker offers 161 fee-simple Resort Residences and 10 Private Penthouse Residences in Madeira Beach, Florida. Resort Residences include up to 90 personal-use days per year; outside those stays, Marriott’s Autograph Collection hotel manages them. Private Penthouse Residences allow unlimited personal use.
   - question: Who is the Founders Club for?
     answer: The Founders Club is for the earliest owners and includes first selection of premier Residences, a luxury furniture package, and full access to The Beachmaker amenities.
   - question: How far is The Beachmaker from John's Pass?
@@ -34,9 +34,9 @@ Residence floors offer five Residence types:
 
 Floor plans and renderings are available to review before you select a Residence. Availability changes, so inquire for the current picture.
 
-## Level 8 private homes
+## Private Penthouse homes
 
-Level 8 is reserved for 10 private Residences, Units 801 through 810, with interiors from 2,180 to 2,986 SF and balconies up to 1,474 SF. Finishes include Wolf, Cove, Kohler, and Electrolux. The Design Poole Level 8 diagram lists square footages confirmed by PEACE Architecture, the architect of record. Interiors are shown in three schemes: Whitewashed Driftwood, Forest Storm, and Sand Comber.
+Private Penthouse Residences is reserved for 10 private Residences, Units 801 through 810, with interiors from 2,180 to 2,986 SF and balconies up to 1,474 SF. Finishes include Wolf, Cove, Kohler, and Electrolux. The Design Poole Private Penthouse Residences diagram lists square footages confirmed by PEACE Architecture, the architect of record. Interiors are shown in three schemes: Whitewashed Driftwood, Forest Storm, and Sand Comber.
 
 Bedroom counts, exposures, and final measurements are confirmed in the offering documents rather than estimated from marketing plans.
 
@@ -62,4 +62,4 @@ Madeira Beach welcomes nearly four million visitors each year. John's Pass, a mi
 
 Oral representations cannot be relied upon as correctly stating representations of the developer. For correct representations, make reference to the brochure and to the documents required by Section 718.503, Florida Statutes, to be furnished by a developer to a buyer or lessee.
 
-To ask about a Residence, a Level 8 home, or Founders Club, [send an inquiry](/inquire).
+To ask about a Residence, a Private Penthouse Residences home, or Founders Club, [send an inquiry](/inquire).

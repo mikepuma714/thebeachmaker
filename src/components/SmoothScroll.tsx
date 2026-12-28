@@ -7,6 +7,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+declare global {
+  interface Window {
+    __beachmakerLenis?: Lenis;
+  }
+}
+
 export function SmoothScroll() {
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -18,6 +24,7 @@ export function SmoothScroll() {
       touchMultiplier: 1.6,
     });
 
+    window.__beachmakerLenis = lenis;
     document.documentElement.classList.add("lenis", "lenis-smooth");
 
     lenis.on("scroll", ScrollTrigger.update);
@@ -32,6 +39,7 @@ export function SmoothScroll() {
     return () => {
       gsap.ticker.remove(onTick);
       document.documentElement.classList.remove("lenis", "lenis-smooth");
+      if (window.__beachmakerLenis === lenis) delete window.__beachmakerLenis;
       lenis.destroy();
     };
   }, []);
