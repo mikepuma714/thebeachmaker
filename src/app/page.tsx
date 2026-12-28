@@ -224,7 +224,7 @@ export default function HomePage() {
             eyebrow="Interactive Building Explorer"
             title="Walk the elevations"
             italic="Gulf-side and street-front"
-            body="Explore interactive hotspots on both building elevations, with a crawlable Residence and amenity summary for search and AI systems."
+            body="Explore both building elevations and an at-a-glance summary of Residences, Private Penthouse Residences, and resort amenities."
           />
           <div className="mt-12">
             <InteractiveExplorer />

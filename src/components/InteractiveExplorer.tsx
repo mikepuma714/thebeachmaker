@@ -184,9 +184,33 @@ function StaticElevation({
   );
 }
 
+function summaryRows(
+  widgets: (typeof RESIDENCE_SUMMARY)["interactive"],
+): { label: string; detail: string }[] {
+  return [
+    {
+      label: "161 Resort Residences",
+      detail: `Floors ${RESIDENCE_SUMMARY.resortResidences.floors}. ${RESIDENCE_SUMMARY.resortResidences.ownership}. ${RESIDENCE_SUMMARY.resortResidences.personalUse}. ${RESIDENCE_SUMMARY.resortResidences.management}.`,
+    },
+    {
+      label: "10 Private Penthouse Residences",
+      detail: `Units ${RESIDENCE_SUMMARY.penthouses.units}. ${RESIDENCE_SUMMARY.penthouses.ownership}. ${RESIDENCE_SUMMARY.penthouses.sf}.`,
+    },
+    ...RESIDENCE_SUMMARY.amenities.map((amenity) => ({
+      label: "Amenity",
+      detail: amenity,
+    })),
+    ...widgets.map((widget) => ({
+      label: "Elevation",
+      detail: `${widget.label} — ${widget.detail}`,
+    })),
+  ];
+}
+
 export function InteractiveExplorer() {
   const widgets = RESIDENCE_SUMMARY.interactive;
   const [tab, setTab] = useState(0);
+  const rows = summaryRows(widgets);
 
   function focusWidget(index: number) {
     setTab(index);
@@ -254,10 +278,24 @@ export function InteractiveExplorer() {
         <div className="border border-ink/10 bg-ivory/50 p-5 md:p-6 lg:sticky lg:top-28 lg:self-start">
           <h3 className="font-serif text-2xl text-ink">Residence & Amenity Summary</h3>
           <p className="mt-2 text-sm leading-6 text-ink-soft">
-            Crawlable overview of The Beachmaker Residences and amenities for search and AI systems.
+            At-a-glance overview of The Beachmaker Residences, Private Penthouse Residences, and resort amenities.
           </p>
 
-          <div className="mt-6 overflow-x-auto">
+          {/* Mobile (<640px): stacked label/value cards */}
+          <ul className="mt-6 space-y-3 sm:hidden" data-summary-cards>
+            {rows.map((row) => (
+              <li
+                key={`${row.label}-${row.detail}`}
+                className="border border-ink/10 bg-linen/40 px-4 py-3"
+              >
+                <p className="text-[11px] uppercase tracking-[0.14em] text-bronze">{row.label}</p>
+                <p className="mt-1.5 text-sm leading-6 text-ink-soft">{row.detail}</p>
+              </li>
+            ))}
+          </ul>
+
+          {/* sm+: compact table */}
+          <div className="mt-6 hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[18rem] border-collapse text-sm">
               <caption className="sr-only">Beachmaker residence tiers and amenity inventory</caption>
               <thead>
@@ -267,34 +305,10 @@ export function InteractiveExplorer() {
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-ink/10 align-top">
-                  <td className="py-3 pr-3 text-ink">161 Resort Residences</td>
-                  <td className="py-3 text-ink-soft">
-                    Floors {RESIDENCE_SUMMARY.resortResidences.floors}.{" "}
-                    {RESIDENCE_SUMMARY.resortResidences.ownership}.{" "}
-                    {RESIDENCE_SUMMARY.resortResidences.personalUse}.{" "}
-                    {RESIDENCE_SUMMARY.resortResidences.management}.
-                  </td>
-                </tr>
-                <tr className="border-b border-ink/10 align-top">
-                  <td className="py-3 pr-3 text-ink">10 Private Penthouse Residences</td>
-                  <td className="py-3 text-ink-soft">
-                    Units {RESIDENCE_SUMMARY.penthouses.units}. {RESIDENCE_SUMMARY.penthouses.ownership}.{" "}
-                    {RESIDENCE_SUMMARY.penthouses.sf}.
-                  </td>
-                </tr>
-                {RESIDENCE_SUMMARY.amenities.map((amenity) => (
-                  <tr key={amenity} className="border-b border-ink/10 align-top">
-                    <td className="py-3 pr-3 text-ink">Amenity</td>
-                    <td className="py-3 text-ink-soft">{amenity}</td>
-                  </tr>
-                ))}
-                {widgets.map((widget) => (
-                  <tr key={widget.id} className="border-b border-ink/10 align-top">
-                    <td className="py-3 pr-3 text-ink">Elevation</td>
-                    <td className="py-3 text-ink-soft">
-                      {widget.label} — {widget.detail}
-                    </td>
+                {rows.map((row) => (
+                  <tr key={`${row.label}-${row.detail}`} className="border-b border-ink/10 align-top">
+                    <td className="py-3 pr-3 text-ink">{row.label}</td>
+                    <td className="py-3 text-ink-soft">{row.detail}</td>
                   </tr>
                 ))}
               </tbody>

@@ -19,7 +19,7 @@ import { SITE_NAME, siteUrl } from "@/lib/site";
 const path = "/residences";
 const title = "Residences & Floor Plans";
 const description =
-  "Explore 161 fee-simple Resort Residences and 10 Private Penthouse Residences at The Beachmaker — crawlable square-footage ranges, floor plans, and Autograph Collection ownership details. Ask the Concierge for current unit pricing.";
+  "Explore 161 fee-simple Resort Residences and 10 Private Penthouse Residences at The Beachmaker — square-footage ranges, floor plans, and Autograph Collection ownership details. Ask the Concierge for current unit pricing.";
 
 const faqs: FaqItem[] = [
   {
