@@ -6,7 +6,10 @@ import { useInquiry } from "@/components/InquiryProvider";
 
 const STAGE1 = Array.from({ length: 28 }, (_, index) => framePath(index + 1));
 const STAGE2 = Array.from({ length: 24 }, (_, index) => framePath(index + 29));
-const STAGE3 = Array.from({ length: 8 }, (_, index) => `/scroll-frames/beach-zoom-${String(index + 1).padStart(3, "0")}.webp`);
+const STAGE3 = Array.from(
+  { length: 8 },
+  (_, index) => `/scroll-frames/beach-zoom-${String(index + 1).padStart(3, "0")}.webp`,
+);
 const FRAMES = [...STAGE1, ...STAGE2, ...STAGE3];
 
 function framePath(index: number) {
@@ -105,7 +108,7 @@ export function ScrollIntro() {
       const rect = sectionEl.getBoundingClientRect();
       const scrollable = sectionEl.offsetHeight - window.innerHeight;
       if (scrollable <= 0) return 0;
-      const raw = (-rect.top) / scrollable;
+      const raw = -rect.top / scrollable;
       return Math.min(1, Math.max(0, raw));
     }
 
@@ -223,8 +226,8 @@ export function ScrollIntro() {
   }
 
   const captions = [
-    "Golden-hour arrival from the Gulf",
-    "A suite opening toward the balcony",
+    "Gulf-side arrival at golden hour",
+    "A Residence opening toward the balcony",
     "Sunset on the Madeira Beach shore",
   ];
 
@@ -233,43 +236,35 @@ export function ScrollIntro() {
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <Image
           src="/images/hero-poster.webp"
-          alt="Golden-hour aerial of The Beachmaker resort from the Gulf side at sunset, with pool terrace, cabanas and palm-lined grounds"
+          alt="Golden-hour aerial of The Beachmaker from the Gulf side at sunset"
           fill
           priority
           sizes="100vw"
           className="object-cover"
         />
         {scrub ? (
-          <canvas
-            ref={canvasRef}
-            className="absolute inset-0 h-full w-full"
-            aria-hidden="true"
-          />
+          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-bathysmal/75 via-bathysmal/20 to-bathysmal/35" />
+        <div className="scrim-editorial absolute inset-0" />
 
         <div className="relative z-10 flex h-full flex-col justify-end px-5 pb-16 pt-28 md:px-12 md:pb-20">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-roseate">
-            Madeira Beach, Florida
-          </p>
-          <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight text-white md:text-6xl">
+          <p className="text-[12px] font-medium uppercase tracking-[0.28em] text-[#E8CFA8]">Madeira Beach, Florida</p>
+          <h1 className="mt-4 max-w-4xl font-serif text-5xl leading-[0.98] text-ivory md:text-7xl">
             The Beachmaker
-            <span className="mt-2 block font-serif text-2xl italic text-roseate md:text-3xl">
+            <span className="mt-3 block font-serif text-2xl italic text-goldsands md:text-3xl">
               Autograph Collection Residences
             </span>
           </h1>
-          <p className="mt-4 font-serif text-lg italic text-white/90 md:text-xl">
-            The glamour of your everyday
+          <p className="mt-5 font-serif text-xl italic text-ivory md:text-2xl">The glamour of your everyday</p>
+          <p className="mt-4 max-w-xl text-sm leading-6 text-ivory/85 md:text-base">
+            161 exclusive Residences and 10 Level 8 private homes.
+            <span className="mt-1 block">One mile from John&apos;s Pass. Fully hotel-managed, entirely yours.</span>
           </p>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-white/80 md:text-base">
-            161 exclusive residences and 10 Level 8 private homes.
-            <span className="mt-1 block">One mile from John&apos;s Pass.</span>
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => openInquiry()}
-              className="bg-linen px-6 py-3 text-xs uppercase tracking-[0.2em] text-bathysmal hover:bg-white"
+              className="cta-gold px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
             >
               Inquire Now
             </button>
@@ -277,14 +272,14 @@ export function ScrollIntro() {
               <button
                 type="button"
                 onClick={skipIntro}
-                className="text-xs uppercase tracking-[0.18em] text-white/80 underline-offset-4 hover:text-white hover:underline"
+                className="text-xs uppercase tracking-[0.18em] text-ivory/80 underline-offset-4 hover:text-ivory hover:underline"
               >
                 Skip intro
               </button>
             ) : null}
           </div>
           {scrub ? (
-            <p className="mt-8 text-[11px] uppercase tracking-[0.2em] text-white/70" aria-live="polite">
+            <p className="mt-8 text-[11px] uppercase tracking-[0.2em] text-ivory/90" aria-live="polite">
               {captions[stage - 1]}
             </p>
           ) : null}
@@ -292,7 +287,7 @@ export function ScrollIntro() {
 
         {scrub ? (
           <div className="absolute inset-x-0 bottom-0 h-px bg-white/20">
-            <div className="h-px bg-roseate" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div className="h-px bg-goldsands" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
         ) : null}
       </div>

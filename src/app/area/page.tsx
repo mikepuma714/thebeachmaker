@@ -12,8 +12,10 @@ export const metadata: Metadata = {
 export default function AreaPage() {
   return (
     <InnerPage eyebrow="The area" title="Madeira Beach" italic="and John's Pass">
-      <p className="max-w-2xl text-base leading-7 text-bathysmal/75">
-        The Beachmaker is located just a mile from John&apos;s Pass, a Gulf Coast destination with shops, restaurants, bars, family adventures, watersports, and fishing. With nearly four million visitors each year, Madeira Beach offers a relaxed local character and a lively shore.
+      <p className="max-w-2xl text-base leading-7 text-ink-soft">
+        The Beachmaker is located just a mile from John&apos;s Pass, a Gulf Coast destination with shops, restaurants,
+        bars, family adventures, watersports, and fishing. With nearly four million visitors each year, Madeira Beach
+        offers a relaxed local character and a lively shore.
       </p>
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {[

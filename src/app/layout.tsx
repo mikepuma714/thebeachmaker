@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { InquiryModal } from "@/components/InquiryModal";
 import { InquiryProvider } from "@/components/InquiryProvider";
 import { JsonLd } from "@/components/JsonLd";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | The Beachmaker",
   },
   description:
-    "The Beachmaker, Autograph Collection Residences in Madeira Beach, Florida. 161 exclusive residences and 10 Level 8 private homes, one mile from John's Pass.",
+    "The Beachmaker, Autograph Collection Residences in Madeira Beach, Florida. 161 exclusive Residences and 10 Level 8 private homes — deeded ownership with Autograph Collection hotel management outside personal stays.",
   alternates: {
     canonical: "/",
   },
@@ -75,9 +76,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang="en" className={`${baskerville.variable} ${dmSans.variable} h-full antialiased`}>
-      <body className="min-h-full bg-linen font-sans text-bathysmal">
+      <body className="min-h-full bg-linen font-sans text-ink">
         <JsonLd data={organization} />
         <InquiryProvider>
+          <SmoothScroll />
           <Header />
           <main id="main">{children}</main>
           <Footer />

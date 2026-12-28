@@ -42,12 +42,14 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        light ? "bg-transparent text-white" : "border-b border-bathysmal/10 bg-linen/95 text-bathysmal backdrop-blur"
+        light
+          ? "bg-transparent text-ivory"
+          : "border-b border-ink/10 bg-linen/95 text-ink backdrop-blur"
       }`}
     >
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:bg-linen focus:px-3 focus:py-2 focus:text-bathysmal"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:bg-linen focus:px-3 focus:py-2 focus:text-ink"
       >
         Skip to content
       </a>
@@ -63,18 +65,20 @@ export function Header() {
           />
           <span className="block">
             <span className="block font-serif text-[15px] tracking-[0.14em]">THE BEACHMAKER</span>
-            <span className={`block text-[10px] uppercase tracking-[0.22em] ${light ? "text-white/75" : "text-bathysmal/60"}`}>
+            <span className={`block text-[10px] uppercase tracking-[0.22em] ${light ? "text-ivory/75" : "text-ink-soft"}`}>
               Madeira Beach
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-5 xl:flex" aria-label="Primary">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`text-[11px] uppercase tracking-[0.18em] ${light ? "text-white/85 hover:text-white" : "text-bathysmal/75 hover:text-bathysmal"}`}
+              className={`text-[11px] uppercase tracking-[0.16em] ${
+                light ? "text-ivory/85 hover:text-ivory" : "text-ink-soft hover:text-ink"
+              }`}
             >
               {item.label}
             </Link>
@@ -86,29 +90,31 @@ export function Header() {
             type="button"
             onClick={() => openInquiry()}
             className={`hidden px-4 py-2 text-[11px] uppercase tracking-[0.18em] sm:inline-flex ${
-              light ? "border border-white/70 text-white hover:bg-white hover:text-bathysmal" : "bg-bathysmal text-linen hover:bg-goldsands"
+              light
+                ? "border border-ivory/70 text-ivory hover:bg-ivory hover:text-ink"
+                : "cta-ink"
             }`}
           >
             Inquire
           </button>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center xl:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             onClick={() => setMenuFor((value) => (value === pathname ? null : pathname))}
           >
             <span className="sr-only">Menu</span>
             <span className="flex flex-col gap-1.5">
-              <span className={`block h-px w-5 ${light ? "bg-white" : "bg-bathysmal"}`} />
-              <span className={`block h-px w-5 ${light ? "bg-white" : "bg-bathysmal"}`} />
+              <span className={`block h-px w-5 ${light ? "bg-ivory" : "bg-ink"}`} />
+              <span className={`block h-px w-5 ${light ? "bg-ivory" : "bg-ink"}`} />
             </span>
           </button>
         </div>
       </div>
 
       {menuOpen ? (
-        <div id="mobile-nav" className="border-t border-bathysmal/10 bg-linen px-5 py-5 text-bathysmal lg:hidden">
+        <div id="mobile-nav" className="border-t border-ink/10 bg-linen px-5 py-5 text-ink xl:hidden">
           <nav className="flex flex-col gap-4" aria-label="Mobile">
             {NAV.map((item) => (
               <Link
@@ -126,7 +132,7 @@ export function Header() {
                 setMenuFor(null);
                 openInquiry();
               }}
-              className="mt-2 bg-bathysmal px-4 py-3 text-xs uppercase tracking-[0.18em] text-linen"
+              className="cta-ink mt-2 px-4 py-3 text-xs uppercase tracking-[0.18em]"
             >
               Inquire
             </button>

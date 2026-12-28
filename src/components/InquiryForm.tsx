@@ -163,7 +163,7 @@ export function InquiryForm({
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex items-center justify-center bg-bathysmal px-6 py-3 text-xs uppercase tracking-[0.2em] text-linen transition hover:bg-goldsands disabled:opacity-60"
+        className="cta-gold inline-flex items-center justify-center px-6 py-3 text-xs uppercase tracking-[0.2em] disabled:opacity-60"
       >
         {status === "submitting" ? "Sending" : "Send inquiry"}
       </button>

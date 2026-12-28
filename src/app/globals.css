@@ -1,12 +1,20 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-linen: #e7e0d0;
-  --color-linen-deep: #ddd4c2;
-  --color-bathysmal: #1d252d;
-  --color-goldsands: #94795d;
-  --color-bronze: #93745a;
-  --color-roseate: #d3bba8;
+  --color-linen: #f7f3ec;
+  --color-linen-deep: #ece5d8;
+  --color-parchment: #f2ece1;
+  --color-parchment-deep: #eae3d5;
+  --color-bathysmal: #111820;
+  --color-bathysmal-mid: #19222b;
+  --color-ink: #141b22;
+  --color-ink-soft: #2e3740;
+  --color-goldsands: #cfaf87;
+  --color-gold: #b69164;
+  --color-bronze: #8b6d4b;
+  --color-champagne: #d4b58f;
+  --color-ivory: #faf7f2;
+  --color-roseate: #d4b58f;
   --color-derecho: #4f758b;
   --color-pebble: #d7d2cb;
   --color-terrace: #d1e0d7;
@@ -18,18 +26,21 @@
 }
 
 :root {
-  --background: #e7e0d0;
-  --foreground: #1d252d;
+  --background: #f7f3ec;
+  --foreground: #141b22;
 }
 
-html {
-  scroll-behavior: smooth;
+html.lenis,
+html.lenis body {
+  height: auto;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+html.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
@@ -39,8 +50,8 @@ body {
 }
 
 ::selection {
-  background: #d3bba8;
-  color: #1d252d;
+  background: #d4b58f;
+  color: #141b22;
 }
 
 .intro-stage {
@@ -54,12 +65,93 @@ body {
 }
 
 .hairline {
-  border-color: color-mix(in srgb, #1d252d 16%, transparent);
+  border-color: color-mix(in srgb, #141b22 16%, transparent);
 }
 
 .editorial-rule {
   height: 1px;
-  background: color-mix(in srgb, #1d252d 18%, transparent);
+  background: color-mix(in srgb, #141b22 18%, transparent);
+}
+
+.scrim-editorial {
+  background: linear-gradient(
+    to top,
+    rgba(15, 21, 27, 0.88) 0%,
+    rgba(15, 21, 27, 0.72) 38%,
+    rgba(15, 21, 27, 0.28) 68%,
+    rgba(15, 21, 27, 0.18) 100%
+  );
+}
+
+.scrim-editorial-side {
+  background: linear-gradient(
+    to right,
+    rgba(15, 21, 27, 0.86) 0%,
+    rgba(15, 21, 27, 0.55) 48%,
+    rgba(15, 21, 27, 0.18) 100%
+  );
+}
+
+.scrim-editorial-center {
+  background: linear-gradient(
+    to top,
+    rgba(15, 21, 27, 0.82) 0%,
+    rgba(15, 21, 27, 0.42) 45%,
+    rgba(15, 21, 27, 0.22) 100%
+  );
+}
+
+.cta-gold {
+  background: #b69164;
+  color: #141b22;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.cta-gold:hover {
+  background: #cfaf87;
+}
+
+.cta-ink {
+  background: #141b22;
+  color: #faf7f2;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.cta-ink:hover {
+  background: #1d2a35;
+}
+
+.floorplan-surface {
+  background: #f2ece1;
+  border: 1px solid color-mix(in srgb, #8b6d4b 28%, transparent);
+}
+
+.floorplan-blend {
+  /* Images are pre-parchmentized to #F2ECE1; avoid multiply (it darkens into a visible rectangle). */
+  background: transparent;
+  filter: contrast(1.04);
+}
+
+.floorplan-frame {
+  background: #f2ece1;
+  isolation: auto;
+}
+
+.parallax-frame {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.parallax-media {
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(1.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-media {
+    transform: none !important;
+    will-change: auto;
+  }
 }
 
 .prose-article h2 {
@@ -68,6 +160,7 @@ body {
   line-height: 1.25;
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
+  color: #141b22;
 }
 
 .prose-article h3 {
@@ -75,16 +168,19 @@ body {
   font-size: 1.25rem;
   margin-top: 1.75rem;
   margin-bottom: 0.5rem;
+  color: #141b22;
 }
 
 .prose-article p {
   margin-bottom: 1rem;
   line-height: 1.75;
+  color: #2e3740;
 }
 
 .prose-article ul {
   margin: 0 0 1.25rem 1.15rem;
   list-style: disc;
+  color: #2e3740;
 }
 
 .prose-article li {
@@ -93,11 +189,12 @@ body {
 }
 
 .prose-article a {
-  color: #4f758b;
+  color: #8b6d4b;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .prose-article strong {
   font-weight: 600;
+  color: #141b22;
 }

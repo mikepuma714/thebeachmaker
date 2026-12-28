@@ -9,6 +9,7 @@ export function siteUrl() {
 }
 
 export const NAV = [
+  { href: "/#ownership", label: "Ownership" },
   { href: "/#residences", label: "Residences" },
   { href: "/#level-8", label: "Level 8" },
   { href: "/#floor-plans", label: "Floor Plans" },
@@ -24,6 +25,32 @@ export const INTERESTS = [
 ] as const;
 
 export type Interest = (typeof INTERESTS)[number];
+
+export const STAT_STRIP = [
+  { value: "161", label: "Resort Residences" },
+  { value: "10", label: "Level 8 Private Homes" },
+  { value: "1 Mile", label: "to John's Pass" },
+  { value: "100%", label: "Turnkey Hotel-Managed" },
+] as const;
+
+export const OWNERSHIP_PILLARS = [
+  {
+    title: "Deed it. Live it.",
+    body: "You own your Residence outright — a true Gulf Coast address you can use personally whenever you choose. This is deeded ownership, not a timeshare and not a hotel booking.",
+  },
+  {
+    title: "Autograph Collection managed",
+    body: "Outside of your personal stays, your Residence operates seamlessly as part of Marriott’s Autograph Collection hotel — so the property remains elevated, animated, and professionally presented year-round.",
+  },
+  {
+    title: "Zero landlord headaches",
+    body: "Professional hotel operations cover guest services, front desk, housekeeping, maintenance, security, and hospitality standards. Ownership stays turnkey, coastal, and hands-off.",
+  },
+  {
+    title: "Resort life on demand",
+    body: "From Cozina and Bom Bom to dual pools, event venues, and the lobby lounge, the resort lifestyle is built into daily ownership — not bolted on after the fact.",
+  },
+] as const;
 
 export const AT_A_GLANCE = [
   {
@@ -44,50 +71,50 @@ export const AT_A_GLANCE = [
   {
     label: "Early ownership",
     value: "Founders Club",
-    detail: "For the earliest owners",
+    detail: "Premier selection for earliest owners",
   },
 ] as const;
 
 export const FOUNDERS_PRIVILEGES = [
   {
-    title: "First selection",
-    body: "First selection of the finest residences in the building.",
+    title: "First selection of premier Residences",
+    body: "Founders Club members choose first among the finest Residences in the building — securing preferred floor, orientation, and residence type before the wider release.",
   },
   {
-    title: "Furniture package",
-    body: "A luxury furniture package is included for Founders Club members.",
+    title: "Luxury furniture package included",
+    body: "Arrive to a fully furnished Residence. The Founders Club luxury furniture package is included, so your home is ready for personal use and Autograph Collection hospitality standards from day one.",
   },
   {
-    title: "Full amenity access",
-    body: "Full access to The Beachmaker amenities.",
+    title: "Full resort amenity access",
+    body: "Enjoy complete access to The Beachmaker’s amenity world — dining, pools, lounges, coffee house, and event venues — as a defining privilege of Founders ownership.",
   },
 ] as const;
 
 export const PROCESS_STEPS = [
   {
     step: "01",
-    title: "Select",
-    body: "Select your preferred residence and discover the floor plans and features available.",
+    title: "Residence Selection & Floor Plans",
+    body: "Explore the Residence collection and Level 8 private homes. Review renderings, floor plans, and confirmed square footages with the sales team to identify the layout, floor, and orientation that fit your coastal lifestyle.",
   },
   {
     step: "02",
-    title: "Reserve",
-    body: "Reserve your residence with a refundable deposit and take the time to review all documentation.",
+    title: "Refundable Reservation & Document Review",
+    body: "Reserve your preferred Residence with a refundable reservation while you review the offering documents. This is the deliberate due-diligence chapter — no pressure, clear paperwork, and time to understand the ownership structure.",
   },
   {
     step: "03",
-    title: "Secure",
-    body: "Secure your residence with a purchase deposit, confirming your place among The Beachmaker's founding owners.",
+    title: "Purchase Deposit & Founders Club Confirmation",
+    body: "Secure your Residence with a purchase deposit and, for earliest owners, confirm Founders Club privileges — premier selection, the included luxury furniture package, and full amenity access.",
   },
   {
     step: "04",
-    title: "Close",
-    body: "Complete your purchase at closing and take ownership of your new Gulf Coast address.",
+    title: "Closing & Deeded Ownership",
+    body: "Complete closing and take deeded ownership of your Beachmaker Residence. Your Gulf Coast address becomes yours — recorded, personal, and ready for the lifestyle ahead.",
   },
   {
     step: "05",
-    title: "Begin",
-    body: "Begin your Beachmaker lifestyle.",
+    title: "Turnkey Beachmaker Lifestyle",
+    body: "Begin living — and letting the Autograph Collection operate — with professional hotel management handling hospitality outside your personal stays. Hands-off ownership. Pure coastal ease.",
   },
 ] as const;
 
@@ -95,32 +122,45 @@ export type SuiteType = {
   id: string;
   name: string;
   summary: string;
+  features: string[];
   renderings: { src: string; alt: string; width: number; height: number }[];
-  floorplans: { src: string; alt: string; width: number; height: number }[];
+  floorplans: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    label: string;
+  }[];
 };
 
 export const SUITE_TYPES: SuiteType[] = [
   {
     id: "king",
-    name: "King Suite",
+    name: "King Residence",
     summary:
-      "A king suite with a living area, lattice detailing, and a private bath. Floor plans shown are representative sheets from the residence collection.",
+      "A refined King Residence with a distinct living area, lattice detailing, and a private bath — designed for unhurried Gulf Coast living.",
+    features: [
+      "King sleeping chamber with living lounge",
+      "Lattice architectural detailing",
+      "Private bath with stone finishes",
+      "Founders Club turnkey furniture package available",
+    ],
     renderings: [
       {
         src: "/images/suite-king-bedroom.webp",
-        alt: "King suite bedroom at The Beachmaker with wood lattice headboard wall",
+        alt: "King Residence bedroom at The Beachmaker with wood lattice headboard wall",
         width: 1600,
         height: 900,
       },
       {
         src: "/images/suite-king-living-area.webp",
-        alt: "King suite living area with seating and lattice screen at The Beachmaker",
+        alt: "King Residence living area with seating and lattice screen at The Beachmaker",
         width: 1600,
         height: 900,
       },
       {
         src: "/images/suite-bathroom.webp",
-        alt: "Guest bathroom with stone finishes and wood vanity at The Beachmaker",
+        alt: "Residence bathroom with stone finishes and wood vanity at The Beachmaker",
         width: 1600,
         height: 1154,
       },
@@ -128,39 +168,47 @@ export const SUITE_TYPES: SuiteType[] = [
     floorplans: [
       {
         src: "/images/floorplans/floorplan-king-suite-a.webp",
-        alt: "Floor plan of King Suite A (KS-A) at The Beachmaker",
+        alt: "Architectural floor plan for the King Residence at The Beachmaker",
         width: 1080,
-        height: 1080,
+        height: 869,
+        label: "King Residence Plan",
       },
       {
         src: "/images/floorplans/floorplan-king-suite-a-alt.webp",
-        alt: "Floor plan of King Suite A at The Beachmaker (alternate sheet)",
+        alt: "Alternate architectural floor plan for the King Residence at The Beachmaker",
         width: 1080,
-        height: 1080,
+        height: 869,
+        label: "King Residence Plan · Variation",
       },
     ],
   },
   {
     id: "double-queen",
-    name: "Double Queen Suite",
+    name: "Double Queen Residence",
     summary:
-      "A double queen suite arranged for shared stays, with a desk, lattice divider, and guest bath.",
+      "A Double Queen Residence arranged for shared stays, with a desk, lattice divider, and private bath.",
+    features: [
+      "Two queen sleeping arrangements",
+      "Desk and lattice divider",
+      "Private bath",
+      "Founders Club turnkey furniture package available",
+    ],
     renderings: [
       {
         src: "/images/suite-double-queen-room.webp",
-        alt: "Double queen guest room with two beds at The Beachmaker",
+        alt: "Double Queen Residence with two beds at The Beachmaker",
         width: 1600,
         height: 900,
       },
       {
         src: "/images/suite-double-queen-bedroom.webp",
-        alt: "Double queen suite with desk and lattice divider at The Beachmaker",
+        alt: "Double Queen Residence with desk and lattice divider at The Beachmaker",
         width: 1600,
         height: 1051,
       },
       {
         src: "/images/suite-bathroom.webp",
-        alt: "Guest bathroom with stone finishes and wood vanity at The Beachmaker",
+        alt: "Residence bathroom with stone finishes and wood vanity at The Beachmaker",
         width: 1600,
         height: 1154,
       },
@@ -168,17 +216,24 @@ export const SUITE_TYPES: SuiteType[] = [
     floorplans: [
       {
         src: "/images/floorplans/floorplan-double-queen-suite-a.webp",
-        alt: "Floor plan of Double Queen Suite A (DQ-A) at The Beachmaker",
+        alt: "Architectural floor plan for the Double Queen Residence at The Beachmaker",
         width: 1080,
-        height: 1080,
+        height: 869,
+        label: "Double Queen Residence Plan",
       },
     ],
   },
   {
     id: "cabana",
-    name: "Cabana Suite",
+    name: "Cabana Residence",
     summary:
-      "A cabana suite oriented toward palms and the water, with its own floor plan sheet.",
+      "A Cabana Residence oriented toward palms and the water — an intimate coastal retreat within the collection.",
+    features: [
+      "Water-oriented Cabana Residence",
+      "Palm and Gulf proximity",
+      "Intimate coastal footprint",
+      "Founders Club turnkey furniture package available",
+    ],
     renderings: [
       {
         src: "/images/exterior-cabana-view.webp",
@@ -196,27 +251,34 @@ export const SUITE_TYPES: SuiteType[] = [
     floorplans: [
       {
         src: "/images/floorplans/floorplan-cabana-suite.webp",
-        alt: "Floor plan of the Cabana Suite at The Beachmaker",
+        alt: "Architectural floor plan for the Cabana Residence at The Beachmaker",
         width: 1080,
-        height: 1080,
+        height: 891,
+        label: "Cabana Residence Plan",
       },
     ],
   },
   {
     id: "villa",
-    name: "1 Bedroom Villa Suite",
+    name: "One-Bedroom Villa Residence",
     summary:
-      "A one-bedroom villa suite. Representative plans include Villa A and the 1 Bedroom/Bunk Villa E sheet.",
+      "A One-Bedroom Villa Residence with expanded living space — including Villa and bunk-villa plan variations within the collection.",
+    features: [
+      "True one-bedroom villa living",
+      "Expanded living and sleeping separation",
+      "Villa and bunk-villa plan variations",
+      "Founders Club turnkey furniture package available",
+    ],
     renderings: [
       {
         src: "/images/suite-king-living-area.webp",
-        alt: "King suite living area with seating and lattice screen at The Beachmaker",
+        alt: "Villa Residence living area with seating and lattice screen at The Beachmaker",
         width: 1600,
         height: 900,
       },
       {
         src: "/images/suite-bathroom.webp",
-        alt: "Guest bathroom with stone finishes and wood vanity at The Beachmaker",
+        alt: "Residence bathroom with stone finishes and wood vanity at The Beachmaker",
         width: 1600,
         height: 1154,
       },
@@ -224,33 +286,41 @@ export const SUITE_TYPES: SuiteType[] = [
     floorplans: [
       {
         src: "/images/floorplans/floorplan-1br-villa-a.webp",
-        alt: "Floor plan of 1 Bedroom Villa A (1BDRM-A) at The Beachmaker",
+        alt: "Architectural floor plan for the One-Bedroom Villa Residence at The Beachmaker",
         width: 1080,
-        height: 1080,
+        height: 891,
+        label: "One-Bedroom Villa Plan",
       },
       {
         src: "/images/floorplans/floorplan-1br-bunk-villa-e.webp",
-        alt: "Floor plan of 1 Bedroom/Bunk Villa E (BDRM-E) at The Beachmaker",
+        alt: "Architectural floor plan for the One-Bedroom Bunk Villa Residence at The Beachmaker",
         width: 1080,
-        height: 1080,
+        height: 885,
+        label: "One-Bedroom Bunk Villa Plan",
       },
     ],
   },
   {
     id: "hospitality",
-    name: "Hospitality Suite",
+    name: "Hospitality Residence",
     summary:
-      "A hospitality suite. The plan shown is the Hospitality Suite Double Queen sheet.",
+      "A Hospitality Residence configured for flexible hosting — generous sleeping arrangements with a polished coastal interior.",
+    features: [
+      "Flexible hospitality layout",
+      "Double-queen sleeping configuration",
+      "Polished coastal interior",
+      "Founders Club turnkey furniture package available",
+    ],
     renderings: [
       {
         src: "/images/suite-double-queen-bedroom.webp",
-        alt: "Double queen suite with desk and lattice divider at The Beachmaker",
+        alt: "Hospitality Residence with desk and lattice divider at The Beachmaker",
         width: 1600,
         height: 1051,
       },
       {
         src: "/images/suite-bathroom.webp",
-        alt: "Guest bathroom with stone finishes and wood vanity at The Beachmaker",
+        alt: "Residence bathroom with stone finishes and wood vanity at The Beachmaker",
         width: 1600,
         height: 1154,
       },
@@ -258,9 +328,10 @@ export const SUITE_TYPES: SuiteType[] = [
     floorplans: [
       {
         src: "/images/floorplans/floorplan-hospitality-suite-double-queen.webp",
-        alt: "Floor plan of the Hospitality Suite Double Queen (#624) at The Beachmaker",
+        alt: "Architectural floor plan for the Hospitality Residence at The Beachmaker",
         width: 1080,
-        height: 1080,
+        height: 880,
+        label: "Hospitality Residence Plan",
       },
     ],
   },
@@ -287,6 +358,29 @@ export const LEVEL8_UNITS = [
   { unit: "810", sf: "2,986" },
 ] as const;
 
+export const LEVEL8_HIGHLIGHTS = [
+  {
+    title: "Units 801–810",
+    body: "Ten private Residences crowning The Beachmaker — a flagship address above the resort Residence floors.",
+  },
+  {
+    title: "2,180–2,986 SF interiors",
+    body: "Confirmed interior square footages from the Level 8 unit diagram, verified by PEACE Architecture, Architect of Record. Dimensions are approximate.",
+  },
+  {
+    title: "Balconies up to 1,474 SF",
+    body: "Expansive outdoor living extends the Residence toward the Gulf and the Madeira Beach horizon.",
+  },
+  {
+    title: "Wolf · Cove · Kohler · Electrolux",
+    body: "Flagship appliance and fixture finishes elevate every Level 8 Private Residence.",
+  },
+  {
+    title: "Three Design Poole schemes",
+    body: "Whitewashed Driftwood, Forest Storm, and Sand Comber — full interior narratives for living, kitchen & bar, primary bedroom, and primary bath.",
+  },
+] as const;
+
 export const SCHEMES = [
   {
     id: "A",
@@ -297,7 +391,7 @@ export const SCHEMES = [
         id: "living-room",
         label: "Living Room",
         src: "/images/schemes/scheme-a-whitewashed-driftwood-living-room.webp",
-        alt: "Level 8 residence living room in the Whitewashed Driftwood interior scheme",
+        alt: "Level 8 Residence living room in Whitewashed Driftwood",
         width: 1600,
         height: 1070,
       },
@@ -305,7 +399,7 @@ export const SCHEMES = [
         id: "kitchen-bar",
         label: "Kitchen & Bar",
         src: "/images/schemes/scheme-a-whitewashed-driftwood-kitchen-bar.webp",
-        alt: "Level 8 residence kitchen and bar in the Whitewashed Driftwood interior scheme",
+        alt: "Level 8 Residence kitchen and bar in Whitewashed Driftwood",
         width: 1600,
         height: 1070,
       },
@@ -313,7 +407,7 @@ export const SCHEMES = [
         id: "primary-bedroom",
         label: "Primary Bedroom",
         src: "/images/schemes/scheme-a-whitewashed-driftwood-primary-bedroom.webp",
-        alt: "Level 8 residence primary bedroom in the Whitewashed Driftwood interior scheme",
+        alt: "Level 8 Residence primary bedroom in Whitewashed Driftwood",
         width: 1600,
         height: 1070,
       },
@@ -321,7 +415,7 @@ export const SCHEMES = [
         id: "primary-bathroom",
         label: "Primary Bath",
         src: "/images/schemes/scheme-a-whitewashed-driftwood-primary-bathroom.webp",
-        alt: "Level 8 residence primary bathroom in the Whitewashed Driftwood interior scheme",
+        alt: "Level 8 Residence primary bathroom in Whitewashed Driftwood",
         width: 1593,
         height: 1593,
       },
@@ -336,7 +430,7 @@ export const SCHEMES = [
         id: "living-room",
         label: "Living Room",
         src: "/images/schemes/scheme-b-forest-storm-living-room.webp",
-        alt: "Level 8 residence living room in the Forest Storm interior scheme",
+        alt: "Level 8 Residence living room in Forest Storm",
         width: 1600,
         height: 1070,
       },
@@ -344,7 +438,7 @@ export const SCHEMES = [
         id: "kitchen-bar",
         label: "Kitchen & Bar",
         src: "/images/schemes/scheme-b-forest-storm-kitchen-bar.webp",
-        alt: "Level 8 residence kitchen and bar in the Forest Storm interior scheme",
+        alt: "Level 8 Residence kitchen and bar in Forest Storm",
         width: 1600,
         height: 1070,
       },
@@ -352,7 +446,7 @@ export const SCHEMES = [
         id: "primary-bedroom",
         label: "Primary Bedroom",
         src: "/images/schemes/scheme-b-forest-storm-primary-bedroom.webp",
-        alt: "Level 8 residence primary bedroom in the Forest Storm interior scheme",
+        alt: "Level 8 Residence primary bedroom in Forest Storm",
         width: 1600,
         height: 1070,
       },
@@ -360,7 +454,7 @@ export const SCHEMES = [
         id: "primary-bathroom",
         label: "Primary Bath",
         src: "/images/schemes/scheme-b-forest-storm-primary-bathroom.webp",
-        alt: "Level 8 residence primary bathroom in the Forest Storm interior scheme",
+        alt: "Level 8 Residence primary bathroom in Forest Storm",
         width: 1593,
         height: 1593,
       },
@@ -375,7 +469,7 @@ export const SCHEMES = [
         id: "living-room",
         label: "Living Room",
         src: "/images/schemes/scheme-c-sand-comber-living-room.webp",
-        alt: "Level 8 residence living room in the Sand Comber interior scheme",
+        alt: "Level 8 Residence living room in Sand Comber",
         width: 1600,
         height: 1070,
       },
@@ -383,7 +477,7 @@ export const SCHEMES = [
         id: "kitchen-bar",
         label: "Kitchen & Bar",
         src: "/images/schemes/scheme-c-sand-comber-kitchen-bar.webp",
-        alt: "Level 8 residence kitchen and bar in the Sand Comber interior scheme",
+        alt: "Level 8 Residence kitchen and bar in Sand Comber",
         width: 1600,
         height: 1070,
       },
@@ -391,7 +485,7 @@ export const SCHEMES = [
         id: "primary-bedroom",
         label: "Primary Bedroom",
         src: "/images/schemes/scheme-c-sand-comber-primary-bedroom.webp",
-        alt: "Level 8 residence primary bedroom in the Sand Comber interior scheme",
+        alt: "Level 8 Residence primary bedroom in Sand Comber",
         width: 1600,
         height: 1070,
       },
@@ -399,7 +493,7 @@ export const SCHEMES = [
         id: "primary-bathroom",
         label: "Primary Bath",
         src: "/images/schemes/scheme-c-sand-comber-primary-bathroom.webp",
-        alt: "Level 8 residence primary bathroom in the Sand Comber interior scheme",
+        alt: "Level 8 Residence primary bathroom in Sand Comber",
         width: 1593,
         height: 1593,
       },
@@ -510,7 +604,12 @@ export const FAQS = [
   {
     question: "What is The Beachmaker, Autograph Collection Residences?",
     answer:
-      "The Beachmaker, Autograph Collection Residences is a preconstruction address in Madeira Beach, Florida, offering 161 exclusive residences and 10 ultra-luxury private homes on Level 8. It is part of the Marriott Autograph Collection Residences.",
+      "The Beachmaker, Autograph Collection Residences is a preconstruction address in Madeira Beach, Florida, offering 161 exclusive Residences and 10 ultra-luxury private homes on Level 8. It is part of the Marriott Autograph Collection Residences.",
+  },
+  {
+    question: "How does hands-off Autograph Collection ownership work?",
+    answer:
+      "You own your Residence outright and may use it personally whenever you choose. Outside of your personal stays, the Residence operates as part of Marriott’s Autograph Collection hotel, with professional hotel operations covering guest services, front desk, housekeeping, maintenance, security, and hospitality standards.",
   },
   {
     question: "Where is The Beachmaker located?",
@@ -518,19 +617,19 @@ export const FAQS = [
       "The Beachmaker is in Madeira Beach, Florida, just a mile from John's Pass. Madeira Beach welcomes nearly four million visitors each year, with shops, restaurants, watersports, and the Gulf shoreline close at hand.",
   },
   {
-    question: "What residence types are offered?",
+    question: "What Residence types are offered?",
     answer:
-      "The residence collection includes King Suites, Double Queen Suites, Cabana Suites, 1 Bedroom Villa Suites, and Hospitality Suites on the residence floors, plus 10 private homes on Level 8.",
+      "The Residence collection includes King Residences, Double Queen Residences, Cabana Residences, One-Bedroom Villa Residences, and Hospitality Residences on the Residence floors, plus 10 private homes on Level 8.",
   },
   {
     question: "What are the Level 8 private homes?",
     answer:
-      "Level 8 holds 10 private residences, Units 801 through 810. The Design Poole Level 8 diagram lists square footages confirmed by PEACE Architecture, the architect of record. Three interior schemes are shown: Whitewashed Driftwood, Forest Storm, and Sand Comber. Bedroom counts, balcony areas, and exposures are confirmed in the offering documents.",
+      "Level 8 holds 10 private Residences, Units 801 through 810, with interiors from 2,180 to 2,986 SF and balconies up to 1,474 SF. Finishes include Wolf, Cove, Kohler, and Electrolux. Three Design Poole interior schemes are shown: Whitewashed Driftwood, Forest Storm, and Sand Comber. Exact bedroom counts, exposures, and final measurements are confirmed in the offering documents.",
   },
   {
     question: "What is the Founders Club?",
     answer:
-      "The Founders Club is an exclusive membership for the earliest owners. Members receive first selection of the finest residences, a luxury furniture package, and full access to The Beachmaker amenities.",
+      "The Founders Club is an exclusive membership for the earliest owners. Members receive first selection of premier Residences, a luxury furniture package, and full access to The Beachmaker amenities.",
   },
   {
     question: "What amenities are included?",
@@ -538,9 +637,9 @@ export const FAQS = [
       "Amenities include Cozina fine dining, Bom Bom Pool Bar and Restaurant, a Lobby Bar and Lounge, Archies Bodega Coffee House, two pools — an adult club pool and a family pool — and two event venues for approximately 200 and 100 guests.",
   },
   {
-    question: "How does ownership work?",
+    question: "How does the path to ownership work?",
     answer:
-      "The path to ownership has five steps: select your preferred residence, reserve it with a refundable deposit and review the documentation, secure it with a purchase deposit, complete the purchase at closing, and begin your Beachmaker lifestyle.",
+      "The path has five milestones: Residence selection and floor plans, refundable reservation and document review, purchase deposit and Founders Club confirmation, closing and deeded ownership, then the turnkey Beachmaker lifestyle with Autograph Collection hotel management outside your personal stays.",
   },
   {
     question: "Are prices and completion dates published on this site?",

@@ -10,7 +10,7 @@ export function FaqList({
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <div className="divide-y divide-bathysmal/15 border-y border-bathysmal/15">
+    <div className="divide-y divide-ink/15 border-y border-ink/15">
       {items.map((item, index) => {
         const expanded = open === index;
         return (
@@ -22,13 +22,13 @@ export function FaqList({
                 aria-expanded={expanded}
                 onClick={() => setOpen(expanded ? null : index)}
               >
-                <span className="font-serif text-lg text-bathysmal md:text-xl">{item.question}</span>
-                <span className="text-goldsands" aria-hidden="true">
+                <span className="font-serif text-lg text-ink md:text-xl">{item.question}</span>
+                <span className="text-bronze" aria-hidden="true">
                   {expanded ? "–" : "+"}
                 </span>
               </button>
             </h3>
-            {expanded ? <p className="pb-5 pr-8 text-sm leading-7 text-bathysmal/75">{item.answer}</p> : null}
+            {expanded ? <p className="pb-5 pr-8 text-sm leading-7 text-ink-soft">{item.answer}</p> : null}
           </div>
         );
       })}
