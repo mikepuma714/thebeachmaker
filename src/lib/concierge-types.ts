@@ -23,7 +23,10 @@ export type ConciergeAttachment = ConciergeFloorplanAttachment | ConciergeProjec
 export type ConciergeApiResponse = {
   ok: boolean;
   reply?: string;
-  requiresLeadUnlock?: boolean;
+  /** Self-qualified CTA bar after pricing / deposit / Davidson answers. */
+  showInquiryCta?: boolean;
+  /** Context note for the optional Inquire / Reserve form. */
+  inquiryContext?: string;
   attachments?: ConciergeAttachment[];
   error?: string;
 };

@@ -4,12 +4,16 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { ConciergeMarkdown } from "@/components/ConciergeMarkdown";
 import { FloorplanCard, ProjectionCard } from "@/components/ConciergeAttachments";
+import { TextWithUsModal } from "@/components/TextWithUsModal";
 import type { ConciergeApiResponse, ConciergeAttachment } from "@/lib/concierge-types";
+import { buildTextSmsHref, TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   attachments?: ConciergeAttachment[];
+  showInquiryCta?: boolean;
+  inquiryContext?: string;
 };
 
 const SUGGESTIONS = [
@@ -18,6 +22,15 @@ const SUGGESTIONS = [
   "Share Davidson projections",
   "How much is unit 507?",
 ];
+
+function isMobileViewport() {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia("(max-width: 767px)").matches ||
+    window.matchMedia("(pointer: coarse)").matches ||
+    /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+  );
+}
 
 export function ConciergeChat() {
   const [open, setOpen] = useState(false);
@@ -28,58 +41,48 @@ export function ConciergeChat() {
       content: [
         "Welcome to the Beachmaker Concierge.",
         "",
-        "Ask about fee-simple ownership, amenities, Madeira Beach, or floor plans anytime.",
+        "Ask about fee-simple ownership, amenities, Madeira Beach, floor plans, unit pricing, or Davidson projections anytime.",
         "",
-        "Unlock with your contact details to view current pricing and Davidson Hospitality Group projections.",
+        "When pricing or projections look right, **Inquire / Reserve** or **Text Mike** to move forward.",
       ].join("\n"),
     },
   ]);
-  const [unlocked, setUnlocked] = useState(false);
-  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
-  const [showUnlock, setShowUnlock] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [textOpen, setTextOpen] = useState(false);
+  const [inquireForIndex, setInquireForIndex] = useState<number | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [unlockError, setUnlockError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [formDone, setFormDone] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, showUnlock, open]);
+  }, [messages, inquireForIndex, open, formDone]);
 
-  async function ask(question: string, nextUnlocked = unlocked) {
+  async function ask(question: string) {
     setBusy(true);
     try {
       const response = await fetch("/api/concierge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: question, unlocked: nextUnlocked }),
+        body: JSON.stringify({ message: question }),
       });
       const data = (await response.json()) as ConciergeApiResponse;
-      if (data.requiresLeadUnlock) {
-        setPendingQuestion(question);
-        setShowUnlock(true);
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content:
-              data.reply ||
-              "I can share current unit pricing, reservation deposit math, and Davidson Hospitality Group's third-party projections right here once you share your name, email, and phone below.",
-            attachments: data.attachments,
-          },
-        ]);
-        return;
-      }
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
           content: data.reply || "Please try again.",
           attachments: data.attachments,
+          showInquiryCta: Boolean(data.showInquiryCta),
+          inquiryContext: data.inquiryContext || question,
         },
       ]);
+      setInquireForIndex(null);
+      setFormDone(false);
+      setFormError("");
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -105,11 +108,21 @@ export function ConciergeChat() {
     await ask(question);
   }
 
-  async function onUnlock(event: FormEvent) {
+  function onTextMike(context?: string) {
+    if (isMobileViewport()) {
+      window.location.href = context
+        ? buildTextSmsHref(context)
+        : TEXT_INSTANT_SMS_HREF;
+      return;
+    }
+    setTextOpen(true);
+  }
+
+  async function onInquireSubmit(event: FormEvent, context?: string) {
     event.preventDefault();
-    setUnlockError("");
+    setFormError("");
     if (fullName.trim().length < 2 || !email.includes("@") || phone.replace(/\D/g, "").length < 7) {
-      setUnlockError("Please enter your name, email, and phone.");
+      setFormError("Please enter your name, email, and phone.");
       return;
     }
     setBusy(true);
@@ -122,25 +135,24 @@ export function ConciergeChat() {
           fullName: fullName.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          note: pendingQuestion || "Concierge unlock",
+          note: context || "Concierge Inquire / Reserve",
         }),
       });
-      setUnlocked(true);
-      setShowUnlock(false);
-      const question = pendingQuestion;
-      setPendingQuestion(null);
-      if (question) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: "Thank you — pricing and projections are unlocked for this session.",
-          },
-        ]);
-        await ask(question, true);
-      }
+      setFormDone(true);
+      setInquireForIndex(null);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content:
+            "Thank you — your Inquire / Reserve request was sent to the Beachmaker team. Mike will follow up shortly.",
+        },
+      ]);
+      setFullName("");
+      setEmail("");
+      setPhone("");
     } catch {
-      setUnlockError("We could not unlock just now. Please try again.");
+      setFormError("We could not send just now. Please try again or Text Mike.");
     } finally {
       setBusy(false);
     }
@@ -196,6 +208,7 @@ export function ConciergeChat() {
                     <p className="text-sm leading-6">{message.content}</p>
                   )}
                 </div>
+
                 {message.attachments?.length ? (
                   <div className="max-w-[95%] space-y-2.5" data-concierge-attachments>
                     {message.attachments.map((attachment) =>
@@ -207,45 +220,90 @@ export function ConciergeChat() {
                     )}
                   </div>
                 ) : null}
+
+                {message.role === "assistant" && message.showInquiryCta ? (
+                  <div
+                    className="max-w-[95%] space-y-2 border border-[#94795D]/40 bg-white/55 p-3"
+                    data-concierge-cta
+                  >
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-[#94795D]">
+                      Ready to move forward?
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        data-concierge-inquire
+                        onClick={() => {
+                          setInquireForIndex(index);
+                          setFormDone(false);
+                          setFormError("");
+                        }}
+                        className="bg-[#1D252D] px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-[#E7E0D0]"
+                      >
+                        Inquire / Reserve
+                      </button>
+                      <button
+                        type="button"
+                        data-concierge-text-mike
+                        onClick={() => onTextMike(message.inquiryContext)}
+                        className="border border-[#94795D] bg-[#94795D]/15 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-[#1D252D]"
+                      >
+                        Text Mike
+                      </button>
+                    </div>
+
+                    {inquireForIndex === index ? (
+                      <form
+                        onSubmit={(event) => onInquireSubmit(event, message.inquiryContext)}
+                        className="space-y-2 border-t border-[#1D252D]/10 pt-3"
+                        data-concierge-inquire-form
+                      >
+                        <p className="text-[11px] text-[#1D252D]/75">
+                          Optional — only if you’d like the team to follow up on{" "}
+                          <span className="font-medium text-[#1D252D]">
+                            {message.inquiryContext || "this residence"}
+                          </span>
+                          .
+                        </p>
+                        <input
+                          className="w-full border border-[#1D252D]/20 bg-transparent px-3 py-2 text-sm"
+                          placeholder="Full Name"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                        />
+                        <input
+                          className="w-full border border-[#1D252D]/20 bg-transparent px-3 py-2 text-sm"
+                          placeholder="Email"
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                        <input
+                          className="w-full border border-[#1D252D]/20 bg-transparent px-3 py-2 text-sm"
+                          placeholder="Phone"
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                        />
+                        {formError ? <p className="text-xs text-[#CD545B]">{formError}</p> : null}
+                        <button
+                          type="submit"
+                          disabled={busy}
+                          className="bg-[#94795D] px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-[#E7E0D0] disabled:opacity-60"
+                        >
+                          Send to Beachmaker team
+                        </button>
+                      </form>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             ))}
 
-            {showUnlock ? (
-              <form
-                onSubmit={onUnlock}
-                className="space-y-3 border border-[#94795D]/40 bg-white/70 p-3"
-                data-concierge-unlock
-              >
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#94795D]">Unlock pricing</p>
-                <input
-                  className="w-full border border-[#1D252D]/20 bg-transparent px-3 py-2 text-sm"
-                  placeholder="Full Name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-                <input
-                  className="w-full border border-[#1D252D]/20 bg-transparent px-3 py-2 text-sm"
-                  placeholder="Email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <input
-                  className="w-full border border-[#1D252D]/20 bg-transparent px-3 py-2 text-sm"
-                  placeholder="Phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-                {unlockError ? <p className="text-xs text-[#CD545B]">{unlockError}</p> : null}
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="bg-[#94795D] px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-[#E7E0D0] disabled:opacity-60"
-                >
-                  Unlock & answer
-                </button>
-              </form>
+            {formDone ? (
+              <p className="text-xs uppercase tracking-[0.14em] text-[#94795D]" data-concierge-inquire-done>
+                Inquire received
+              </p>
             ) : null}
             <div ref={endRef} />
           </div>
@@ -290,6 +348,8 @@ export function ConciergeChat() {
           </form>
         </div>
       ) : null}
+
+      <TextWithUsModal open={textOpen} onClose={() => setTextOpen(false)} />
     </>
   );
 }

@@ -18,32 +18,39 @@ import {
 
 type ConciergeBody = {
   message?: string;
-  unlocked?: boolean;
   history?: { role: string; content: string }[];
 };
 
-const PRICING_GATED =
+const PRICING_INTENT =
   /\b(price|pricing|cost|how much|\$|deposit|reservation|closing|signing|availability|pending|active\s+unit|how\s+expensive)\b/i;
 
-const DAVIDSON_GATED =
+const DAVIDSON_INTENT =
   /\b(davidson|projection|adr|occupancy\s*%|roi|dscr|cash[-\s]?on[-\s]?cash|condo fee|expenses|owner income|pull up the projection)\b/i;
+
+type ConciergeResult = {
+  reply: string;
+  attachments: ConciergeAttachment[];
+  showInquiryCta: boolean;
+  inquiryContext?: string;
+};
 
 function nextStep(kind: "unit" | "plan" | "davidson" | "general" = "general") {
   if (kind === "unit") {
-    return "Next step: ask for another unit number, a floor plan card, or text Mike via **Text With Us** to reserve a tour.";
+    return "Next step: use **Inquire / Reserve** below if you’d like to move forward, or **Text Mike** with a question.";
   }
   if (kind === "plan") {
-    return "Next step: name a unit (e.g. **507**) for live availability, or unlock pricing for deposit math.";
+    return "Next step: ask for a unit number (e.g. **507**) for live pricing and deposit math.";
   }
   if (kind === "davidson") {
-    return "Next step: open a projection card below, or ask about a specific unit’s deposit schedule.";
+    return "Next step: open a projection card below, or use **Inquire / Reserve** when you’re ready.";
   }
-  return "Next step: ask for a floor plan, a unit number, or Davidson projections — or connect with Mike via **Text With Us**.";
+  return "Next step: ask for a floor plan, a unit number, or Davidson projections — or **Text Mike** anytime.";
 }
 
-function unitReplyMarkdown(unit: PrivateUnit, includePricing: boolean): string {
+function unitReplyMarkdown(unit: PrivateUnit): string {
   const total = unit.acSqft + unit.balconySqft;
-  const lines = [
+  const schedule = computeDepositSchedule(unit.price);
+  return [
     `**Unit ${unit.unit}** is a ${unit.type} on floor ${unit.floor}.`,
     "",
     "### Residence snapshot",
@@ -52,33 +59,18 @@ function unitReplyMarkdown(unit: PrivateUnit, includePricing: boolean): string {
     `- **AC SF:** ${unit.acSqft.toLocaleString("en-US")}`,
     `- **Balcony SF:** ${unit.balconySqft.toLocaleString("en-US")}`,
     `- **Total SF:** ${total.toLocaleString("en-US")}`,
-  ];
-
-  if (includePricing) {
-    const schedule = computeDepositSchedule(unit.price);
-    lines.push(
-      "",
-      "### Current pricing",
-      `- **Price:** ${formatUsd(unit.price)}`,
-      "",
-      "### Reservation deposit schedule",
-      `- **At signing:** ${formatUsd(schedule.dueAtSigning)}`,
-      `- **After 15-day doc review:** ${formatUsd(schedule.additionalAfter15DayReview)} additional (to reach 20%)`,
-      `- **Total 20% deposit:** ${formatUsd(schedule.totalDeposit20Pct)}`,
-      `- **At closing (80%):** ${formatUsd(schedule.dueAtClosing80Pct)}`,
-      "",
-      nextStep("unit"),
-    );
-  } else {
-    lines.push(
-      "",
-      "_Pricing and deposit math unlock once you share your name, email, and phone._",
-      "",
-      nextStep("plan"),
-    );
-  }
-
-  return lines.join("\n");
+    "",
+    "### Current pricing",
+    `- **Price:** ${formatUsd(unit.price)}`,
+    "",
+    "### Reservation deposit schedule",
+    `- **At signing:** ${formatUsd(schedule.dueAtSigning)}`,
+    `- **After 15-day doc review:** ${formatUsd(schedule.additionalAfter15DayReview)} additional (to reach 20%)`,
+    `- **Total 20% deposit:** ${formatUsd(schedule.totalDeposit20Pct)}`,
+    `- **At closing (80%):** ${formatUsd(schedule.dueAtClosing80Pct)}`,
+    "",
+    nextStep("unit"),
+  ].join("\n");
 }
 
 function davidsonReplyMarkdown(focus: "suites" | "king" | "both"): string {
@@ -172,12 +164,12 @@ function publicReply(message: string): string {
       nextStep("general"),
     ].join("\n");
   }
-  if (/autograph|marriott|manag/i.test(message) && !DAVIDSON_GATED.test(message)) {
+  if (/autograph|marriott|manag/i.test(message) && !DAVIDSON_INTENT.test(message)) {
     return [
       "Resort Residences participate in **Marriott Autograph Collection** hotel management outside owner personal stays.",
       "",
       "- **Davidson Hospitality Group** is the hotel operator for third-party stabilized projections",
-      "- Projection documents unlock after a brief lead capture in this Concierge",
+      "- Ask for Davidson projections anytime for the executive summary cards",
       "",
       nextStep("general"),
     ].join("\n");
@@ -193,12 +185,12 @@ function publicReply(message: string): string {
     ].join("\n");
   }
   return [
-    "I can help with ownership, amenities, Madeira Beach & John’s Pass, floor plans, and the purchase path.",
+    "I can help with ownership, amenities, Madeira Beach & John’s Pass, floor plans, unit pricing, and Davidson projections.",
     "",
     "### Popular asks",
     "- Floor plans for Villa, King, Double Queen, Cabana, Family, or Hospitality residences",
-    "- Unit numbers (layout + SF anytime; pricing after unlock)",
-    "- Davidson Hospitality Group projections (after unlock)",
+    "- Unit numbers for live pricing and deposit math",
+    "- Davidson Hospitality Group projections",
     "",
     nextStep("general"),
   ].join("\n");
@@ -232,10 +224,7 @@ function floorPlanReply(message: string, attachments: ConciergeAttachment[]): st
   ].join("\n");
 }
 
-function deterministicUnlocked(message: string): {
-  reply: string;
-  attachments: ConciergeAttachment[];
-} {
+function answer(message: string): ConciergeResult {
   const attachments: ConciergeAttachment[] = [];
   const floorplans = resolveFloorplanAttachments(message);
   if (floorplans.length) attachments.push(...floorplans);
@@ -245,24 +234,36 @@ function deterministicUnlocked(message: string): {
     const unit = findUnitByNumber(unitMatch[1]);
     if (unit) {
       if (!floorplans.length) {
-        const inferred = resolveFloorplanAttachments(`floor plan unit ${unit.unit} ${unit.category}`);
+        const inferred = resolveFloorplanAttachments(
+          `floor plan unit ${unit.unit} ${unit.category}`,
+        );
         attachments.push(...inferred);
       }
-      return { reply: unitReplyMarkdown(unit, true), attachments };
+      return {
+        reply: unitReplyMarkdown(unit),
+        attachments,
+        showInquiryCta: true,
+        inquiryContext: `Unit ${unit.unit} — ${unit.type} at ${formatUsd(unit.price)}`,
+      };
     }
   }
 
-  if (DAVIDSON_GATED.test(message)) {
+  if (DAVIDSON_INTENT.test(message)) {
     const focus = /king|double queen/i.test(message)
       ? "king"
       : /suite overview|suites overview|\bsuites\b/i.test(message) && !/king|queen/i.test(message)
         ? "suites"
         : "both";
     attachments.push(...resolveProjectionAttachments(message));
-    return { reply: davidsonReplyMarkdown(focus), attachments };
+    return {
+      reply: davidsonReplyMarkdown(focus),
+      attachments,
+      showInquiryCta: true,
+      inquiryContext: "Davidson Hospitality Group projections",
+    };
   }
 
-  if (/deposit|20%|closing|signing|reservation/i.test(message)) {
+  if (/deposit|20%|closing|signing|reservation/i.test(message) || PRICING_INTENT.test(message)) {
     const sample = findUnitByNumber("507") || PRIVATE_UNITS[0];
     const schedule = computeDepositSchedule(sample.price);
     return {
@@ -282,20 +283,25 @@ function deterministicUnlocked(message: string): {
         nextStep("unit"),
       ].join("\n"),
       attachments,
+      showInquiryCta: true,
+      inquiryContext: `Deposit schedule example — Unit ${sample.unit}`,
     };
   }
 
   if (wantsFloorPlan(message) || floorplans.length) {
-    return { reply: floorPlanReply(message, attachments), attachments };
+    return {
+      reply: floorPlanReply(message, attachments),
+      attachments,
+      showInquiryCta: false,
+    };
   }
 
   const categoryHits = findUnitsByCategory(message);
-  if (categoryHits.length) {
+  if (categoryHits.length && PRICING_INTENT.test(message)) {
     const available = categoryHits.filter((u) => u.status === "Active").slice(0, 5);
     const pending = categoryHits.filter((u) => u.status === "Pending").length;
     const lines = available.map(
-      (u) =>
-        `- **Unit ${u.unit}:** ${formatUsd(u.price)} · ${u.acSqft} SF AC`,
+      (u) => `- **Unit ${u.unit}:** ${formatUsd(u.price)} · ${u.acSqft} SF AC`,
     );
     return {
       reply: [
@@ -309,77 +315,27 @@ function deterministicUnlocked(message: string): {
         nextStep("unit"),
       ].join("\n"),
       attachments,
+      showInquiryCta: true,
+      inquiryContext: message.slice(0, 120),
+    };
+  }
+
+  if (categoryHits.length) {
+    return {
+      reply: floorPlanReply(message, attachments.length ? attachments : resolveFloorplanAttachments(message)),
+      attachments: attachments.length ? attachments : resolveFloorplanAttachments(message),
+      showInquiryCta: false,
     };
   }
 
   return {
-    reply: `${publicReply(message)}\n\nYou are unlocked — ask about a unit number (e.g. **507**), deposit math, or Davidson projections.`,
+    reply: publicReply(message),
     attachments,
+    showInquiryCta: false,
   };
 }
 
-function deterministicLocked(message: string): {
-  reply: string;
-  attachments: ConciergeAttachment[];
-  requiresLeadUnlock?: boolean;
-} {
-  const attachments: ConciergeAttachment[] = [];
-  const wantsPlans = wantsFloorPlan(message) || /\b(villa|king|double queen|cabana|family|hospitality)\b/i.test(message);
-  const unitMatch = message.match(/\b(?:unit\s*#?\s*)?(\d{3}\+?)\b/i);
-  const unit = unitMatch ? findUnitByNumber(unitMatch[1]) : undefined;
-
-  const pricingAsk = PRICING_GATED.test(message);
-  const davidsonAsk = DAVIDSON_GATED.test(message);
-
-  if (davidsonAsk || (pricingAsk && !wantsPlans && !unit)) {
-    return {
-      requiresLeadUnlock: true,
-      reply:
-        "I can share current unit pricing, reservation deposit math, and Davidson Hospitality Group's third-party projections right here once you share your name, email, and phone below.",
-      attachments: [],
-    };
-  }
-
-  if (unit) {
-    const plans = resolveFloorplanAttachments(`floor plan unit ${unit.unit} ${unit.category}`);
-    attachments.push(...plans);
-    if (pricingAsk) {
-      return {
-        requiresLeadUnlock: true,
-        reply:
-          "I can share current unit pricing, reservation deposit math, and Davidson Hospitality Group's third-party projections right here once you share your name, email, and phone below.",
-        attachments: plans,
-      };
-    }
-    return {
-      reply: unitReplyMarkdown(unit, false),
-      attachments,
-    };
-  }
-
-  if (wantsPlans || wantsFloorPlan(message)) {
-    const plans = resolveFloorplanAttachments(message);
-    attachments.push(...plans);
-    return { reply: floorPlanReply(message, attachments), attachments };
-  }
-
-  if (pricingAsk || davidsonAsk) {
-    return {
-      requiresLeadUnlock: true,
-      reply:
-        "I can share current unit pricing, reservation deposit math, and Davidson Hospitality Group's third-party projections right here once you share your name, email, and phone below.",
-      attachments: [],
-    };
-  }
-
-  return { reply: publicReply(message), attachments: [] };
-}
-
-async function llmReply(
-  message: string,
-  unlocked: boolean,
-  structuredContext: string,
-): Promise<string | null> {
+async function llmReply(message: string, structuredContext: string): Promise<string | null> {
   const xai = process.env.XAI_API_KEY;
   const openai = process.env.OPENAI_API_KEY;
   const anthropic = process.env.ANTHROPIC_API_KEY;
@@ -393,9 +349,9 @@ async function llmReply(
     "- Keep paragraphs to 1–2 sentences max",
     "- End with a clear next step",
     "- Italicize legal/Davidson disclaimers with *...*",
+    "Pricing and Davidson figures may be shared when the visitor asks — use only the Context numbers.",
     "Never invent prices. Never mention Google Sheets or dump the full price list.",
     "Never include projection download URLs — the UI attaches those cards.",
-    `Unlocked=${unlocked}.`,
     "Context:",
     structuredContext,
   ].join("\n");
@@ -486,42 +442,14 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "Please enter a question." }, { status: 400 });
   }
 
-  const unlocked = Boolean(body.unlocked);
-
-  if (!unlocked) {
-    const locked = deterministicLocked(message);
-    if (locked.requiresLeadUnlock) {
-      return Response.json({
-        ok: true,
-        requiresLeadUnlock: true,
-        reply: locked.reply,
-        attachments: locked.attachments.length ? locked.attachments : undefined,
-      });
-    }
-
-    const llm = await llmReply(message, false, locked.reply);
-    return Response.json({
-      ok: true,
-      requiresLeadUnlock: false,
-      reply: llm || locked.reply,
-      attachments: locked.attachments.length ? locked.attachments : undefined,
-    });
-  }
-
-  const unlockedResult = deterministicUnlocked(message);
-  const llm = await llmReply(message, true, unlockedResult.reply);
-  const reply = llm || unlockedResult.reply;
-
-  // Safety: never return projection attachments unless unlocked (already true here)
-  const attachments = unlockedResult.attachments.filter((a) => {
-    if (a.kind === "projection" && !unlocked) return false;
-    return true;
-  });
+  const result = answer(message);
+  const llm = await llmReply(message, result.reply);
 
   return Response.json({
     ok: true,
-    requiresLeadUnlock: false,
-    reply,
-    attachments: attachments.length ? attachments : undefined,
+    reply: llm || result.reply,
+    showInquiryCta: result.showInquiryCta,
+    inquiryContext: result.inquiryContext,
+    attachments: result.attachments.length ? result.attachments : undefined,
   });
 }
