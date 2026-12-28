@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
+import { LeadOptInNotice } from "@/components/LeadOptInNotice";
 import { INTERESTS, type Interest } from "@/lib/site";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -169,6 +170,7 @@ export function InquiryForm({
       >
         {status === "submitting" ? "Sending" : "Send inquiry"}
       </button>
+      <LeadOptInNotice className="text-bathysmal/70" />
       <div className="border-t border-bathysmal/15 pt-4">
         <ComplianceNotice tone="form" />
       </div>

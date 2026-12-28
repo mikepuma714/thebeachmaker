@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { ConciergeMarkdown } from "@/components/ConciergeMarkdown";
 import { FloorplanCard, ProjectionCard } from "@/components/ConciergeAttachments";
+import { LeadOptInNotice } from "@/components/LeadOptInNotice";
 import { TextWithUsModal } from "@/components/TextWithUsModal";
 import type { ConciergeApiResponse, ConciergeAttachment } from "@/lib/concierge-types";
 import { buildTextSmsHref, TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
@@ -293,6 +294,7 @@ export function ConciergeChat() {
                         >
                           Send to Beachmaker team
                         </button>
+                        <LeadOptInNotice className="text-[#1D252D]/70" />
                       </form>
                     ) : null}
                   </div>

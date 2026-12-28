@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
+import { LeadOptInNotice } from "@/components/LeadOptInNotice";
 import {
   buildTextSmsHref,
   TEXT_CONTACT_NAME,
@@ -224,6 +225,7 @@ export function TextWithUsModal({ open, onClose }: Props) {
             >
               {status === "submitting" ? "Starting…" : `Start Text with ${TEXT_CONTACT_NAME}`}
             </button>
+            <LeadOptInNotice className="text-[#1D252D]/70" />
           </form>
         )}
 
