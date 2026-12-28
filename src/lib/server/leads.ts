@@ -8,57 +8,61 @@ export type LeadInput = {
   fullName: string;
   email?: string;
   phone?: string;
+  /** Free-form question / message / unit context. */
   note?: string;
+  /** Optional interest or unit tag shown in the Note column prefix. */
+  interest?: string;
 };
 
-const FORM_NAMES: Record<LeadSource, string> = {
-  website_form: "Website Inquiry Form",
+const SOURCE_LABELS: Record<LeadSource, string> = {
+  website_form: "Website Inquiry",
   website_text: "Website Text With Us",
-  website_concierge: "Website Site Concierge",
+  website_concierge: "Concierge",
 };
 
-const SHEET_ID = "194UvVnwz8DXpMFU4eWsQFSjsUomZ1APL459rtplGeMo";
+/** Mike's Beachmaker Lead Sheet — columns: Name, Email, Phone, Note/comment question */
+export const LEAD_SHEET_ID = "1ev5xJfwVaNkZOg1hazcuK1jaOZP6QWE2ABJPZFImCRQ";
 const SHEET_TAB = "Sheet1";
 
-export function buildLeadRow(input: LeadInput): string[] {
-  const created = new Intl.DateTimeFormat("en-US", {
+function formatEasternTimestamp(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).format(new Date());
+    hour12: true,
+  }).formatToParts(date);
 
-  const isoNy = (() => {
-    try {
-      return new Date(
-        new Date().toLocaleString("en-US", { timeZone: "America/New_York" }),
-      ).toISOString();
-    } catch {
-      return new Date().toISOString();
-    }
-  })();
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value || "";
 
+  const month = get("month");
+  const day = get("day");
+  const year = get("year");
+  const hour = get("hour");
+  const minute = get("minute");
+  const dayPeriod = get("dayPeriod");
+  return `${year}-${month}-${day} ${hour}:${minute} ${dayPeriod} ET`;
+}
+
+export function buildLeadNote(input: LeadInput): string {
+  const label = SOURCE_LABELS[input.source];
+  const tag = input.interest?.trim()
+    ? `${label} — ${input.interest.trim()}`
+    : label;
+  const message = input.note?.trim() || "No additional note";
+  return `[${tag}] ${message} (${formatEasternTimestamp()})`;
+}
+
+/** Returns a 4-column row: [Name, Email, Phone, Note/comment question] */
+export function buildLeadRow(input: LeadInput): string[] {
   return [
-    `web_${Date.now()}`,
-    isoNy || created,
-    "",
-    input.note?.trim() || "",
-    "",
-    "",
-    "",
-    "The Beachmaker Website",
-    input.source,
-    FORM_NAMES[input.source],
-    "TRUE",
-    "website",
     input.fullName.trim(),
     (input.email || "").trim().toLowerCase(),
     (input.phone || "").trim(),
-    "CREATED",
+    buildLeadNote(input),
   ];
 }
 
@@ -112,42 +116,10 @@ async function insertViaSheetsApi(row: string[]) {
   const token = await getGoogleAccessToken();
   if (!token) return false;
 
-  const insertUrl = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate`;
-  const insertRes = await fetch(insertUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      requests: [
-        {
-          insertDimension: {
-            range: {
-              sheetId: undefined,
-              dimension: "ROWS",
-              startIndex: 1,
-              endIndex: 2,
-            },
-            inheritFromBefore: false,
-          },
-        },
-      ],
-    }),
-  });
-
-  // Prefer values API: insert a blank row at top of data by writing to A2 and shifting — use append then move is hard.
-  // Clean approach: use values.batchUpdate with majorDimension and insert via spreadsheets.values with InsertDataOption.
-  // Simplest reliable path: read header assumption row 1 headers, write new lead into row 2 by inserting cells.
-  if (!insertRes.ok) {
-    // Fall through to range write at A2:A2 with INSERT_ROWS via values.append + reverse is messy.
-    console.warn("[leads] batchUpdate insertDimension may need sheetId; trying values update at row 2");
-  }
-
-  // Use values API: insert by reading sheet metadata for first sheet id, then insertDimension with sheetId
-  const metaRes = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets.properties`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const metaRes = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${LEAD_SHEET_ID}?fields=sheets.properties`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
   if (!metaRes.ok) {
     console.error("[leads] metadata error", await metaRes.text());
     return false;
@@ -159,34 +131,38 @@ async function insertViaSheetsApi(row: string[]) {
     meta.sheets?.find((entry) => entry.properties?.title === SHEET_TAB) || meta.sheets?.[0];
   const sheetId = sheet?.properties?.sheetId;
   if (sheetId === undefined) {
-    console.error("[leads] Sheet1 id not found");
+    console.error("[leads] sheet id not found");
     return false;
   }
 
-  const batch = await fetch(insertUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      requests: [
-        {
-          insertDimension: {
-            range: { sheetId, dimension: "ROWS", startIndex: 1, endIndex: 2 },
-            inheritFromBefore: false,
+  // Insert a blank row at index 1 → becomes Row 2 (keeps Row 1 headers intact).
+  const batch = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${LEAD_SHEET_ID}:batchUpdate`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        requests: [
+          {
+            insertDimension: {
+              range: { sheetId, dimension: "ROWS", startIndex: 1, endIndex: 2 },
+              inheritFromBefore: false,
+            },
           },
-        },
-      ],
-    }),
-  });
+        ],
+      }),
+    },
+  );
   if (!batch.ok) {
     console.error("[leads] insertDimension failed", await batch.text());
     return false;
   }
 
   const write = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(`${SHEET_TAB}!A2`)}?valueInputOption=RAW`,
+    `https://sheets.googleapis.com/v4/spreadsheets/${LEAD_SHEET_ID}/values/${encodeURIComponent(`${SHEET_TAB}!A2:D2`)}?valueInputOption=RAW`,
     {
       method: "PUT",
       headers: {
@@ -209,7 +185,7 @@ async function insertViaWebhook(row: string[]) {
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ row, insertAtTop: true }),
+    body: JSON.stringify({ row, insertAtRow2: true }),
   });
   if (!response.ok) {
     console.error("[leads] webhook failed", response.status, (await response.text()).slice(0, 300));
@@ -226,7 +202,9 @@ export async function syncLeadToSheet(row: string[]): Promise<boolean> {
     if (process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY) {
       return await insertViaSheetsApi(row);
     }
-    console.info("[leads] Sheet sync skipped — no GOOGLE_SHEETS_WEBHOOK_URL or service account env configured");
+    console.info(
+      "[leads] Sheet sync skipped — no GOOGLE_SHEETS_WEBHOOK_URL or service account env configured",
+    );
     return false;
   } catch (error) {
     console.error("[leads] Sheet sync error", error);

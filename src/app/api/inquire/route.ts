@@ -50,7 +50,8 @@ export async function POST(request: Request) {
     fullName: name,
     email,
     phone,
-    note: [interest, message].filter(Boolean).join(" — "),
+    interest,
+    note: message || interest,
   });
   const sheetSynced = await syncLeadToSheet(row);
 

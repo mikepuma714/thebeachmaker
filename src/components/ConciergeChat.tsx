@@ -179,6 +179,7 @@ export function ConciergeChat() {
           fullName: fullName.trim(),
           email: email.trim(),
           phone: phone.trim(),
+          interest: context?.split("—")[0]?.trim() || "Site Concierge",
           note: context || "Concierge Inquire / Reserve",
         }),
       });

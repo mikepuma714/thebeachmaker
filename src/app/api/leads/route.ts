@@ -58,7 +58,8 @@ export async function POST(request: Request) {
     const fullName = clean(record.fullName ?? record.name, 80);
     const email = clean(record.email, 120).toLowerCase();
     const phone = clean(record.phone ?? record.phone_number, 40);
-    const note = clean(record.note ?? record.message ?? record.interest ?? record.question, 500);
+    const interest = clean(record.interest, 80);
+    const note = clean(record.note ?? record.message ?? record.question, 500);
 
     if (!SOURCES.includes(source)) {
       return Response.json({ ok: false, error: "Unknown lead source." }, { status: 400 });
@@ -85,14 +86,16 @@ export async function POST(request: Request) {
       }
     }
 
-    const row = buildLeadRow({ source, fullName, email, phone, note });
+    const leadId = `web_${Date.now()}`;
+    const row = buildLeadRow({ source, fullName, email, phone, note, interest });
     const sheetSynced = await syncLeadToSheet(row);
 
     return Response.json({
       ok: true,
       sheetSynced,
       message: "Thank you — your information was received.",
-      id: row[0],
+      id: leadId,
+      row,
     });
   } catch (error) {
     console.error("[api/leads]", error);

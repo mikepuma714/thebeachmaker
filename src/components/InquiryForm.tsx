@@ -61,7 +61,8 @@ export function InquiryForm({
           fullName: payload.name,
           email: payload.email,
           phone: payload.phone,
-          note: [payload.interest, payload.message].filter(Boolean).join(" — "),
+          interest: payload.interest,
+          note: payload.message || payload.interest,
           company: payload.company,
         }),
       });
