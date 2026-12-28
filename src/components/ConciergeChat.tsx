@@ -50,6 +50,7 @@ export function ConciergeChat() {
   ]);
   const [busy, setBusy] = useState(false);
   const [textOpen, setTextOpen] = useState(false);
+  const [textNote, setTextNote] = useState<string | undefined>();
   const [inquireForIndex, setInquireForIndex] = useState<number | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -111,11 +112,12 @@ export function ConciergeChat() {
 
   function onTextMike(context?: string) {
     if (isMobileViewport()) {
-      window.location.href = context
-        ? buildTextSmsHref(context)
+      window.location.href = context?.trim()
+        ? buildTextSmsHref(context.trim())
         : TEXT_INSTANT_SMS_HREF;
       return;
     }
+    setTextNote(context?.trim() || undefined);
     setTextOpen(true);
   }
 
@@ -351,7 +353,14 @@ export function ConciergeChat() {
         </div>
       ) : null}
 
-      <TextWithUsModal open={textOpen} onClose={() => setTextOpen(false)} />
+      <TextWithUsModal
+        open={textOpen}
+        note={textNote}
+        onClose={() => {
+          setTextOpen(false);
+          setTextNote(undefined);
+        }}
+      />
     </>
   );
 }

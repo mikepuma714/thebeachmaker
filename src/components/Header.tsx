@@ -105,7 +105,7 @@ export function Header() {
             >
               Text With Us
             </a>
-            {/* Desktop: lead-sheet modal + QR to text Mike. */}
+            {/* Desktop: Scan-to-text QR modal (no web form). */}
             <button
               type="button"
               onClick={() => setTextOpen(true)}

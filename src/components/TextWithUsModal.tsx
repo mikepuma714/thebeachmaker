@@ -1,32 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { ComplianceNotice } from "@/components/ComplianceNotice";
-import { LeadOptInNotice } from "@/components/LeadOptInNotice";
 import {
   buildTextSmsHref,
   TEXT_CONTACT_NAME,
-  TEXT_DEFAULT_NOTE,
+  TEXT_INSTANT_SMS_HREF,
   TEXT_PHONE_DISPLAY,
+  TEXT_PHONE_E164,
 } from "@/lib/site-contact";
 
 type Props = {
   open: boolean;
   onClose: () => void;
+  /** Optional unit/question context (e.g. from Concierge pricing reply). */
+  note?: string;
 };
 
-type Status = "form" | "submitting" | "done" | "error";
-
-export function TextWithUsModal({ open, onClose }: Props) {
-  const [status, setStatus] = useState<Status>("form");
-  const [error, setError] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [note, setNote] = useState(TEXT_DEFAULT_NOTE);
-  const [smsHref, setSmsHref] = useState("");
+export function TextWithUsModal({ open, onClose, note }: Props) {
   const [qrDataUrl, setQrDataUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+  const smsHref = note?.trim() ? buildTextSmsHref(note.trim()) : TEXT_INSTANT_SMS_HREF;
 
   useEffect(() => {
     if (!open) return;
@@ -44,65 +38,36 @@ export function TextWithUsModal({ open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) {
-      setStatus("form");
-      setError("");
       setQrDataUrl("");
-      setSmsHref("");
-    }
-  }, [open]);
-
-  const fieldClass =
-    "w-full border border-[#94795D]/40 bg-[#E7E0D0]/80 px-3 py-3 text-sm text-[#1D252D] outline-none focus:border-[#94795D]";
-
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault();
-    setError("");
-    if (fullName.trim().length < 2) {
-      setError("Please enter your full name.");
+      setCopied(false);
       return;
     }
-    if (phone.replace(/\D/g, "").length < 7) {
-      setError("Please enter a valid mobile phone.");
-      return;
-    }
-
-    setStatus("submitting");
-    const href = buildTextSmsHref(note, fullName);
-    try {
-      await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "website_text",
-          fullName: fullName.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
-          note: note.trim() || TEXT_DEFAULT_NOTE,
-        }),
+    let cancelled = false;
+    QRCode.toDataURL(smsHref, {
+      margin: 1,
+      width: 260,
+      color: { dark: "#1D252D", light: "#E7E0D0" },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl("");
       });
-    } catch {
-      // Still open SMS even if logging fails
-    }
+    return () => {
+      cancelled = true;
+    };
+  }, [open, smsHref]);
 
+  async function copyPhone() {
     try {
-      const dataUrl = await QRCode.toDataURL(href, {
-        margin: 1,
-        width: 220,
-        color: { dark: "#1D252D", light: "#E7E0D0" },
-      });
-      setQrDataUrl(dataUrl);
+      await navigator.clipboard.writeText(TEXT_PHONE_DISPLAY);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      setQrDataUrl("");
+      setCopied(false);
     }
-
-    setSmsHref(href);
-    setStatus("done");
   }
-
-  const title = useMemo(
-    () => (status === "done" ? `Message ${TEXT_CONTACT_NAME}` : "Text With Us"),
-    [status],
-  );
 
   if (!open) return null;
 
@@ -116,122 +81,66 @@ export function TextWithUsModal({ open, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="text-with-us-title"
-        className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto border border-[#94795D]/35 bg-[#E7E0D0] p-6 text-[#1D252D] shadow-none sm:p-8"
+        data-text-qr-modal
+        className="relative z-10 w-full max-w-sm border border-[#94795D]/35 bg-[#E7E0D0] p-6 text-[#1D252D] sm:p-7"
       >
-        <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="mb-5 flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#94795D]">Concierge text</p>
-            <h2 id="text-with-us-title" className="mt-2 font-serif text-3xl text-[#1D252D]">
-              {title}
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#94795D]">Scan to text</p>
+            <h2 id="text-with-us-title" className="mt-1.5 font-serif text-2xl text-[#1D252D] sm:text-[1.75rem]">
+              Text {TEXT_CONTACT_NAME}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-xs uppercase tracking-[0.16em] text-[#1D252D]/70"
+            className="text-[11px] uppercase tracking-[0.16em] text-[#1D252D]/70"
           >
             Close
           </button>
         </div>
 
-        {status === "done" ? (
-          <div className="space-y-5" data-text-success>
-            <p className="text-sm leading-6 text-[#1D252D]/85">
-              Your note was logged. Prefer scanning from desktop? Use the QR code below to text{" "}
-              {TEXT_CONTACT_NAME} at {TEXT_PHONE_DISPLAY}.
-            </p>
-            <a
-              href={smsHref}
-              className="inline-flex bg-[#94795D] px-5 py-3 text-xs uppercase tracking-[0.18em] text-[#E7E0D0]"
-            >
-              Open Messages: {TEXT_PHONE_DISPLAY}
-            </a>
-            {qrDataUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={qrDataUrl}
-                alt={`QR code to text ${TEXT_CONTACT_NAME} at ${TEXT_PHONE_DISPLAY}`}
-                className="mt-2 h-48 w-48 border border-[#94795D]/30 bg-[#E7E0D0] p-2"
-              />
-            ) : null}
-          </div>
-        ) : (
-          <form onSubmit={onSubmit} className="space-y-4" noValidate>
-            <div>
-              <label htmlFor="twu-name" className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-[#1D252D]/70">
-                Full Name
-              </label>
-              <input
-                id="twu-name"
-                className={fieldClass}
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                autoComplete="name"
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="twu-phone" className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-[#1D252D]/70">
-                Mobile Phone
-              </label>
-              <input
-                id="twu-phone"
-                className={fieldClass}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                autoComplete="tel"
-                type="tel"
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="twu-email" className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-[#1D252D]/70">
-                Email <span className="normal-case tracking-normal">(optional)</span>
-              </label>
-              <input
-                id="twu-email"
-                className={fieldClass}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                type="email"
-              />
-            </div>
-            <div>
-              <label htmlFor="twu-note" className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-[#1D252D]/70">
-                Unit or Question
-              </label>
-              <textarea
-                id="twu-note"
-                className={fieldClass}
-                rows={3}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder={TEXT_DEFAULT_NOTE}
-              />
-            </div>
-            <div className="hidden" aria-hidden="true">
-              <input name="company" tabIndex={-1} autoComplete="off" />
-            </div>
-            {error ? (
-              <p className="text-sm text-[#CD545B]" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <button
-              type="submit"
-              disabled={status === "submitting"}
-              className="w-full bg-[#1D252D] px-5 py-3 text-xs uppercase tracking-[0.18em] text-[#E7E0D0] disabled:opacity-60"
-            >
-              {status === "submitting" ? "Starting…" : `Start Text with ${TEXT_CONTACT_NAME}`}
-            </button>
-            <LeadOptInNotice className="text-[#1D252D]/70" />
-          </form>
-        )}
+        <p className="text-sm leading-5 text-[#1D252D]/85">
+          Scan with your phone camera to start a text at {TEXT_PHONE_DISPLAY}.
+        </p>
 
-        <div className="mt-6 border-t border-[#1D252D]/15 pt-4">
-          <ComplianceNotice tone="form" />
+        <div className="mt-5 flex justify-center">
+          {qrDataUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={qrDataUrl}
+              alt={`QR code to text ${TEXT_CONTACT_NAME} at ${TEXT_PHONE_DISPLAY}`}
+              data-text-qr
+              className="h-56 w-56 border border-[#94795D]/35 bg-[#E7E0D0] p-3"
+            />
+          ) : (
+            <div className="flex h-56 w-56 items-center justify-center border border-[#94795D]/30 text-xs uppercase tracking-[0.14em] text-[#1D252D]/50">
+              Preparing QR…
+            </div>
+          )}
         </div>
+
+        <div className="mt-5 space-y-2">
+          <a
+            href={smsHref}
+            data-text-open-messages
+            className="flex w-full items-center justify-center bg-[#1D252D] px-4 py-3 text-center text-[11px] uppercase tracking-[0.16em] text-[#E7E0D0]"
+          >
+            Open Messages on this device
+          </a>
+          <button
+            type="button"
+            onClick={copyPhone}
+            data-text-copy-phone
+            className="flex w-full items-center justify-center border border-[#94795D] px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-[#1D252D]"
+          >
+            {copied ? "Copied" : `Copy ${TEXT_PHONE_DISPLAY}`}
+          </button>
+        </div>
+
+        <p className="mt-4 text-center text-[11px] tracking-[0.04em] text-[#1D252D]/55">
+          Direct line · {TEXT_PHONE_E164}
+        </p>
       </div>
     </div>
   );
