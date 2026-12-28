@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-linen: #e7e0d0;
+  --color-linen-deep: #ddd4c2;
+  --color-bathysmal: #1d252d;
+  --color-goldsands: #94795d;
+  --color-bronze: #93745a;
+  --color-roseate: #d3bba8;
+  --color-derecho: #4f758b;
+  --color-pebble: #d7d2cb;
+  --color-terrace: #d1e0d7;
+  --color-bay: #5c7f71;
+  --color-sunglitter: #fdd086;
+  --color-redington: #cd545b;
+  --font-serif: var(--font-baskerville), "Libre Baskerville", Georgia, serif;
+  --font-sans: var(--font-dm), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --background: #e7e0d0;
+  --foreground: #1d252d;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #d3bba8;
+  color: #1d252d;
+}
+
+.intro-stage {
+  height: 100svh;
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .intro-stage {
+    height: 350vh;
+  }
+}
+
+.hairline {
+  border-color: color-mix(in srgb, #1d252d 16%, transparent);
+}
+
+.editorial-rule {
+  height: 1px;
+  background: color-mix(in srgb, #1d252d 18%, transparent);
+}
+
+.prose-article h2 {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-article h3 {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-article p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+}
+
+.prose-article ul {
+  margin: 0 0 1.25rem 1.15rem;
+  list-style: disc;
+}
+
+.prose-article li {
+  margin-bottom: 0.4rem;
+  line-height: 1.65;
+}
+
+.prose-article a {
+  color: #4f758b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-article strong {
+  font-weight: 600;
+}
