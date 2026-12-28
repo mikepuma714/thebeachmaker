@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Libre_Baskerville } from "next/font/google";
+import { ConciergeChat } from "@/components/ConciergeChat";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { InquiryModal } from "@/components/InquiryModal";
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main">{children}</main>
           <Footer />
           <InquiryModal />
+          <ConciergeChat />
         </InquiryProvider>
       </body>
     </html>

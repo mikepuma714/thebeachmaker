@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { INTERESTS, type Interest } from "@/lib/site";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -51,10 +52,17 @@ export function InquiryForm({
     setStatus("submitting");
     setMessage("");
     try {
-      const response = await fetch("/api/inquire", {
+      const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          source: "website_form",
+          fullName: payload.name,
+          email: payload.email,
+          phone: payload.phone,
+          note: [payload.interest, payload.message].filter(Boolean).join(" — "),
+          company: payload.company,
+        }),
       });
       const result = (await response.json()) as { ok?: boolean; error?: string; message?: string };
       if (!response.ok || !result.ok) {
@@ -63,10 +71,7 @@ export function InquiryForm({
         return;
       }
       setStatus("success");
-      setMessage(
-        result.message ||
-          "Thank you. Your inquiry was submitted. This preview does not yet forward messages to a sales inbox.",
-      );
+      setMessage(result.message || "Thank you. Your inquiry was submitted.");
       form.reset();
     } catch {
       setStatus("error");
@@ -96,13 +101,7 @@ export function InquiryForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <div className={compact ? "grid gap-4" : "grid gap-4 md:grid-cols-2"}>
-        <Field
-          id={`${formId}-name`}
-          label="Name"
-          name="name"
-          autoComplete="name"
-          error={errors.name}
-        />
+        <Field id={`${formId}-name`} label="Name" name="name" autoComplete="name" error={errors.name} />
         <Field
           id={`${formId}-email`}
           label="Email"
@@ -121,7 +120,10 @@ export function InquiryForm({
           optional
         />
         <div>
-          <label htmlFor={`${formId}-interest`} className="mb-2 block text-xs uppercase tracking-[0.16em] text-bathysmal/70">
+          <label
+            htmlFor={`${formId}-interest`}
+            className="mb-2 block text-xs uppercase tracking-[0.16em] text-bathysmal/70"
+          >
             Residence interest
           </label>
           <select
@@ -167,6 +169,9 @@ export function InquiryForm({
       >
         {status === "submitting" ? "Sending" : "Send inquiry"}
       </button>
+      <div className="border-t border-bathysmal/15 pt-4">
+        <ComplianceNotice tone="form" />
+      </div>
     </form>
   );
 }

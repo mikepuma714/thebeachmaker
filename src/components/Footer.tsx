@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DISCLOSURE, NAV, SITE_NAME } from "@/lib/site";
+import { ComplianceNotice } from "@/components/ComplianceNotice";
+import { NAV, SITE_NAME } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -15,29 +16,28 @@ export function Footer() {
             className="h-auto w-[180px]"
           />
           <p className="mt-5 max-w-md font-serif text-lg italic text-goldsands">The glamour of your everyday</p>
-          <p className="mt-3 text-sm text-ivory/75">{SITE_NAME}</p>
-          <p className="text-sm text-ivory/75">Madeira Beach, Florida</p>
+          <p className="mt-3 text-sm text-ivory/90">{SITE_NAME}</p>
+          <p className="text-sm text-ivory/90">Madeira Beach, Florida</p>
         </div>
         <div className="grid grid-cols-2 gap-3 text-sm">
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="text-ivory/80 hover:text-white">
+            <Link key={item.href} href={item.href} className="text-ivory/85 hover:text-white">
               {item.label}
             </Link>
           ))}
-          <Link href="/faq" className="text-ivory/80 hover:text-white">
+          <Link href="/faq" className="text-ivory/85 hover:text-white">
             FAQ
           </Link>
-          <Link href="/inquire" className="text-ivory/80 hover:text-white">
+          <Link href="/inquire" className="text-ivory/85 hover:text-white">
             Inquire
           </Link>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto max-w-7xl space-y-3 px-5 py-8 text-[11px] leading-5 text-ivory/55 md:px-8">
-          {DISCLOSURE.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          <p>© CENTURY 21 Beggins Enterprises. All rights reserved.</p>
+      <div className="border-t border-white/15 bg-[#1D252D]">
+        <div className="mx-auto max-w-7xl space-y-4 px-5 py-8 md:px-8">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#94795D]">Florida disclosure</p>
+          <ComplianceNotice tone="footer" />
+          <p className="pt-2 text-[12px] text-ivory/75">© CENTURY 21 Beggins Enterprises. All rights reserved.</p>
         </div>
       </div>
     </footer>
