@@ -208,11 +208,25 @@ export function ConciergeChat() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-3 z-[70] border border-[#94795D] bg-[#1D252D] px-3 py-2.5 text-[10px] uppercase tracking-[0.16em] text-[#E7E0D0] shadow-none sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.18em] md:bottom-8 md:right-8"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-[70] flex h-12 w-12 items-center justify-center rounded-full border border-[#94795D] bg-[#1D252D] text-[#E7E0D0] shadow-none md:bottom-8 md:right-8 md:h-auto md:w-auto md:rounded-none md:px-4 md:py-3 md:text-[11px] md:uppercase md:tracking-[0.18em]"
         data-concierge-open
         aria-label="Open Beachmaker Concierge"
       >
-        <span className="md:hidden">Concierge</span>
+        <svg
+          className="h-5 w-5 md:hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M7.5 18.5 4 21V6.75A2.25 2.25 0 0 1 6.25 4.5h11.5A2.25 2.25 0 0 1 20 6.75v9A2.25 2.25 0 0 1 17.75 18H8.1c-.2 0-.4.06-.57.17L7.5 18.5Z"
+          />
+          <path strokeLinecap="round" d="M8 9.25h8M8 12.25h5.5" />
+        </svg>
         <span className="hidden md:inline">Beachmaker Concierge</span>
       </button>
 

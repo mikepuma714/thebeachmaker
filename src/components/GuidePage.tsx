@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BuyerGuides, type BuyerGuideItem } from "@/components/BuyerGuides";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { FaqList } from "@/components/FaqList";
 import { InquiryForm } from "@/components/InquiryForm";
@@ -143,18 +144,18 @@ export function GuidePage({
               </div>
             </div>
 
-            <div>
-              <h2 className="font-serif text-3xl text-ink md:text-4xl">Continue exploring</h2>
-              <ul className="mt-5 space-y-3 text-sm text-ink-soft">
-                {related.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className="text-bronze underline-offset-4 hover:underline">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <BuyerGuides
+              tone="light"
+              eyebrow="Continue exploring"
+              intro="Related ownership guides and next steps for Beachmaker buyers."
+              items={related.map(
+                (item): BuyerGuideItem => ({
+                  href: item.href,
+                  title: item.label,
+                  description: "Open this guide for more buyer-ready detail.",
+                }),
+              )}
+            />
           </article>
 
           <aside className="space-y-8 pb-24 md:sticky md:top-28 md:self-start md:pb-28">

@@ -51,11 +51,20 @@ export function ScrollIntro() {
   const [framesReady, setFramesReady] = useState(false);
 
   useEffect(() => {
+    // Desktop-only scrub: large screens with fine pointer. Mobile/tablet stay static.
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setScrub(!motion.matches);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const fine = window.matchMedia("(pointer: fine)");
+    const update = () => setScrub(desktop.matches && fine.matches && !motion.matches);
     update();
     motion.addEventListener("change", update);
-    return () => motion.removeEventListener("change", update);
+    desktop.addEventListener("change", update);
+    fine.addEventListener("change", update);
+    return () => {
+      motion.removeEventListener("change", update);
+      desktop.removeEventListener("change", update);
+      fine.removeEventListener("change", update);
+    };
   }, []);
 
   useEffect(() => {
@@ -150,15 +159,13 @@ export function ScrollIntro() {
     window.addEventListener("resize", resize);
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    const isNarrow = window.matchMedia("(max-width: 767px)").matches;
-
     const ctx = gsap.context(() => {
       const lines = copyRef.current?.querySelectorAll<HTMLElement>("[data-intro-line]");
       if (lines?.length) {
         gsap.set(lines, { yPercent: 100, force3D: true });
         gsap.to(lines, {
           yPercent: 0,
-          duration: isNarrow ? 0.85 : 1,
+          duration: 1,
           ease: "power3.out",
           stagger: 0.08,
           delay: 0.15,
@@ -171,9 +178,8 @@ export function ScrollIntro() {
         start: "top top",
         end: "bottom bottom",
         pin: pin,
-        // Smooth scrub on touch — avoid harsh pinSpacing thrash on mobile.
-        scrub: isNarrow ? 0.65 : true,
-        anticipatePin: isNarrow ? 0 : 1,
+        scrub: true,
+        anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           paint(self.progress);
@@ -268,12 +274,12 @@ export function ScrollIntro() {
             </span>
           </p>
           <div data-intro-line className="mt-6 overflow-hidden sm:mt-8">
-            <div className="flex max-w-[calc(100%-7.25rem)] flex-wrap items-center gap-3 sm:gap-4 md:max-w-none">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => openInquiry()}
                 data-hero-inquire
-                className="cta-gold px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
+                className="cta-gold min-h-11 px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
               >
                 Inquire Now
               </button>

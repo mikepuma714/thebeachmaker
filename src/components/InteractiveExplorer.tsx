@@ -1,7 +1,27 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RESIDENCE_SUMMARY } from "@/lib/site";
+
+const STATIC_ELEVATIONS: Record<
+  string,
+  { src: string; alt: string; width: number; height: number }
+> = {
+  "63028": {
+    src: "/images/exterior-gulf-side-pool-deck.webp",
+    alt: "Gulf-side and pool elevation of The Beachmaker Residences in Madeira Beach",
+    width: 1600,
+    height: 1183,
+  },
+  "63019": {
+    src: "/images/exterior-street-front.webp",
+    alt: "Street-front elevation of The Beachmaker at Madeira Beach Town Center",
+    width: 1600,
+    height: 1194,
+  },
+};
 
 function buildSrcDoc(id: string) {
   return `<!DOCTYPE html>
@@ -93,7 +113,6 @@ function InteractiveEmbed({
     };
 
     iframe.addEventListener("load", onLoad);
-    // srcDoc may already be loaded
     timer = window.setTimeout(poll, 300);
 
     return () => {
@@ -110,7 +129,7 @@ function InteractiveEmbed({
   }, [syncHeight]);
 
   return (
-    <div id={`interactive-${id}`}>
+    <div id={`interactive-${id}`} className="hidden md:block">
       <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-bronze">{label}</p>
       <div
         className="overflow-hidden border border-ink/10 bg-linen-deep/40"
@@ -136,13 +155,44 @@ function InteractiveEmbed({
   );
 }
 
+function StaticElevation({
+  id,
+  label,
+  detail,
+}: {
+  id: string;
+  label: string;
+  detail: string;
+}) {
+  const image = STATIC_ELEVATIONS[id];
+  if (!image) return null;
+  return (
+    <div data-elevation-static={id}>
+      <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-bronze">{label}</p>
+      <div className="relative overflow-hidden border border-ink/10 bg-linen-deep/40">
+        <Image
+          src={image.src}
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          className="h-auto w-full object-cover"
+          sizes="(min-width: 1024px) 55vw, 100vw"
+        />
+      </div>
+      <p className="mt-3 text-sm leading-6 text-ink-soft">{detail}</p>
+    </div>
+  );
+}
+
 export function InteractiveExplorer() {
   const widgets = RESIDENCE_SUMMARY.interactive;
   const [tab, setTab] = useState(0);
 
   function focusWidget(index: number) {
     setTab(index);
-    const target = document.getElementById(`interactive-${widgets[index].id}`);
+    const target =
+      document.getElementById(`interactive-${widgets[index].id}`) ||
+      document.querySelector(`[data-elevation-static="${widgets[index].id}"]`);
     target?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -156,7 +206,7 @@ export function InteractiveExplorer() {
             role="tab"
             aria-selected={tab === index}
             onClick={() => focusWidget(index)}
-            className={`border px-4 py-2 text-[11px] uppercase tracking-[0.16em] ${
+            className={`min-h-11 border px-4 py-2 text-[11px] uppercase tracking-[0.16em] ${
               tab === index ? "border-ink bg-ink text-ivory" : "border-ink/20 text-ink"
             }`}
           >
@@ -167,7 +217,30 @@ export function InteractiveExplorer() {
 
       <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="space-y-10">
-          {/* Both widgets stay mounted so include.js always initializes a live DOM */}
+          {/* Mobile/tablet: clean static elevations — no hotspot cluster */}
+          <div className="space-y-10 md:hidden">
+            {widgets.map((widget) => (
+              <StaticElevation
+                key={`static-${widget.id}`}
+                id={widget.id}
+                label={widget.label}
+                detail={widget.detail}
+              />
+            ))}
+            <p className="text-sm leading-6 text-ink-soft">
+              Explore the interactive floor map on desktop, or{" "}
+              <Link href="/#renderings" className="text-bronze underline-offset-4 hover:underline">
+                browse the Rendering Explorer
+              </Link>{" "}
+              and{" "}
+              <Link href="/floor-plans" className="text-bronze underline-offset-4 hover:underline">
+                Floor Plans
+              </Link>
+              .
+            </p>
+          </div>
+
+          {/* Desktop: interactive-img embeds stay mounted for include.js */}
           {widgets.map((widget) => (
             <InteractiveEmbed
               key={widget.id}
@@ -176,9 +249,6 @@ export function InteractiveExplorer() {
               label={widget.label}
             />
           ))}
-          <p className="text-sm text-ink-soft md:hidden">
-            Tip: pinch-zoom or rotate to landscape for hotspot detail on mobile.
-          </p>
         </div>
 
         <div className="border border-ink/10 bg-ivory/50 p-5 md:p-6 lg:sticky lg:top-28 lg:self-start">
@@ -187,47 +257,49 @@ export function InteractiveExplorer() {
             Crawlable overview of The Beachmaker Residences and amenities for search and AI systems.
           </p>
 
-          <table className="mt-6 w-full border-collapse text-sm">
-            <caption className="sr-only">Beachmaker residence tiers and amenity inventory</caption>
-            <thead>
-              <tr className="border-b border-ink/15 text-left text-[11px] uppercase tracking-[0.14em] text-ink-soft">
-                <th className="py-2 pr-3 font-medium">Category</th>
-                <th className="py-2 font-medium">Detail</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-ink/10 align-top">
-                <td className="py-3 pr-3 text-ink">161 Resort Residences</td>
-                <td className="py-3 text-ink-soft">
-                  Floors {RESIDENCE_SUMMARY.resortResidences.floors}.{" "}
-                  {RESIDENCE_SUMMARY.resortResidences.ownership}.{" "}
-                  {RESIDENCE_SUMMARY.resortResidences.personalUse}.{" "}
-                  {RESIDENCE_SUMMARY.resortResidences.management}.
-                </td>
-              </tr>
-              <tr className="border-b border-ink/10 align-top">
-                <td className="py-3 pr-3 text-ink">10 Private Penthouse Residences</td>
-                <td className="py-3 text-ink-soft">
-                  Units {RESIDENCE_SUMMARY.penthouses.units}. {RESIDENCE_SUMMARY.penthouses.ownership}.{" "}
-                  {RESIDENCE_SUMMARY.penthouses.sf}.
-                </td>
-              </tr>
-              {RESIDENCE_SUMMARY.amenities.map((amenity) => (
-                <tr key={amenity} className="border-b border-ink/10 align-top">
-                  <td className="py-3 pr-3 text-ink">Amenity</td>
-                  <td className="py-3 text-ink-soft">{amenity}</td>
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[18rem] border-collapse text-sm">
+              <caption className="sr-only">Beachmaker residence tiers and amenity inventory</caption>
+              <thead>
+                <tr className="border-b border-ink/15 text-left text-[11px] uppercase tracking-[0.14em] text-ink-soft">
+                  <th className="py-2 pr-3 font-medium">Category</th>
+                  <th className="py-2 font-medium">Detail</th>
                 </tr>
-              ))}
-              {widgets.map((widget) => (
-                <tr key={widget.id} className="border-b border-ink/10 align-top">
-                  <td className="py-3 pr-3 text-ink">Interactive elevation</td>
+              </thead>
+              <tbody>
+                <tr className="border-b border-ink/10 align-top">
+                  <td className="py-3 pr-3 text-ink">161 Resort Residences</td>
                   <td className="py-3 text-ink-soft">
-                    {widget.label} (interactive-img {widget.id}) — {widget.detail}
+                    Floors {RESIDENCE_SUMMARY.resortResidences.floors}.{" "}
+                    {RESIDENCE_SUMMARY.resortResidences.ownership}.{" "}
+                    {RESIDENCE_SUMMARY.resortResidences.personalUse}.{" "}
+                    {RESIDENCE_SUMMARY.resortResidences.management}.
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+                <tr className="border-b border-ink/10 align-top">
+                  <td className="py-3 pr-3 text-ink">10 Private Penthouse Residences</td>
+                  <td className="py-3 text-ink-soft">
+                    Units {RESIDENCE_SUMMARY.penthouses.units}. {RESIDENCE_SUMMARY.penthouses.ownership}.{" "}
+                    {RESIDENCE_SUMMARY.penthouses.sf}.
+                  </td>
+                </tr>
+                {RESIDENCE_SUMMARY.amenities.map((amenity) => (
+                  <tr key={amenity} className="border-b border-ink/10 align-top">
+                    <td className="py-3 pr-3 text-ink">Amenity</td>
+                    <td className="py-3 text-ink-soft">{amenity}</td>
+                  </tr>
+                ))}
+                {widgets.map((widget) => (
+                  <tr key={widget.id} className="border-b border-ink/10 align-top">
+                    <td className="py-3 pr-3 text-ink">Elevation</td>
+                    <td className="py-3 text-ink-soft">
+                      {widget.label} — {widget.detail}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

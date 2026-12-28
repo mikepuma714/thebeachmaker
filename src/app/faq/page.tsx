@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BuyerGuides, PRIMARY_BUYER_GUIDES } from "@/components/BuyerGuides";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd } from "@/components/JsonLd";
 import {
   OG_IMAGE,
-  absoluteUrl,
   breadcrumbJsonLd,
   faqPageJsonLd,
   webPageJsonLd,
@@ -64,15 +64,17 @@ export default function FaqPage() {
             Organized by topic. Current pricing, construction schedule, and third-party projections are confirmed with
             the Beachmaker Concierge or sales team.
           </p>
-          <ul className="mt-8 flex flex-wrap gap-3 text-xs uppercase tracking-[0.16em] text-bronze">
+          <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
             {FAQ_HUB_SECTIONS.map((section) => (
-              <li key={section.id}>
-                <a href={`#${section.id}`} className="underline-offset-4 hover:underline">
-                  {section.title}
-                </a>
-              </li>
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className="flex min-h-11 items-center border border-ink/15 px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-bronze hover:border-bronze/50"
+              >
+                {section.title}
+              </a>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 
@@ -87,47 +89,23 @@ export default function FaqPage() {
             </div>
           ))}
 
-          <div>
-            <h2 className="font-serif text-3xl text-ink md:text-4xl">Continue exploring</h2>
-            <ul className="mt-5 space-y-3 text-sm text-ink-soft">
-              <li>
-                <Link href="/condo-hotel-ownership" className="text-bronze underline-offset-4 hover:underline">
-                  Condo-hotel ownership & rental program
-                </Link>
-              </li>
-              <li>
-                <Link href="/residences" className="text-bronze underline-offset-4 hover:underline">
-                  Residences & floor plans
-                </Link>
-              </li>
-              <li>
-                <Link href="/investment-financing" className="text-bronze underline-offset-4 hover:underline">
-                  Investing & financing
-                </Link>
-              </li>
-              <li>
-                <Link href="/1031-exchange" className="text-bronze underline-offset-4 hover:underline">
-                  1031 exchange overview
-                </Link>
-              </li>
-              <li>
-                <Link href="/madeira-beach-short-term-rentals" className="text-bronze underline-offset-4 hover:underline">
-                  Madeira Beach & short-term rentals
-                </Link>
-              </li>
-              <li>
-                <Link href="/inquire" className="text-bronze underline-offset-4 hover:underline">
-                  Inquire
-                </Link>
-              </li>
-            </ul>
-            <p className="mt-6 text-xs text-ink-soft/70">
-              Canonical:{" "}
-              <a href={absoluteUrl(path)} className="underline-offset-2 hover:underline">
-                {absoluteUrl(path)}
-              </a>
-            </p>
-          </div>
+          <BuyerGuides
+            tone="light"
+            intro="Ownership, Residences, financing, and Madeira Beach guides for the next step after the FAQ."
+            items={[
+              ...PRIMARY_BUYER_GUIDES,
+              {
+                href: "/residences",
+                title: "Residences & Floor Plans",
+                description: "Square-footage ranges, layouts, and visual floor plans.",
+              },
+              {
+                href: "/inquire",
+                title: "Inquire",
+                description: "Send a note to the Beachmaker sales team.",
+              },
+            ]}
+          />
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AmenityWipe } from "@/components/AmenityWipe";
+import { BuyerGuides } from "@/components/BuyerGuides";
 import { FaqList } from "@/components/FaqList";
 import { InquireButton } from "@/components/InquireButton";
 import { InquiryForm } from "@/components/InquiryForm";
@@ -86,20 +87,7 @@ export default function HomePage() {
               </article>
             ))}
           </div>
-          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs uppercase tracking-[0.18em] text-champagne">
-            <Link href="/condo-hotel-ownership" className="hover:text-goldsands">
-              Condo-hotel ownership guide
-            </Link>
-            <Link href="/investment-financing" className="hover:text-goldsands">
-              Investing & financing
-            </Link>
-            <Link href="/1031-exchange" className="hover:text-goldsands">
-              1031 exchange
-            </Link>
-            <Link href="/madeira-beach-short-term-rentals" className="hover:text-goldsands">
-              Madeira Beach STRs
-            </Link>
-          </div>
+          <BuyerGuides className="mt-12" tone="dark" />
         </div>
       </section>
 
@@ -309,14 +297,24 @@ export default function HomePage() {
               </article>
             ))}
           </div>
-          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs uppercase tracking-[0.18em] text-bronze">
-            <Link href="/area" className="hover:text-ink">
-              Explore the area
-            </Link>
-            <Link href="/madeira-beach-short-term-rentals" className="hover:text-ink">
-              Madeira Beach & short-term rentals
-            </Link>
-          </div>
+          <BuyerGuides
+            className="mt-12"
+            tone="light"
+            eyebrow="Explore the area"
+            intro="Continue with Madeira Beach context and the short-term rental ownership conversation."
+            items={[
+              {
+                href: "/area",
+                title: "Madeira Beach & John's Pass",
+                description: "Heritage, Town Center, and the mile to John's Pass Village & Boardwalk.",
+              },
+              {
+                href: "/madeira-beach-short-term-rentals",
+                title: "Madeira Beach & STRs",
+                description: "Why a purpose-built Autograph Collection condo-hotel differs from typical STRs.",
+              },
+            ]}
+          />
         </div>
       </section>
 

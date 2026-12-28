@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BuyerGuides } from "@/components/BuyerGuides";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { JsonLd } from "@/components/JsonLd";
 import { OpenConciergeLink } from "@/components/OpenConciergeLink";
@@ -182,23 +183,28 @@ export default function ResidencesPage() {
             </div>
           </div>
 
-          <ul className="mt-12 space-y-3 text-sm text-ink-soft">
-            <li>
-              <Link href="/condo-hotel-ownership" className="text-bronze underline-offset-4 hover:underline">
-                How condo-hotel ownership works
-              </Link>
-            </li>
-            <li>
-              <Link href="/penthouses" className="text-bronze underline-offset-4 hover:underline">
-                Private Penthouse Residences
-              </Link>
-            </li>
-            <li>
-              <Link href="/floor-plans" className="text-bronze underline-offset-4 hover:underline">
-                Floor plans gallery
-              </Link>
-            </li>
-          </ul>
+          <BuyerGuides
+            className="mt-12"
+            tone="light"
+            intro="Related paths after reviewing Residence types and floor plans."
+            items={[
+              {
+                href: "/condo-hotel-ownership",
+                title: "Condo-Hotel Ownership",
+                description: "How fee-simple ownership and the rental program work together.",
+              },
+              {
+                href: "/penthouses",
+                title: "Private Penthouse Residences",
+                description: "Units 801–810 with unlimited personal use where permitted.",
+              },
+              {
+                href: "/floor-plans",
+                title: "Floor Plans Gallery",
+                description: "Browse architectural plans across the Residence collection.",
+              },
+            ]}
+          />
         </div>
       </section>
 
