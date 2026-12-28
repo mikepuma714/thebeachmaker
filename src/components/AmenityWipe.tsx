@@ -19,30 +19,24 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const [reduced, setReduced] = useState(true);
-  const [desktop, setDesktop] = useState(false);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const wide = window.matchMedia("(min-width: 768px)");
-    const sync = () => {
-      setReduced(motion.matches);
-      setDesktop(wide.matches);
-    };
+    const sync = () => setReduced(motion.matches);
     sync();
     motion.addEventListener("change", sync);
-    wide.addEventListener("change", sync);
-    return () => {
-      motion.removeEventListener("change", sync);
-      wide.removeEventListener("change", sync);
-    };
+    return () => motion.removeEventListener("change", sync);
   }, []);
 
   useEffect(() => {
-    if (reduced || !desktop) return;
+    if (reduced) return;
     const root = rootRef.current;
     const pin = pinRef.current;
     if (!root || !pin) return;
+
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    const isNarrow = window.matchMedia("(max-width: 767px)").matches;
 
     const panels = gsap.utils.toArray<HTMLElement>(".amenity-wipe-panel", root);
     const medias = gsap.utils.toArray<HTMLElement>(".amenity-wipe-media", root);
@@ -51,11 +45,11 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
     const ctx = gsap.context(() => {
       panels.forEach((panel, index) => {
         if (index === 0) {
-          gsap.set(panel, { clipPath: "inset(0 0 0 0%)", zIndex: 1 });
-          gsap.set(medias[index], { scale: 1 });
+          gsap.set(panel, { clipPath: "inset(0 0 0 0%)", zIndex: 1, force3D: true });
+          gsap.set(medias[index], { scale: 1, force3D: true });
         } else {
-          gsap.set(panel, { clipPath: "inset(0 0 0 100%)", zIndex: index + 1 });
-          gsap.set(medias[index], { scale: 1.04 });
+          gsap.set(panel, { clipPath: "inset(0 0 0 100%)", zIndex: index + 1, force3D: true });
+          gsap.set(medias[index], { scale: 1.04, force3D: true });
         }
       });
 
@@ -63,17 +57,17 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: () => `+=${Math.max(SLIDE_COUNT, 1) * 100}%`,
+          end: () => `+=${Math.max(SLIDE_COUNT, 1) * (isNarrow ? 85 : 100)}%`,
           pin: pin,
-          scrub: true,
-          anticipatePin: 1,
+          scrub: isNarrow ? 0.7 : true,
+          anticipatePin: isNarrow ? 0 : 1,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             setActive(activeFromProgress(self.progress));
           },
         },
       });
 
-      // N-1 equal wipe segments: slide i enters across progress (i-1)/(N-1) → i/(N-1)
       for (let i = 1; i < panels.length; i += 1) {
         const start = (i - 1) / (panels.length - 1);
         tl.fromTo(
@@ -85,16 +79,16 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
         tl.fromTo(
           medias[i],
           { scale: 1.04 },
-          { scale: 1, ease: "none", duration: 1 / (panels.length - 1) },
+          { scale: 1, ease: "none", duration: 1 / (panels.length - 1), force3D: true },
           start,
         );
       }
     }, root);
 
     return () => ctx.revert();
-  }, [reduced, desktop]);
+  }, [reduced]);
 
-  if (reduced || !desktop) {
+  if (reduced) {
     return (
       <div className={className} data-amenity-mode="stack">
         <ul className="grid gap-10 sm:grid-cols-2">
@@ -132,19 +126,19 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
     >
       <div
         ref={pinRef}
-        className="amenity-wipe-pin relative flex min-h-[100svh] items-stretch overflow-hidden"
+        className="amenity-wipe-pin relative flex min-h-[100svh] min-h-[100dvh] items-stretch overflow-hidden"
       >
-        <aside className="relative z-20 flex w-[min(40vw,480px)] shrink-0 flex-col justify-center border-r border-ivory/10 bg-bathysmal/92 px-6 py-16 backdrop-blur-sm md:px-10">
+        <aside className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col justify-end bg-gradient-to-t from-bathysmal via-bathysmal/85 to-transparent px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-24 md:pointer-events-auto md:relative md:inset-auto md:bottom-auto md:w-[min(40vw,480px)] md:shrink-0 md:justify-center md:border-r md:border-ivory/10 md:bg-bathysmal/92 md:bg-none md:px-10 md:py-16 md:pt-16 md:backdrop-blur-sm">
           <p
             className="text-[11px] uppercase tracking-[0.24em] text-champagne"
             data-amenity-label
           >
             {label}
           </p>
-          <h3 className="mt-4 font-serif text-3xl leading-tight text-ivory md:text-4xl" data-amenity-title>
+          <h3 className="mt-3 font-serif text-2xl leading-tight text-ivory md:mt-4 md:text-4xl" data-amenity-title>
             {current.title}
           </h3>
-          <p className="mt-5 max-w-sm text-sm leading-7 text-ivory/78">{current.body}</p>
+          <p className="mt-3 max-w-md text-sm leading-7 text-ivory/78 md:mt-5 md:max-w-sm">{current.body}</p>
         </aside>
 
         <div className="relative min-w-0 flex-1 overflow-hidden bg-bathysmal-mid" data-amenity-frame>
@@ -166,7 +160,7 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
                   src={item.image.src}
                   alt={item.image.alt}
                   fill
-                  sizes="60vw"
+                  sizes="100vw"
                   className="object-cover"
                   priority={index < 2}
                 />

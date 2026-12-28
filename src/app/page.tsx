@@ -199,7 +199,7 @@ export default function HomePage() {
         </div>
       </ParallaxFrame>
 
-      <section className="bg-bathysmal text-ivory">
+      <section id="founders" className="scroll-mt-24 bg-bathysmal text-ivory">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-[0.95fr_1.05fr] md:px-8 md:py-28">
           <div>
             <p className="text-[11px] uppercase tracking-[0.24em] text-champagne">Founders Club</p>
@@ -333,6 +333,9 @@ export default function HomePage() {
       </section>
 
       <section id="inquire" className="scroll-mt-24 border-t border-ink/10 bg-linen px-5 py-20 md:px-8 md:py-28">
+        <div id="contact" className="sr-only">
+          Contact
+        </div>
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2">
           <div>
             <SectionHeading

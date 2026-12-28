@@ -52,15 +52,10 @@ export function ScrollIntro() {
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop = window.matchMedia("(min-width: 768px)");
-    const update = () => setScrub(desktop.matches && !motion.matches);
+    const update = () => setScrub(!motion.matches);
     update();
     motion.addEventListener("change", update);
-    desktop.addEventListener("change", update);
-    return () => {
-      motion.removeEventListener("change", update);
-      desktop.removeEventListener("change", update);
-    };
+    return () => motion.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
@@ -153,17 +148,21 @@ export function ScrollIntro() {
 
     resize();
     window.addEventListener("resize", resize);
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    const isNarrow = window.matchMedia("(max-width: 767px)").matches;
 
     const ctx = gsap.context(() => {
       const lines = copyRef.current?.querySelectorAll<HTMLElement>("[data-intro-line]");
       if (lines?.length) {
-        gsap.set(lines, { yPercent: 100 });
+        gsap.set(lines, { yPercent: 100, force3D: true });
         gsap.to(lines, {
           yPercent: 0,
-          duration: 1,
+          duration: isNarrow ? 0.85 : 1,
           ease: "power3.out",
           stagger: 0.08,
           delay: 0.15,
+          force3D: true,
         });
       }
 
@@ -172,8 +171,10 @@ export function ScrollIntro() {
         start: "top top",
         end: "bottom bottom",
         pin: pin,
-        scrub: true,
-        anticipatePin: 1,
+        // Smooth scrub on touch — avoid harsh pinSpacing thrash on mobile.
+        scrub: isNarrow ? 0.65 : true,
+        anticipatePin: isNarrow ? 0 : 1,
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
           paint(self.progress);
           if (copyRef.current) {
@@ -211,7 +212,7 @@ export function ScrollIntro() {
 
   return (
     <section ref={sectionRef} id="intro" className="intro-stage relative bg-bathysmal">
-      <div ref={pinRef} className="intro-pin relative h-[100svh] overflow-hidden">
+      <div ref={pinRef} className="intro-pin relative min-h-[100svh] min-h-[100dvh] h-[100dvh] overflow-hidden">
         <Image
           src="/images/hero-poster.webp"
           alt="Golden-hour Gulf-side view of The Beachmaker at sunset"
@@ -231,7 +232,7 @@ export function ScrollIntro() {
 
         <div
           ref={copyRef}
-          className="relative z-10 flex h-full flex-col justify-end px-5 pb-14 pt-28 md:px-12 md:pb-20 md:pt-36"
+          className="relative z-10 flex h-full flex-col justify-end px-5 pt-28 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:px-12 md:pb-20 md:pt-36"
         >
           <p
             data-intro-line
@@ -260,17 +261,18 @@ export function ScrollIntro() {
             data-intro-line
             className="overflow-hidden text-sm leading-6 text-ivory/85 md:text-base"
           >
-            <span className="mt-4 block max-w-xl">
+            <span className="mt-4 block max-w-[min(36rem,calc(100%-0.5rem))] pr-2 sm:max-w-xl md:pr-0">
               161 fee-simple Resort Residences with 90 personal-use days, plus 10 Private Penthouse
               Residences — deeded Gulf Coast ownership with Autograph Collection hotel management
               outside your stays.
             </span>
           </p>
           <div data-intro-line className="mt-8 overflow-hidden">
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex max-w-[calc(100%-6.75rem)] flex-wrap items-center gap-4 md:max-w-none">
               <button
                 type="button"
                 onClick={() => openInquiry()}
+                data-hero-inquire
                 className="cta-gold px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
               >
                 Inquire Now

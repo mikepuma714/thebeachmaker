@@ -208,10 +208,11 @@ export function ConciergeChat() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-[70] border border-[#94795D] bg-[#1D252D] px-4 py-3 text-[11px] uppercase tracking-[0.18em] text-[#E7E0D0] shadow-none md:bottom-8 md:right-8"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-[70] border border-[#94795D] bg-[#1D252D] px-3 py-2.5 text-[10px] uppercase tracking-[0.16em] text-[#E7E0D0] shadow-none sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.18em] md:bottom-8 md:right-8"
         data-concierge-open
       >
-        Beachmaker Concierge
+        <span className="md:hidden">Concierge</span>
+        <span className="hidden md:inline">Beachmaker Concierge</span>
       </button>
 
       {open ? (

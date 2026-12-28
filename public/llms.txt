@@ -27,6 +27,9 @@ Earliest owners may receive first selection of premier Residences, a luxury furn
 - /madeira-beach-short-term-rentals — Madeira Beach & managed ownership
 - /insights — Editorial insights (auto-published from content/articles/)
 - /articles — Legacy journal URL (same articles as /insights)
+- /insights/the-beachmaker-madeira-beach-condo-hotel-explained — Condo-hotel ownership explained
+- /founders-club → /#founders
+- /blog → /insights
 
 ## Important
 Current pricing, construction schedule, owner program economics, and third-party projections are confirmed with the Beachmaker Concierge or sales team — not published as hardcoded figures on static public pages. Florida offering documents (§718.503) control. Oral representations cannot be relied upon.

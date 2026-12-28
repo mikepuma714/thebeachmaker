@@ -21,8 +21,11 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       const label = match[2];
       const href = match[3];
       const safe =
-        href.startsWith("/") || href.startsWith("https://") || href.startsWith("http://");
-      if (safe && href.startsWith("/")) {
+        href.startsWith("/") ||
+        href.startsWith("#") ||
+        href.startsWith("https://") ||
+        href.startsWith("http://");
+      if (safe && (href.startsWith("/") || href.startsWith("#"))) {
         nodes.push(
           <Link key={key} href={href}>
             {label}
@@ -44,6 +47,25 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   return nodes;
 }
 
+function isTableSeparator(line: string) {
+  return /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(line);
+}
+
+function splitTableRow(line: string) {
+  const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  return trimmed.split("|").map((cell) => cell.trim());
+}
+
+function isBlockStart(line: string) {
+  return (
+    /^#{1,4} /.test(line) ||
+    line.startsWith("- ") ||
+    /^\d+\.\s/.test(line) ||
+    line.trim() === "---" ||
+    line.trim().startsWith("|")
+  );
+}
+
 export function Markdown({ source }: { source: string }) {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
@@ -53,6 +75,18 @@ export function Markdown({ source }: { source: string }) {
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) {
+      i += 1;
+      continue;
+    }
+
+    if (line.trim() === "---") {
+      blocks.push(<hr key={key++} />);
+      i += 1;
+      continue;
+    }
+
+    if (line.startsWith("#### ")) {
+      blocks.push(<h4 key={key++}>{renderInline(line.slice(5), `h4-${key}`)}</h4>);
       i += 1;
       continue;
     }
@@ -71,6 +105,40 @@ export function Markdown({ source }: { source: string }) {
       i += 1;
       continue;
     }
+
+    if (line.trim().startsWith("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      const header = splitTableRow(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        rows.push(splitTableRow(lines[i]));
+        i += 1;
+      }
+      blocks.push(
+        <div key={key++} className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                {header.map((cell, cellIndex) => (
+                  <th key={cellIndex}>{renderInline(cell, `th-${key}-${cellIndex}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex}>{renderInline(cell, `td-${key}-${rowIndex}-${cellIndex}`)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
+
     if (line.startsWith("- ")) {
       const items: string[] = [];
       while (i < lines.length && lines[i].startsWith("- ")) {
@@ -80,15 +148,32 @@ export function Markdown({ source }: { source: string }) {
       blocks.push(
         <ul key={key++}>
           {items.map((item, itemIndex) => (
-            <li key={itemIndex}>{renderInline(item, `li-${key}-${itemIndex}`)}</li>
+            <li key={itemIndex}>{renderInline(item, `ul-${key}-${itemIndex}`)}</li>
           ))}
         </ul>,
       );
       continue;
     }
+
+    if (/^\d+\.\s/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s/.test(lines[i])) {
+        items.push(lines[i].replace(/^\d+\.\s/, ""));
+        i += 1;
+      }
+      blocks.push(
+        <ol key={key++}>
+          {items.map((item, itemIndex) => (
+            <li key={itemIndex}>{renderInline(item, `ol-${key}-${itemIndex}`)}</li>
+          ))}
+        </ol>,
+      );
+      continue;
+    }
+
     const paragraph: string[] = [line];
     i += 1;
-    while (i < lines.length && lines[i].trim() && !/^#{1,3} /.test(lines[i]) && !lines[i].startsWith("- ")) {
+    while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) {
       paragraph.push(lines[i]);
       i += 1;
     }

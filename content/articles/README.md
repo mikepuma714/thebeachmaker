@@ -29,14 +29,15 @@ Article body in Markdown…
 | --- | --- | --- |
 | `title` | yes | Headline |
 | `slug` | yes | URL segment under `/insights/[slug]` |
-| `description` | yes | Meta description |
-| `datePublished` | yes | ISO date (`YYYY-MM-DD`). Alias: `publishedAt` |
-| `dateModified` | no | Defaults to `datePublished`. Alias: `updatedAt` |
+| `description` / `meta_description` | yes | Meta description (either key works) |
+| `date` / `datePublished` / `publishedAt` | yes | ISO date (`YYYY-MM-DD`) |
+| `dateModified` / `updatedAt` | no | Defaults to publish date |
 | `author` | no | Defaults to `The Beachmaker` |
 | `category` | no | Defaults to `Journal` |
 | `image` | no | Absolute site path for Article JSON-LD / OG |
-| `keywords` | no | Array or comma-separated string |
-| `faq` | no | Optional `{ question, answer }` list |
+| `url_path` | no | Canonical path hint (routing still uses `slug`) |
+| `keywords` / `target_keywords` | no | Array or comma-separated string (merged) |
+| `faq` | no | Optional `{ question, answer }` list → FAQPage JSON-LD |
 
 ## Public-copy guardrail
 

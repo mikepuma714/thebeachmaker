@@ -16,6 +16,7 @@ export type Article = {
   author: string;
   category: string;
   image: string;
+  urlPath: string;
   keywords: string[];
   faq: ArticleFaq[];
   body: string;
@@ -57,22 +58,40 @@ function parseFrontmatter(raw: string): { data: Record<string, unknown>; body: s
     const key = match[1];
     const rest = match[2];
     if (rest === "" || rest === "|" || rest === ">") {
-      const items: Record<string, string>[] = [];
       i += 1;
+      const objectItems: Record<string, string>[] = [];
+      const stringItems: string[] = [];
       let current: Record<string, string> | null = null;
-      while (i < lines.length && (lines[i].startsWith(" ") || lines[i].startsWith("-") || lines[i].trim() === "")) {
+      let mode: "objects" | "strings" | null = null;
+
+      while (
+        i < lines.length &&
+        (lines[i].startsWith(" ") || lines[i].startsWith("-") || lines[i].trim() === "")
+      ) {
         const itemLine = lines[i];
-        const itemStart = itemLine.match(/^\s*-\s+([A-Za-z0-9_]+):\s*(.*)$/);
+        if (!itemLine.trim()) {
+          i += 1;
+          continue;
+        }
+        const objectStart = itemLine.match(/^\s*-\s+([A-Za-z0-9_]+):\s*(.*)$/);
         const nested = itemLine.match(/^\s+([A-Za-z0-9_]+):\s*(.*)$/);
-        if (itemStart) {
-          current = { [itemStart[1]]: parseScalar(itemStart[2]) };
-          items.push(current);
-        } else if (nested && current) {
+        const stringItem = itemLine.match(/^\s*-\s+(.+)$/);
+
+        if (objectStart) {
+          mode = "objects";
+          current = { [objectStart[1]]: parseScalar(objectStart[2]) };
+          objectItems.push(current);
+        } else if (nested && current && mode === "objects") {
           current[nested[1]] = parseScalar(nested[2]);
+        } else if (stringItem && !objectStart) {
+          mode = "strings";
+          stringItems.push(parseScalar(stringItem[1]));
+          current = null;
         }
         i += 1;
       }
-      data[key] = items;
+
+      data[key] = mode === "strings" ? stringItems : objectItems;
       continue;
     }
     if (rest.startsWith("[") && rest.endsWith("]")) {
@@ -93,17 +112,35 @@ function asString(value: unknown, fallback = "") {
   return typeof value === "string" ? value : fallback;
 }
 
+function asStringList(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  }
+  if (typeof value === "string" && value.trim()) {
+    return value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function slugFromFilename(filename: string) {
+  const base = filename.replace(/\.mdx?$/, "");
+  return base.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+}
+
 function toArticle(filename: string, raw: string): Article | null {
   const { data, body } = parseFrontmatter(raw);
-  const slug = asString(data.slug) || filename.replace(/\.mdx?$/, "");
+  const slug = asString(data.slug) || slugFromFilename(filename);
   const title = asString(data.title);
   if (!title || !slug) return null;
-  const keywords = Array.isArray(data.keywords)
-    ? data.keywords.filter((item): item is string => typeof item === "string")
-    : asString(data.keywords)
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
+
+  const keywords = [
+    ...asStringList(data.target_keywords),
+    ...asStringList(data.keywords),
+  ].filter((item, index, all) => all.indexOf(item) === index);
+
   const faq = Array.isArray(data.faq)
     ? data.faq
         .map((item) => {
@@ -116,21 +153,25 @@ function toArticle(filename: string, raw: string): Article | null {
     : [];
 
   const publishedAt =
-    asString(data.datePublished) || asString(data.publishedAt);
+    asString(data.datePublished) ||
+    asString(data.publishedAt) ||
+    asString(data.date);
   const updatedAt =
     asString(data.dateModified) ||
     asString(data.updatedAt) ||
     publishedAt;
+  const urlPath = asString(data.url_path) || `/insights/${slug}`;
 
   return {
     title,
     slug,
-    description: asString(data.description),
+    description: asString(data.meta_description) || asString(data.description),
     publishedAt,
     updatedAt,
     author: asString(data.author, "The Beachmaker"),
     category: asString(data.category, "Journal"),
     image: asString(data.image),
+    urlPath,
     keywords,
     faq,
     body,
@@ -143,7 +184,7 @@ export async function getArticles(): Promise<Article[]> {
   if (!fs.existsSync(ARTICLES_DIR)) return [];
   const files = fs
     .readdirSync(ARTICLES_DIR)
-    .filter((file) => file.endsWith(".md") || file.endsWith(".mdx"));
+    .filter((file) => (file.endsWith(".md") || file.endsWith(".mdx")) && file.toLowerCase() !== "readme.md");
   const articles = files
     .map((file) => toArticle(file, fs.readFileSync(path.join(ARTICLES_DIR, file), "utf8")))
     .filter((article): article is Article => article !== null);

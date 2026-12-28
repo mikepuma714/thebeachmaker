@@ -11,6 +11,21 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/founders-club",
+        destination: "/#founders",
+        permanent: true,
+      },
+      {
+        source: "/blog",
+        destination: "/insights",
+        permanent: true,
+      },
+      {
+        source: "/blog/:slug",
+        destination: "/insights/:slug",
+        permanent: true,
+      },
+      {
         source: "/:path*",
         has: [{ type: "host", value: "www.thebeachmaker.com" }],
         destination: "https://thebeachmaker.com/:path*",
