@@ -12,8 +12,8 @@ export function InsightsIndex({
   return (
     <InnerPage eyebrow="Insights" title="Notes for" italic="future owners">
       <p className="mb-10 max-w-2xl text-sm leading-7 text-ink-soft">
-        Editorial guides on ownership, Residences, and Madeira Beach. New Markdown files dropped into{" "}
-        <code className="text-bronze">content/articles/</code> publish automatically at build time.
+        Editorial guides on ownership, Residences, financing, and Madeira Beach — written for buyers and brokers
+        evaluating The Beachmaker.
       </p>
       <div className="grid gap-6">
         {articles.map((article) => (

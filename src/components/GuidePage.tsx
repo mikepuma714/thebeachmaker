@@ -157,7 +157,7 @@ export function GuidePage({
             </div>
           </article>
 
-          <aside className="space-y-8 md:sticky md:top-28 md:self-start">
+          <aside className="space-y-8 pb-24 md:sticky md:top-28 md:self-start md:pb-28">
             <div className="border border-ink/15 bg-parchment p-6 md:p-8">
               <p className="text-xs uppercase tracking-[0.2em] text-bronze">Next step</p>
               <h2 className="mt-3 font-serif text-2xl text-ink">Talk with the team</h2>
