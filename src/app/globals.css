@@ -127,9 +127,8 @@ body {
 }
 
 .floorplan-blend {
-  /* Images are pre-parchmentized to #F2ECE1; avoid multiply (it darkens into a visible rectangle). */
+  /* Images are pre-parchmentized to exact #F2ECE1; no multiply/contrast (those create a visible rectangle). */
   background: transparent;
-  filter: contrast(1.04);
 }
 
 .floorplan-frame {
