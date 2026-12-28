@@ -680,10 +680,10 @@ export const AMENITY_SHOWCASE = [
     title: "Event Venues",
     body: "Approximately two-hundred-guest and one-hundred-guest venues for weddings and celebrations.",
     image: {
-      src: "/images/amenity-ballroom-event.webp",
-      alt: "Ballroom event venue at The Beachmaker",
+      src: "/images/amenity-ballroom.webp",
+      alt: "Grand ballroom event venue at The Beachmaker set for a formal gathering",
       width: 1600,
-      height: 1051,
+      height: 1143,
     },
   },
 ] as const;
