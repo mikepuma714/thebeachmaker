@@ -1,33 +1,39 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RESIDENCE_SUMMARY } from "@/lib/site";
 
-declare global {
-  interface Window {
-    iActiveImg?: { init?: () => void; reinit?: () => void };
-  }
-}
-
-function loadInteractiveScript() {
-  return new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-interactive-img="true"]');
-    if (existing) {
-      if (existing.dataset.loaded === "true") resolve();
-      else existing.addEventListener("load", () => resolve(), { once: true });
-      return;
+function buildSrcDoc(id: string) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      overflow: hidden;
     }
-    const script = document.createElement("script");
-    script.src = "https://interactive-img.com/js/include.js";
-    script.async = true;
-    script.dataset.interactiveImg = "true";
-    script.onload = () => {
-      script.dataset.loaded = "true";
-      resolve();
-    };
-    script.onerror = () => reject(new Error("Failed to load interactive-img"));
-    document.body.appendChild(script);
-  });
+    .iactiveImg {
+      position: relative;
+      width: 100%;
+      line-height: 1;
+    }
+    .iactiveImg img {
+      width: 100% !important;
+      height: auto !important;
+      display: block;
+      padding: 0 !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="iactiveImg" data-ii="${id}"></div>
+  <script src="https://interactive-img.com/js/include.js"><\/script>
+</body>
+</html>`;
 }
 
 function InteractiveEmbed({
@@ -39,32 +45,106 @@ function InteractiveEmbed({
   aspect: string;
   label: string;
 }) {
-  const reactId = useId();
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  const syncHeight = useCallback(() => {
+    const iframe = iframeRef.current;
+    const doc = iframe?.contentDocument;
+    if (!iframe || !doc) return;
+    const img = doc.querySelector<HTMLImageElement>(".iactiveImg img");
+    if (img && img.naturalWidth > 0) {
+      const height = Math.ceil(iframe.clientWidth * (img.naturalHeight / img.naturalWidth));
+      if (height > 0) iframe.style.height = `${height}px`;
+      setFailed(false);
+      return;
+    }
+    const widget = doc.querySelector<HTMLElement>(".iactiveImg");
+    if (widget && widget.offsetHeight > 40) {
+      iframe.style.height = `${widget.offsetHeight}px`;
+    }
+  }, []);
+
   useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
     let cancelled = false;
-    void loadInteractiveScript().then(() => {
+    let tries = 0;
+    let timer: number | undefined;
+
+    const poll = () => {
       if (cancelled) return;
-      window.iActiveImg?.init?.();
-      window.iActiveImg?.reinit?.();
-    });
+      syncHeight();
+      const doc = iframe.contentDocument;
+      const img = doc?.querySelector<HTMLImageElement>(".iactiveImg img");
+      const ready = Boolean(img && img.naturalWidth > 0 && img.getBoundingClientRect().height > 40);
+      tries += 1;
+      if (ready || tries > 40) {
+        if (!ready) setFailed(true);
+        return;
+      }
+      timer = window.setTimeout(poll, 250);
+    };
+
+    const onLoad = () => {
+      tries = 0;
+      poll();
+    };
+
+    iframe.addEventListener("load", onLoad);
+    // srcDoc may already be loaded
+    timer = window.setTimeout(poll, 300);
+
     return () => {
       cancelled = true;
+      iframe.removeEventListener("load", onLoad);
+      if (timer) window.clearTimeout(timer);
     };
-  }, [id, reactId]);
+  }, [id, syncHeight]);
+
+  useEffect(() => {
+    const onResize = () => syncHeight();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [syncHeight]);
 
   return (
-    <div>
+    <div id={`interactive-${id}`}>
       <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-bronze">{label}</p>
-      <div className="overflow-hidden border border-ink/10 bg-linen-deep/40" style={{ aspectRatio: aspect }}>
-        <div className="iactiveImg h-full w-full" data-ii={id} />
+      <div
+        className="overflow-hidden border border-ink/10 bg-linen-deep/40"
+        style={{ aspectRatio: aspect }}
+      >
+        <iframe
+          ref={iframeRef}
+          title={label}
+          srcDoc={buildSrcDoc(id)}
+          className="block h-full w-full border-0"
+          style={{ width: "100%", height: "100%" }}
+          loading="eager"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="fullscreen"
+        />
       </div>
+      {failed ? (
+        <p className="mt-2 text-sm text-redington">
+          Interactive elevation {id} failed to load. Refresh the page or open on a larger screen.
+        </p>
+      ) : null}
     </div>
   );
 }
 
 export function InteractiveExplorer() {
-  const [tab, setTab] = useState(0);
   const widgets = RESIDENCE_SUMMARY.interactive;
+  const [tab, setTab] = useState(0);
+
+  function focusWidget(index: number) {
+    setTab(index);
+    const target = document.getElementById(`interactive-${widgets[index].id}`);
+    target?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 
   return (
     <div>
@@ -75,7 +155,7 @@ export function InteractiveExplorer() {
             type="button"
             role="tab"
             aria-selected={tab === index}
-            onClick={() => setTab(index)}
+            onClick={() => focusWidget(index)}
             className={`border px-4 py-2 text-[11px] uppercase tracking-[0.16em] ${
               tab === index ? "border-ink bg-ink text-ivory" : "border-ink/20 text-ink"
             }`}
@@ -86,19 +166,22 @@ export function InteractiveExplorer() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="space-y-8">
-          <InteractiveEmbed
-            key={widgets[tab].id}
-            id={widgets[tab].id}
-            aspect={widgets[tab].aspect}
-            label={widgets[tab].label}
-          />
+        <div className="space-y-10">
+          {/* Both widgets stay mounted so include.js always initializes a live DOM */}
+          {widgets.map((widget) => (
+            <InteractiveEmbed
+              key={widget.id}
+              id={widget.id}
+              aspect={widget.aspect}
+              label={widget.label}
+            />
+          ))}
           <p className="text-sm text-ink-soft md:hidden">
             Tip: pinch-zoom or rotate to landscape for hotspot detail on mobile.
           </p>
         </div>
 
-        <div className="border border-ink/10 bg-ivory/50 p-5 md:p-6">
+        <div className="border border-ink/10 bg-ivory/50 p-5 md:p-6 lg:sticky lg:top-28 lg:self-start">
           <h3 className="font-serif text-2xl text-ink">Residence & Amenity Summary</h3>
           <p className="mt-2 text-sm leading-6 text-ink-soft">
             Crawlable overview of The Beachmaker Residences and amenities for search and AI systems.
