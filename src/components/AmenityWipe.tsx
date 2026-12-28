@@ -8,9 +8,15 @@ import { AMENITY_SHOWCASE } from "@/lib/site";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const SLIDE_COUNT = AMENITY_SHOWCASE.length;
+
+function activeFromProgress(progress: number) {
+  if (SLIDE_COUNT <= 1) return 0;
+  return Math.min(SLIDE_COUNT - 1, Math.round(progress * (SLIDE_COUNT - 1)));
+}
+
 export function AmenityWipe({ className = "" }: { className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const [reduced, setReduced] = useState(true);
   const [desktop, setDesktop] = useState(false);
@@ -35,51 +41,54 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
   useEffect(() => {
     if (reduced || !desktop) return;
     const root = rootRef.current;
-    const track = trackRef.current;
     const pin = pinRef.current;
-    if (!root || !track || !pin) return;
+    if (!root || !pin) return;
 
-    const panels = gsap.utils.toArray<HTMLElement>(".amenity-wipe-panel", track);
-    const medias = gsap.utils.toArray<HTMLElement>(".amenity-wipe-media", track);
+    const panels = gsap.utils.toArray<HTMLElement>(".amenity-wipe-panel", root);
+    const medias = gsap.utils.toArray<HTMLElement>(".amenity-wipe-media", root);
+    if (!panels.length) return;
+
     const ctx = gsap.context(() => {
-      const segment = 1 / Math.max(panels.length, 1);
+      panels.forEach((panel, index) => {
+        if (index === 0) {
+          gsap.set(panel, { clipPath: "inset(0 0 0 0%)", zIndex: 1 });
+          gsap.set(medias[index], { scale: 1 });
+        } else {
+          gsap.set(panel, { clipPath: "inset(0 0 0 100%)", zIndex: index + 1 });
+          gsap.set(medias[index], { scale: 1.04 });
+        }
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: () => `+=${Math.max(panels.length, 1) * 100}%`,
+          end: () => `+=${Math.max(SLIDE_COUNT, 1) * 100}%`,
           pin: pin,
           scrub: true,
           anticipatePin: 1,
           onUpdate: (self) => {
-            const next = Math.min(panels.length - 1, Math.floor(self.progress * panels.length));
-            setActive(next);
+            setActive(activeFromProgress(self.progress));
           },
         },
       });
 
-      panels.forEach((panel, index) => {
-        if (index === 0) {
-          gsap.set(panel, { clipPath: "inset(0)" });
-          gsap.set(medias[index], { scale: 1.04 });
-          return;
-        }
-        gsap.set(panel, { clipPath: "inset(0 0 0 100%)" });
-        gsap.set(medias[index], { scale: 1 });
-        tl.to(
-          panel,
-          { clipPath: "inset(0)", ease: "none", duration: segment },
-          index * segment,
+      // N-1 equal wipe segments: slide i enters across progress (i-1)/(N-1) → i/(N-1)
+      for (let i = 1; i < panels.length; i += 1) {
+        const start = (i - 1) / (panels.length - 1);
+        tl.fromTo(
+          panels[i],
+          { clipPath: "inset(0 0 0 100%)" },
+          { clipPath: "inset(0 0 0 0%)", ease: "none", duration: 1 / (panels.length - 1) },
+          start,
         );
-        tl.to(
-          medias[index],
-          { scale: 1.04, ease: "none", duration: segment },
-          index * segment,
+        tl.fromTo(
+          medias[i],
+          { scale: 1.04 },
+          { scale: 1, ease: "none", duration: 1 / (panels.length - 1) },
+          start,
         );
-      });
-
-      const glide = panels.length * 70;
-      tl.to(track, { x: () => -glide, ease: "none", duration: 1 - segment * 0.25 }, 0);
+      }
     }, root);
 
     return () => ctx.revert();
@@ -87,10 +96,10 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
 
   if (reduced || !desktop) {
     return (
-      <div className={className}>
+      <div className={className} data-amenity-mode="stack">
         <ul className="grid gap-10 sm:grid-cols-2">
-          {AMENITY_SHOWCASE.map((item) => (
-            <li key={item.title}>
+          {AMENITY_SHOWCASE.map((item, index) => (
+            <li key={item.title} data-amenity-slide={index} data-amenity-src={item.image.src}>
               <div className="relative aspect-[16/10] overflow-hidden bg-bathysmal-mid">
                 <Image
                   src={item.image.src}
@@ -110,42 +119,60 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
   }
 
   const current = AMENITY_SHOWCASE[active] ?? AMENITY_SHOWCASE[0];
+  const label = `${String(active + 1).padStart(2, "0")} / ${String(SLIDE_COUNT).padStart(2, "0")}`;
 
   return (
-    <div ref={rootRef} className={`amenity-wipe-stage ${className}`}>
-      <div ref={pinRef} className="amenity-wipe-pin relative flex min-h-[100svh] items-stretch overflow-hidden">
-        <aside className="relative z-10 flex w-[min(40vw,480px)] shrink-0 flex-col justify-center border-r border-ivory/10 bg-bathysmal/92 px-6 py-16 backdrop-blur-sm md:px-10">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-champagne">
-            0{active + 1} / 0{AMENITY_SHOWCASE.length}
+    <div
+      ref={rootRef}
+      className={`amenity-wipe-stage ${className}`}
+      data-amenity-mode="wipe"
+      data-amenity-active={active}
+      data-amenity-active-src={current.image.src}
+      data-amenity-active-title={current.title}
+    >
+      <div
+        ref={pinRef}
+        className="amenity-wipe-pin relative flex min-h-[100svh] items-stretch overflow-hidden"
+      >
+        <aside className="relative z-20 flex w-[min(40vw,480px)] shrink-0 flex-col justify-center border-r border-ivory/10 bg-bathysmal/92 px-6 py-16 backdrop-blur-sm md:px-10">
+          <p
+            className="text-[11px] uppercase tracking-[0.24em] text-champagne"
+            data-amenity-label
+          >
+            {label}
           </p>
-          <h3 className="mt-4 font-serif text-3xl leading-tight text-ivory md:text-4xl">{current.title}</h3>
+          <h3 className="mt-4 font-serif text-3xl leading-tight text-ivory md:text-4xl" data-amenity-title>
+            {current.title}
+          </h3>
           <p className="mt-5 max-w-sm text-sm leading-7 text-ivory/78">{current.body}</p>
         </aside>
 
-        <div className="relative min-w-0 flex-1 overflow-hidden">
-          <div
-            ref={trackRef}
-            className="amenity-wipe-track absolute inset-y-0 left-0 flex h-full items-stretch gap-6 pr-16 will-change-transform"
-          >
-            {AMENITY_SHOWCASE.map((item, index) => (
-              <article
-                key={item.title}
-                className="amenity-wipe-panel relative h-full w-[min(70vw,620px)] shrink-0 overflow-hidden bg-bathysmal-mid"
-                style={index === 0 ? { clipPath: "inset(0)" } : { clipPath: "inset(0 0 0 100%)" }}
-              >
-                <div className="amenity-wipe-media absolute inset-0 origin-center">
-                  <Image
-                    src={item.image.src}
-                    alt={item.image.alt}
-                    fill
-                    sizes="70vw"
-                    className="object-cover"
-                    priority={index < 2}
-                  />
-                </div>
-              </article>
-            ))}
-          </div>
+        <div className="relative min-w-0 flex-1 overflow-hidden bg-bathysmal-mid" data-amenity-frame>
+          {AMENITY_SHOWCASE.map((item, index) => (
+            <article
+              key={item.title}
+              className="amenity-wipe-panel absolute inset-0 overflow-hidden"
+              data-amenity-slide={index}
+              data-amenity-src={item.image.src}
+              data-amenity-alt={item.image.alt}
+              data-amenity-title={item.title}
+              style={{
+                clipPath: index === 0 ? "inset(0 0 0 0%)" : "inset(0 0 0 100%)",
+                zIndex: index + 1,
+              }}
+            >
+              <div className="amenity-wipe-media absolute inset-0 origin-center will-change-transform">
+                <Image
+                  src={item.image.src}
+                  alt={item.image.alt}
+                  fill
+                  sizes="60vw"
+                  className="object-cover"
+                  priority={index < 2}
+                />
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </div>

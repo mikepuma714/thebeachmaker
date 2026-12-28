@@ -82,11 +82,10 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .amenity-wipe-panel,
-  .amenity-wipe-media,
-  .amenity-wipe-track {
+  .amenity-wipe-media {
     will-change: auto;
     transform: none !important;
-    clip-path: inset(0) !important;
+    clip-path: inset(0 0 0 0%) !important;
   }
 }
 
