@@ -51,10 +51,10 @@ export const CONDO_HOTEL_GUIDE: SeoGuide = {
       ],
     },
     {
-      heading: "Autograph Collection & Davidson Hospitality",
+      heading: "Autograph Collection hotel management",
       body: [
-        "Outside personal stays, Resort Residences are designed to operate under Marriott’s Autograph Collection brand standards. Day-to-day hotel operations are contemplated with Davidson Hospitality Group as the qualified operator under the hotel management framework described in the offering.",
-        "Housekeeping, front desk, maintenance, and guest services are handled professionally so ownership can remain hands-off when you are away.",
+        "Outside personal stays, Resort Residences are designed to operate under Marriott’s Autograph Collection brand standards, with day-to-day hotel operations handled by a qualified operator under the hotel management framework described in the offering documents.",
+        "Housekeeping, front desk, maintenance, and guest services are handled professionally so ownership can remain hands-off when you are away. Confirm the current operator and program terms with the Beachmaker Concierge or sales team.",
         ASK_CONCIERGE,
       ],
     },
@@ -80,7 +80,7 @@ export const CONDO_HOTEL_GUIDE: SeoGuide = {
     {
       question: "Who manages the hotel rental program?",
       answer:
-        "Eligible Resort Residences are designed for Marriott Autograph Collection hotel operations, with Davidson Hospitality Group contemplated as the day-to-day operator under the hotel management agreement. Guest services, housekeeping, and brand standards are handled professionally for participating owners.",
+        "Eligible Resort Residences are designed for Marriott Autograph Collection hotel operations under a hotel management agreement with a qualified operator. Guest services, housekeeping, and brand standards are handled professionally for participating owners. Ask the Concierge or sales team for the current operator and program documents.",
     },
     {
       question: "What is the deposit schedule?",
@@ -296,7 +296,7 @@ export const FAQ_HUB_SECTIONS: { id: string; title: string; faqs: FaqItem[] }[] 
       {
         question: "Who is the hotel operator?",
         answer:
-          "Eligible Resort Residences are designed for Marriott Autograph Collection hotel operations, with Davidson Hospitality Group contemplated as the day-to-day operator under the hotel management agreement described in the Florida offering documents furnished to buyers.",
+          "Eligible Resort Residences are designed for Marriott Autograph Collection hotel operations under a hotel management agreement with a qualified operator. Confirm the current operator, services, and owner obligations in the Florida offering documents and with the Beachmaker Concierge or sales team.",
       },
     ],
   },

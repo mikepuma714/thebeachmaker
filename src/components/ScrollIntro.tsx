@@ -240,35 +240,35 @@ export function ScrollIntro() {
           >
             <span className="block">Madeira Beach</span>
           </p>
-          <h1 className="mt-4 max-w-4xl font-serif text-5xl leading-[0.98] text-ivory md:text-7xl">
+          <h1 className="mt-3 max-w-4xl font-serif text-[2.55rem] leading-[0.98] text-ivory sm:mt-4 sm:text-5xl md:text-7xl">
             <span data-intro-line className="block overflow-hidden">
               <span className="block">The Beachmaker</span>
             </span>
             <span
               data-intro-line
-              className="mt-3 block overflow-hidden font-serif text-2xl italic text-goldsands md:text-3xl"
+              className="mt-2 block overflow-hidden font-serif text-xl italic text-goldsands sm:mt-3 sm:text-2xl md:text-3xl"
             >
               <span className="block">Autograph Collection Residences</span>
             </span>
           </h1>
           <p
             data-intro-line
-            className="overflow-hidden font-serif text-xl italic text-ivory md:text-2xl"
+            className="overflow-hidden font-serif text-lg italic text-ivory sm:text-xl md:text-2xl"
           >
-            <span className="mt-5 block">The glamour of your everyday</span>
+            <span className="mt-4 block sm:mt-5">The glamour of your everyday</span>
           </p>
           <p
             data-intro-line
-            className="overflow-hidden text-sm leading-6 text-ivory/85 md:text-base"
+            className="overflow-hidden text-[13px] leading-5 text-ivory/85 sm:text-sm sm:leading-6 md:text-base"
           >
-            <span className="mt-4 block max-w-[min(36rem,calc(100%-0.5rem))] pr-2 sm:max-w-xl md:pr-0">
+            <span className="mt-3 block max-w-[min(36rem,calc(100%-0.5rem))] pr-2 sm:mt-4 sm:max-w-xl md:pr-0">
               161 fee-simple Resort Residences with 90 personal-use days, plus 10 Private Penthouse
               Residences — deeded Gulf Coast ownership with Autograph Collection hotel management
               outside your stays.
             </span>
           </p>
-          <div data-intro-line className="mt-8 overflow-hidden">
-            <div className="flex max-w-[calc(100%-6.75rem)] flex-wrap items-center gap-4 md:max-w-none">
+          <div data-intro-line className="mt-6 overflow-hidden sm:mt-8">
+            <div className="flex max-w-[calc(100%-7.25rem)] flex-wrap items-center gap-3 sm:gap-4 md:max-w-none">
               <button
                 type="button"
                 onClick={() => openInquiry()}
