@@ -57,14 +57,51 @@ export function ConciergeChat() {
   const [phone, setPhone] = useState("");
   const [formError, setFormError] = useState("");
   const [formDone, setFormDone] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const latestUserRef = useRef<HTMLDivElement>(null);
+  const latestAssistantRef = useRef<HTMLDivElement>(null);
+  const loadingRef = useRef<HTMLDivElement>(null);
+  const scrollIntentRef = useRef<"user" | "assistant" | null>(null);
+
+  function scrollMessagesTo(el: HTMLElement | null) {
+    const container = messagesRef.current;
+    if (!container || !el) return;
+    const top = el.offsetTop - container.offsetTop - 12;
+    container.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, inquireForIndex, open, formDone]);
+    if (!open) return;
+    const intent = scrollIntentRef.current;
+    if (!intent) return;
+
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      if (intent === "assistant") {
+        scrollMessagesTo(latestAssistantRef.current);
+      } else {
+        scrollMessagesTo(latestUserRef.current || loadingRef.current);
+      }
+    };
+
+    // Double rAF waits for the new message (and attachments) to layout.
+    const outer = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(run);
+    });
+    const retry =
+      intent === "assistant" ? window.setTimeout(run, 80) : undefined;
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(outer);
+      if (retry) window.clearTimeout(retry);
+    };
+  }, [messages, busy, open]);
 
   async function ask(question: string) {
     setBusy(true);
+    scrollIntentRef.current = "user";
     try {
       const response = await fetch("/api/concierge", {
         method: "POST",
@@ -72,6 +109,7 @@ export function ConciergeChat() {
         body: JSON.stringify({ message: question }),
       });
       const data = (await response.json()) as ConciergeApiResponse;
+      scrollIntentRef.current = "assistant";
       setMessages((prev) => [
         ...prev,
         {
@@ -86,6 +124,7 @@ export function ConciergeChat() {
       setFormDone(false);
       setFormError("");
     } catch {
+      scrollIntentRef.current = "assistant";
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: "The concierge is briefly unavailable. Please try again." },
@@ -100,12 +139,14 @@ export function ConciergeChat() {
     const question = input.trim();
     if (!question || busy) return;
     setInput("");
+    scrollIntentRef.current = "user";
     setMessages((prev) => [...prev, { role: "user", content: question }]);
     await ask(question);
   }
 
   async function sendSuggestion(question: string) {
     if (busy) return;
+    scrollIntentRef.current = "user";
     setMessages((prev) => [...prev, { role: "user", content: question }]);
     await ask(question);
   }
@@ -198,14 +239,36 @@ export function ConciergeChat() {
           </div>
 
           <div
+            ref={messagesRef}
             className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4"
             data-concierge-messages
             data-lenis-prevent
             data-lenis-prevent-wheel
             data-lenis-prevent-touch
           >
-            {messages.map((message, index) => (
-              <div key={`${message.role}-${index}`} className="space-y-2">
+            {messages.map((message, index) => {
+              const isLatestUser =
+                message.role === "user" &&
+                index === messages.findLastIndex((item) => item.role === "user");
+              const isLatestAssistant =
+                message.role === "assistant" &&
+                index === messages.findLastIndex((item) => item.role === "assistant");
+
+              return (
+              <div
+                key={`${message.role}-${index}`}
+                className="space-y-2"
+                ref={
+                  isLatestAssistant
+                    ? latestAssistantRef
+                    : isLatestUser
+                      ? latestUserRef
+                      : undefined
+                }
+                data-concierge-turn={
+                  isLatestAssistant ? "latest-assistant" : isLatestUser ? "latest-user" : undefined
+                }
+              >
                 <div
                   className={`max-w-[95%] px-3 py-2.5 ${
                     message.role === "user"
@@ -311,14 +374,24 @@ export function ConciergeChat() {
                   </div>
                 ) : null}
               </div>
-            ))}
+              );
+            })}
+
+            {busy ? (
+              <div
+                ref={loadingRef}
+                className="max-w-[95%] bg-white/55 px-3 py-2.5 text-[12px] uppercase tracking-[0.14em] text-[#94795D]"
+                data-concierge-loading
+              >
+                Concierge is preparing a reply…
+              </div>
+            ) : null}
 
             {formDone ? (
               <p className="text-xs uppercase tracking-[0.14em] text-[#94795D]" data-concierge-inquire-done>
                 Inquire received
               </p>
             ) : null}
-            <div ref={endRef} />
           </div>
 
           <div className="border-t border-[#1D252D]/10 px-3 pt-2">
