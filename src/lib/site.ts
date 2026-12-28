@@ -11,7 +11,7 @@ export function siteUrl() {
 export const NAV = [
   { href: "/#ownership", label: "Ownership" },
   { href: "/#residences", label: "Residences" },
-  { href: "/#level-8", label: "Level 8" },
+  { href: "/#penthouses", label: "Penthouses" },
   { href: "/#floor-plans", label: "Floor Plans" },
   { href: "/#amenities", label: "Amenities" },
   { href: "/#area", label: "Area" },
@@ -20,69 +20,114 @@ export const NAV = [
 
 export const INTERESTS = [
   "Resort Residence",
-  "Level 8 Private Home",
+  "Private Penthouse Residence",
   "Founders Club",
 ] as const;
 
 export type Interest = (typeof INTERESTS)[number];
 
+export const ENTITY_DEFINITION =
+  "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 fee-simple Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration, with remaining time eligible for operation under Marriott Autograph Collection hotel management outside personal stays; plus 10 Private Penthouse Residences (Units 801–810) with fee-simple title and unlimited personal use / full-time living permitted, sharing full resort amenity access.";
+
 export const STAT_STRIP = [
-  { value: "161", label: "Resort Residences" },
-  { value: "10", label: "Level 8 Private Homes" },
+  { value: "161", label: "Fee-Simple Resort Residences" },
+  { value: "10", label: "Private Penthouse Residences" },
+  { value: "90", label: "Personal-Use Days/Year" },
   { value: "1 Mile", label: "to John's Pass" },
-  { value: "100%", label: "Turnkey Hotel-Managed" },
 ] as const;
 
 export const OWNERSHIP_PILLARS = [
   {
-    title: "Deed it. Live it.",
-    body: "You own your Residence outright — a true Gulf Coast address you can use personally whenever you choose. This is deeded ownership, not a timeshare and not a hotel booking.",
+    title: "161 fee-simple Resort Residences",
+    body: "Floors four through seven hold one hundred sixty-one recorded fee-simple condominiums — true deeded real estate, not timeshare intervals. Each owner holds title to a specific Residence within the declaration of condominium.",
+  },
+  {
+    title: "90 personal-use days each year",
+    body: "Resort Residence owners enjoy up to ninety days of personal use annually as set forth in the governing documents. Outside those stays, the home may participate in Autograph Collection hotel operations — hands-off ownership with professional hospitality.",
+  },
+  {
+    title: "10 Private Penthouse Residences",
+    body: "Units eight hundred one through eight hundred ten crown the building with fee-simple title and unlimited personal use, including full-time living where permitted. Expansive interiors, private terraces, and flagship finishes distinguish the penthouse tier.",
   },
   {
     title: "Autograph Collection managed",
-    body: "Outside of your personal stays, your Residence operates seamlessly as part of Marriott’s Autograph Collection hotel — so the property remains elevated, animated, and professionally presented year-round.",
-  },
-  {
-    title: "Zero landlord headaches",
-    body: "Professional hotel operations cover guest services, front desk, housekeeping, maintenance, security, and hospitality standards. Ownership stays turnkey, coastal, and hands-off.",
-  },
-  {
-    title: "Resort life on demand",
-    body: "From Cozina and Bom Bom to dual pools, event venues, and the lobby lounge, the resort lifestyle is built into daily ownership — not bolted on after the fact.",
+    body: "Marriott Autograph Collection hotel management covers guest services, housekeeping, maintenance, security, and brand standards outside owner personal stays. Owners experience resort life without landlord operations.",
   },
 ] as const;
 
-export const AT_A_GLANCE = [
+export const TIMESHARE_COMPARISON = [
   {
-    label: "Residences",
-    value: "161 Exclusive Residences",
-    detail: "Plus 10 Level 8 private homes",
+    topic: "Legal title",
+    beachmaker: "Recorded fee-simple deed to a specific condominium unit in a Florida condo regime.",
+    timeshare: "Often a license, membership, or fractional interest with limited or no deeded real estate.",
   },
   {
-    label: "Location",
-    value: "Madeira Beach, FL",
-    detail: "1 mile from John's Pass",
+    topic: "Ownership rights",
+    beachmaker:
+      "Resort Residences: up to 90 personal-use days yearly per declaration. Penthouses: unlimited personal use.",
+    timeshare: "Fixed or floating week/points schedules with use rights defined by the vacation plan.",
   },
   {
-    label: "Collection",
-    value: "Autograph Collection",
-    detail: "Marriott Autograph Collection Residences",
+    topic: "Equity potential",
+    beachmaker: "Fee-simple real estate that may appreciate or decline with the Gulf Coast market and improvements.",
+    timeshare: "Resale values are typically weak; equity buildup is not the primary economic model.",
   },
   {
-    label: "Early ownership",
-    value: "Founders Club",
-    detail: "Premier selection for earliest owners",
+    topic: "Personal use",
+    beachmaker:
+      "Defined owner calendar for Resort tier; unlimited owner occupancy for Private Penthouse Residences.",
+    timeshare: "Rotating availability tied to exchange programs, seasons, and inventory rules.",
+  },
+  {
+    topic: "Operations",
+    beachmaker:
+      "Autograph Collection hotel management outside personal stays for participating Resort Residences.",
+    timeshare: "Resort or exchange-company operations with maintenance fees and club assessments.",
   },
 ] as const;
+
+export const OCCUPANCY_DRIVERS = [
+  {
+    title: "Scarcity — 161 Resort Residences",
+    body: "Only one hundred sixty-one Resort Residences and ten Private Penthouse Residences share a single Gulf-front Autograph Collection address in Madeira Beach — a finite inventory on a barrier island.",
+  },
+  {
+    title: "Marriott Bonvoy & Autograph Collection",
+    body: "Marriott distribution, loyalty reach, and Autograph Collection positioning connect the property to a global guest base seeking distinctive, independent-spirited resorts.",
+  },
+  {
+    title: "Destination amenities on-site",
+    body: "Madeira Town Center’s three-acre park and third-floor pedestrian bridge to the beach; dual pools; Cozina fine dining; Bom Bom Pool Bar; Archie’s Bodega Coffee House; Lobby Bar; and grand and intimate event venues animate the resort year-round.",
+  },
+  {
+    title: "John's Pass — ~4M visitors",
+    body: "John's Pass Village & Boardwalk sits roughly one mile away, drawing approximately four million visitors annually for dining, fishing charters, watersports, and family recreation.",
+  },
+] as const;
+
+export const HERITAGE = {
+  johnsPass: {
+    title: "John's Pass",
+    body: "The pass itself owes its name to legend and storm. After the Great Gale of 1848 reshaped the barrier islands, former pirate and sponge fisherman John Levique was among the first to navigate the new cut—giving the channel the name John's Pass.",
+  },
+  madeiraFounding: {
+    title: "Madeira Beach founding",
+    body: "Developer Walter Mitchell and coastal pioneer John Archibald famously wagered a chess match for naming rights on the island’s bridge. Mitchell prevailed, and the Mitchell Bridge still links Madeira Beach to the mainland while honoring that friendly contest.",
+  },
+  townCenter: {
+    title: "Madeira Beach Town Center",
+    body: "Art Deco–influenced streetscapes frame a three-acre public park at the heart of Town Center. A third-floor pedestrian bridge carries residents and guests over Gulf Boulevard to the sand, while Archibald Memorial Park remembers the community’s early champions.",
+  },
+} as const;
 
 export const FOUNDERS_PRIVILEGES = [
   {
     title: "First selection of premier Residences",
-    body: "Founders Club members choose first among the finest Residences in the building — securing preferred floor, orientation, and residence type before the wider release.",
+    body: "Founders Club members choose first among the finest available Resort Residences and Private Penthouse Residences — securing preferred floor, orientation, and plan before the wider release.",
   },
   {
     title: "Luxury furniture package included",
-    body: "Arrive to a fully furnished Residence. The Founders Club luxury furniture package is included, so your home is ready for personal use and Autograph Collection hospitality standards from day one.",
+    body: "Arrive to a fully furnished Residence. The Founders Club luxury furniture package is included for qualifying purchases, aligned with Autograph Collection hospitality standards from day one.",
   },
   {
     title: "Full resort amenity access",
@@ -93,28 +138,28 @@ export const FOUNDERS_PRIVILEGES = [
 export const PROCESS_STEPS = [
   {
     step: "01",
-    title: "Residence Selection & Floor Plans",
-    body: "Explore the Residence collection and Level 8 private homes. Review renderings, floor plans, and confirmed square footages with the sales team to identify the layout, floor, and orientation that fit your coastal lifestyle.",
+    title: "Residence & Penthouse Selection",
+    body: "Explore Resort Residences and Private Penthouse Residences. Review renderings, floor plans, and confirmed square footages with the sales team to identify layout, floor, and orientation under fee-simple ownership.",
   },
   {
     step: "02",
     title: "Refundable Reservation & Document Review",
-    body: "Reserve your preferred Residence with a refundable reservation while you review the offering documents. This is the deliberate due-diligence chapter — no pressure, clear paperwork, and time to understand the ownership structure.",
+    body: "Reserve your preferred unit with a refundable reservation while you study the Florida offering documents, declaration, and disclosure materials required under §718.503 — deliberate due diligence with clear paperwork.",
   },
   {
     step: "03",
-    title: "Purchase Deposit & Founders Club Confirmation",
-    body: "Secure your Residence with a purchase deposit and, for earliest owners, confirm Founders Club privileges — premier selection, the included luxury furniture package, and full amenity access.",
+    title: "Purchase Deposit & Founders Confirmation",
+    body: "Secure your Residence with a purchase deposit and, for qualifying earliest buyers, confirm Founders Club privileges — premier selection, the included luxury furniture package, and full amenity access.",
   },
   {
     step: "04",
-    title: "Closing & Deeded Ownership",
-    body: "Complete closing and take deeded ownership of your Beachmaker Residence. Your Gulf Coast address becomes yours — recorded, personal, and ready for the lifestyle ahead.",
+    title: "Closing & Fee-Simple Title",
+    body: "Complete closing and receive recorded fee-simple title to your Beachmaker Residence. Your Gulf Coast address is deeded in your name — personal, financeable real estate subject to condominium documents.",
   },
   {
     step: "05",
-    title: "Turnkey Beachmaker Lifestyle",
-    body: "Begin living — and letting the Autograph Collection operate — with professional hotel management handling hospitality outside your personal stays. Hands-off ownership. Pure coastal ease.",
+    title: "Personal Use & Autograph Operations",
+    body: "Enjoy personal stays within your tier’s use rights, with Autograph Collection hotel management operating eligible Resort Residences outside those days. Hands-off ownership; turnkey coastal life.",
   },
 ] as const;
 
@@ -236,16 +281,16 @@ export const SUITE_TYPES: SuiteType[] = [
     ],
     renderings: [
       {
-        src: "/images/exterior-cabana-view.webp",
-        alt: "View from a Beachmaker cabana toward palms and the water",
-        width: 1600,
-        height: 900,
-      },
-      {
         src: "/images/exterior-gulf-side-pool-deck.webp",
         alt: "Gulf-side view of The Beachmaker with pool deck, cabanas and balconies",
         width: 1600,
         height: 1183,
+      },
+      {
+        src: "/images/exterior-pool-terrace-aerial.webp",
+        alt: "Aerial view of The Beachmaker pool terrace and Gulf-side facade",
+        width: 1600,
+        height: 1143,
       },
     ],
     floorplans: [
@@ -342,10 +387,10 @@ export const FLOORS = [
   { id: "5", label: "5th Floor" },
   { id: "6", label: "6th Floor" },
   { id: "7", label: "7th Floor" },
-  { id: "8", label: "Level 8" },
+  { id: "8", label: "Penthouses" },
 ] as const;
 
-export const LEVEL8_UNITS = [
+export const PENTHOUSE_UNITS = [
   { unit: "801", sf: "2,893" },
   { unit: "802", sf: "2,853" },
   { unit: "803", sf: "2,287" },
@@ -358,28 +403,38 @@ export const LEVEL8_UNITS = [
   { unit: "810", sf: "2,986" },
 ] as const;
 
-export const LEVEL8_HIGHLIGHTS = [
+export const PENTHOUSE_HIGHLIGHTS = [
   {
     title: "Units 801–810",
-    body: "Ten private Residences crowning The Beachmaker — a flagship address above the resort Residence floors.",
+    body: "Ten Private Penthouse Residences crown The Beachmaker — fee-simple homes above the Resort Residence floors with dedicated elevator access and panoramic Gulf perspectives.",
   },
   {
     title: "2,180–2,986 SF interiors",
-    body: "Confirmed interior square footages from the Level 8 unit diagram, verified by PEACE Architecture, Architect of Record. Dimensions are approximate.",
+    body: "Confirmed interior square footages from architectural drawings, verified by PEACE Architecture, Architect of Record. Dimensions are approximate and confirmed in offering documents.",
+  },
+  {
+    title: "Unlimited personal use",
+    body: "Unlike the ninety-day Resort tier, Private Penthouse Residence owners may enjoy unlimited personal use and full-time living where permitted under the declaration and association rules.",
   },
   {
     title: "Balconies up to 1,474 SF",
-    body: "Expansive outdoor living extends the Residence toward the Gulf and the Madeira Beach horizon.",
+    body: "Expansive outdoor living extends each Private Penthouse Residence toward the Gulf and the Madeira Beach horizon.",
   },
   {
     title: "Wolf · Cove · Kohler · Electrolux",
-    body: "Flagship appliance and fixture finishes elevate every Level 8 Private Residence.",
+    body: "Flagship appliance and fixture finishes elevate every Private Penthouse Residence kitchen and bath.",
   },
   {
     title: "Three Design Poole schemes",
     body: "Whitewashed Driftwood, Forest Storm, and Sand Comber — full interior narratives for living, kitchen & bar, primary bedroom, and primary bath.",
   },
 ] as const;
+
+/** @deprecated Import PENTHOUSE_UNITS — retained for existing components */
+export const LEVEL8_UNITS = PENTHOUSE_UNITS;
+
+/** @deprecated Import PENTHOUSE_HIGHLIGHTS — retained for existing components */
+export const LEVEL8_HIGHLIGHTS = PENTHOUSE_HIGHLIGHTS;
 
 export const SCHEMES = [
   {
@@ -391,7 +446,7 @@ export const SCHEMES = [
         id: "living-room",
         label: "Living Room",
         src: "/images/schemes/scheme-a-whitewashed-driftwood-living-room.webp",
-        alt: "Level 8 Residence living room in Whitewashed Driftwood",
+        alt: "Private Penthouse Residence living room in Whitewashed Driftwood",
         width: 1600,
         height: 1070,
       },
@@ -399,7 +454,7 @@ export const SCHEMES = [
         id: "kitchen-bar",
         label: "Kitchen & Bar",
         src: "/images/schemes/scheme-a-whitewashed-driftwood-kitchen-bar.webp",
-        alt: "Level 8 Residence kitchen and bar in Whitewashed Driftwood",
+        alt: "Private Penthouse Residence kitchen and bar in Whitewashed Driftwood",
         width: 1600,
         height: 1070,
       },
@@ -407,7 +462,7 @@ export const SCHEMES = [
         id: "primary-bedroom",
         label: "Primary Bedroom",
         src: "/images/schemes/scheme-a-whitewashed-driftwood-primary-bedroom.webp",
-        alt: "Level 8 Residence primary bedroom in Whitewashed Driftwood",
+        alt: "Private Penthouse Residence primary bedroom in Whitewashed Driftwood",
         width: 1600,
         height: 1070,
       },
@@ -415,7 +470,7 @@ export const SCHEMES = [
         id: "primary-bathroom",
         label: "Primary Bath",
         src: "/images/schemes/scheme-a-whitewashed-driftwood-primary-bathroom.webp",
-        alt: "Level 8 Residence primary bathroom in Whitewashed Driftwood",
+        alt: "Private Penthouse Residence primary bathroom in Whitewashed Driftwood",
         width: 1593,
         height: 1593,
       },
@@ -430,7 +485,7 @@ export const SCHEMES = [
         id: "living-room",
         label: "Living Room",
         src: "/images/schemes/scheme-b-forest-storm-living-room.webp",
-        alt: "Level 8 Residence living room in Forest Storm",
+        alt: "Private Penthouse Residence living room in Forest Storm",
         width: 1600,
         height: 1070,
       },
@@ -438,7 +493,7 @@ export const SCHEMES = [
         id: "kitchen-bar",
         label: "Kitchen & Bar",
         src: "/images/schemes/scheme-b-forest-storm-kitchen-bar.webp",
-        alt: "Level 8 Residence kitchen and bar in Forest Storm",
+        alt: "Private Penthouse Residence kitchen and bar in Forest Storm",
         width: 1600,
         height: 1070,
       },
@@ -446,7 +501,7 @@ export const SCHEMES = [
         id: "primary-bedroom",
         label: "Primary Bedroom",
         src: "/images/schemes/scheme-b-forest-storm-primary-bedroom.webp",
-        alt: "Level 8 Residence primary bedroom in Forest Storm",
+        alt: "Private Penthouse Residence primary bedroom in Forest Storm",
         width: 1600,
         height: 1070,
       },
@@ -454,7 +509,7 @@ export const SCHEMES = [
         id: "primary-bathroom",
         label: "Primary Bath",
         src: "/images/schemes/scheme-b-forest-storm-primary-bathroom.webp",
-        alt: "Level 8 Residence primary bathroom in Forest Storm",
+        alt: "Private Penthouse Residence primary bathroom in Forest Storm",
         width: 1593,
         height: 1593,
       },
@@ -469,7 +524,7 @@ export const SCHEMES = [
         id: "living-room",
         label: "Living Room",
         src: "/images/schemes/scheme-c-sand-comber-living-room.webp",
-        alt: "Level 8 Residence living room in Sand Comber",
+        alt: "Private Penthouse Residence living room in Sand Comber",
         width: 1600,
         height: 1070,
       },
@@ -477,7 +532,7 @@ export const SCHEMES = [
         id: "kitchen-bar",
         label: "Kitchen & Bar",
         src: "/images/schemes/scheme-c-sand-comber-kitchen-bar.webp",
-        alt: "Level 8 Residence kitchen and bar in Sand Comber",
+        alt: "Private Penthouse Residence kitchen and bar in Sand Comber",
         width: 1600,
         height: 1070,
       },
@@ -485,7 +540,7 @@ export const SCHEMES = [
         id: "primary-bedroom",
         label: "Primary Bedroom",
         src: "/images/schemes/scheme-c-sand-comber-primary-bedroom.webp",
-        alt: "Level 8 Residence primary bedroom in Sand Comber",
+        alt: "Private Penthouse Residence primary bedroom in Sand Comber",
         width: 1600,
         height: 1070,
       },
@@ -493,11 +548,137 @@ export const SCHEMES = [
         id: "primary-bathroom",
         label: "Primary Bath",
         src: "/images/schemes/scheme-c-sand-comber-primary-bathroom.webp",
-        alt: "Level 8 Residence primary bathroom in Sand Comber",
+        alt: "Private Penthouse Residence primary bathroom in Sand Comber",
         width: 1593,
         height: 1593,
       },
     ],
+  },
+] as const;
+
+export const CURATED_RENDERINGS = [
+  {
+    src: "/images/exterior-gulf-side-sunset-hero.webp",
+    alt: "Golden-hour Gulf-side sunset rendering of The Beachmaker resort",
+    width: 1600,
+    height: 900,
+  },
+  {
+    src: "/images/exterior-front-arrival.webp",
+    alt: "Front arrival rendering of The Beachmaker from Gulf Boulevard",
+    width: 1600,
+    height: 900,
+  },
+  {
+    src: "/images/exterior-porte-cochere.webp",
+    alt: "Porte cochere and arrival court at The Beachmaker",
+    width: 1600,
+    height: 900,
+  },
+  {
+    src: "/images/exterior-street-front.webp",
+    alt: "Street-front elevation of The Beachmaker at Madeira Town Center",
+    width: 1600,
+    height: 900,
+  },
+  {
+    src: "/images/exterior-gulf-side-pool-deck.webp",
+    alt: "Gulf-side pool deck and cabanas at The Beachmaker",
+    width: 1600,
+    height: 1183,
+  },
+  {
+    src: "/images/exterior-pool-terrace-aerial.webp",
+    alt: "Aerial rendering of The Beachmaker pool terrace and Gulf facade",
+    width: 1600,
+    height: 1143,
+  },
+  {
+    src: "/images/suite-king-bedroom.webp",
+    alt: "King Residence bedroom rendering at The Beachmaker",
+    width: 1600,
+    height: 900,
+  },
+  {
+    src: "/images/suite-king-living-area.webp",
+    alt: "King Residence living area rendering at The Beachmaker",
+    width: 1600,
+    height: 900,
+  },
+  {
+    src: "/images/amenity-cozina-restaurant-dusk.webp",
+    alt: "Cozina fine dining restaurant at dusk at The Beachmaker",
+    width: 1600,
+    height: 1143,
+  },
+  {
+    src: "/images/amenity-bom-bom-pool-bar.webp",
+    alt: "Bom Bom Pool Bar and Restaurant at The Beachmaker",
+    width: 1600,
+    height: 900,
+  },
+  {
+    src: "/images/amenity-lobby.webp",
+    alt: "Lobby lounge at The Beachmaker",
+    width: 1600,
+    height: 1196,
+  },
+  {
+    src: "/images/amenity-ballroom.webp",
+    alt: "Grand event ballroom at The Beachmaker",
+    width: 1600,
+    height: 1143,
+  },
+] as const;
+
+export const AMENITY_SHOWCASE = [
+  {
+    title: "Cozina Fine Dining",
+    body: "Three-meal restaurant with exhibition pizza kitchen — a signature Autograph Collection culinary destination.",
+    src: "/images/amenity-cozina-restaurant-day.webp",
+    alt: "Cozina fine dining restaurant at The Beachmaker in daylight",
+    width: 1600,
+    height: 1143,
+  },
+  {
+    title: "Bom Bom Pool Bar",
+    body: "Poolside dining and cocktails with Gulf views and sunset energy.",
+    src: "/images/amenity-bom-bom-pool-bar.webp",
+    alt: "Bom Bom Pool Bar and Restaurant at The Beachmaker",
+    width: 1600,
+    height: 900,
+  },
+  {
+    title: "Dual Pools",
+    body: "Family beach-style pool and club-style pool with infinity-edge sunset jacuzzi and cabanas.",
+    src: "/images/exterior-gulf-side-pool-deck.webp",
+    alt: "Gulf-side dual pools and cabanas at The Beachmaker",
+    width: 1600,
+    height: 1183,
+  },
+  {
+    title: "Lobby Bar & Lounge",
+    body: "Lobby lounge for evening cocktails amid warm coastal interiors.",
+    src: "/images/amenity-lobby.webp",
+    alt: "Lobby Bar and Lounge at The Beachmaker",
+    width: 1600,
+    height: 1196,
+  },
+  {
+    title: "Archie's Bodega",
+    body: "Morning coffee, pastries, and provisions in a relaxed neighborhood setting.",
+    src: "/images/amenity-archies-bodega-coffee.webp",
+    alt: "Archie's Bodega Coffee House at The Beachmaker",
+    width: 1600,
+    height: 900,
+  },
+  {
+    title: "Event Venues",
+    body: "Approximately two-hundred-guest and one-hundred-guest venues for weddings and celebrations.",
+    src: "/images/amenity-ballroom-event.webp",
+    alt: "Ballroom event venue at The Beachmaker",
+    width: 1600,
+    height: 1051,
   },
 ] as const;
 
@@ -591,65 +772,116 @@ export const AMENITIES = [
         height: 1143,
       },
       {
-        src: "/images/exterior-pool-terrace-overhead.webp",
-        alt: "Overhead view of The Beachmaker pool terrace with loungers and palms",
+        src: "/images/exterior-gulf-side-pool-deck.webp",
+        alt: "Gulf-side pool deck with loungers and cabanas at The Beachmaker",
         width: 1600,
-        height: 900,
+        height: 1183,
       },
     ],
   },
 ] as const;
 
+export const RESIDENCE_SUMMARY = {
+  resortResidences: {
+    floors: "4–7",
+    ownership: "161 fee-simple Resort Residences with recorded title",
+    personalUse: "Up to 90 personal-use days per year per declaration",
+    management: "Autograph Collection hotel management outside personal stays",
+  },
+  penthouses: {
+    units: "801–810",
+    ownership: "10 Private Penthouse Residences with fee-simple title",
+    sf: "Approx. 2,180–2,986 SF interiors; balconies up to 1,474 SF",
+    personalUse: "Unlimited personal use / full-time living where permitted",
+  },
+  amenities: [
+    "Cozina fine dining restaurant",
+    "Exhibition pizza kitchen at Cozina",
+    "Bom Bom Pool Bar & Restaurant",
+    "Archie's Bodega Coffee House",
+    "Lobby Bar & Lounge",
+    "Family beach-style pool",
+    "Club-style pool with infinity-edge sunset jacuzzi",
+    "Gulf-side pool deck and cabanas",
+    "Sunset terrace with fire pits",
+    "Grand event venue (~200 guests)",
+    "Intimate event venue (~100 guests)",
+    "Lower lobby and arrival experience",
+    "Entry lounge",
+    "Madeira Beach Town Center 3-acre public park",
+    "Third-floor pedestrian bridge to the Gulf",
+    "Archibald Memorial Park",
+    "Autograph Collection hotel services",
+    "Marriott Bonvoy participation",
+  ],
+  interactive: [
+    {
+      id: "63028",
+      aspect: "1461 / 1080",
+      label: "Gulf elevation",
+      detail:
+        "Interactive Gulf-front elevation highlighting Resort Residence floors, pool terrace, and Private Penthouse Residences.",
+    },
+    {
+      id: "63019",
+      aspect: "1448 / 1080",
+      label: "Town Center elevation",
+      detail:
+        "Interactive street-front elevation at Madeira Beach Town Center with porte cochere and pedestrian bridge context.",
+    },
+  ],
+} as const;
+
 export const FAQS = [
   {
-    question: "What is The Beachmaker, Autograph Collection Residences?",
+    question: "Is The Beachmaker a timeshare?",
     answer:
-      "The Beachmaker, Autograph Collection Residences is a preconstruction address in Madeira Beach, Florida, offering 161 exclusive Residences and 10 ultra-luxury private homes on Level 8. It is part of the Marriott Autograph Collection Residences.",
+      "No. The Beachmaker is recorded fee-simple condominium real estate in Florida—not a timeshare or points club. Each buyer receives a deed to a specific Residence. Resort Residences on floors four through seven include up to ninety personal-use days yearly under the declaration, with hotel operations outside those stays.",
   },
   {
-    question: "How does hands-off Autograph Collection ownership work?",
+    question: "How do ninety personal-use days differ from Private Penthouse Residences?",
     answer:
-      "You own your Residence outright and may use it personally whenever you choose. Outside of your personal stays, the Residence operates as part of Marriott’s Autograph Collection hotel, with professional hotel operations covering guest services, front desk, housekeeping, maintenance, security, and hospitality standards.",
+      "Resort Residences allow up to ninety owner personal-use days per year; continuous full-time occupancy is not permitted for that tier. Each Private Penthouse Residence—Units 801 through 810—permits unlimited personal use and full-time living where the declaration allows. Both tiers hold fee-simple title; use rights differ.",
   },
   {
-    question: "Where is The Beachmaker located?",
+    question: "How does Autograph Collection management work for owners?",
     answer:
-      "The Beachmaker is in Madeira Beach, Florida, just a mile from John's Pass. Madeira Beach welcomes nearly four million visitors each year, with shops, restaurants, watersports, and the Gulf shoreline close at hand.",
+      "Outside an owner's personal stays, eligible Resort Residences may participate in Marriott Autograph Collection hotel operations managed by a qualified operator. Guest services, housekeeping, maintenance, and brand standards are handled professionally. Program enrollment, revenue allocation, and owner obligations are defined in the condominium documents and hotel management agreement.",
   },
   {
-    question: "What Residence types are offered?",
+    question: "What supports occupancy and long-term demand?",
     answer:
-      "The Residence collection includes King Residences, Double Queen Residences, Cabana Residences, One-Bedroom Villa Residences, and Hospitality Residences on the Residence floors, plus 10 private homes on Level 8.",
+      "Finite inventory—only 161 Resort Residences and 10 Private Penthouse Residences—pairs with Marriott Bonvoy distribution, on-site dining and dual pools, Town Center park and pedestrian bridge access, and proximity to John's Pass Village, which draws roughly four million visitors annually.",
   },
   {
-    question: "What are the Level 8 private homes?",
+    question: "Can purchasers use a 1031 exchange or Rev. Proc. 2008-16?",
     answer:
-      "Level 8 holds 10 private Residences, Units 801 through 810, with interiors from 2,180 to 2,986 SF and balconies up to 1,474 SF. Finishes include Wolf, Cove, Kohler, and Electrolux. Three Design Poole interior schemes are shown: Whitewashed Driftwood, Forest Storm, and Sand Comber. Exact bedroom counts, exposures, and final measurements are confirmed in the offering documents.",
+      "Some buyers explore Section 1031 like-kind exchanges for qualifying investment property. IRS Revenue Procedure 2008-16 outlines a safe harbor for certain fractional co-ownership structures but does not automatically apply to every condominium deed. Tax outcomes depend on use, holding period, and structure—consult qualified tax counsel.",
+  },
+  {
+    question: "How does Florida Senate Bill 4-D apply?",
+    answer:
+      "Florida SB 4-D and related laws require structural integrity reserve studies, milestone inspections, and reporting for many condominiums. As new construction, The Beachmaker must comply with applicable building codes and statutes at completion and turnover. Reserve funding, inspections, and owner assessments are detailed in the association documents furnished at purchase.",
+  },
+  {
+    question: "Why Madeira Beach and John's Pass?",
+    answer:
+      "The property sits in Madeira Beach, about one mile from John's Pass Village and Boardwalk—a Gulf Coast gathering place for dining, charters, and family recreation with roughly four million annual visitors. Madeira's scale, beaches, and Town Center park create a walkable coastal address.",
   },
   {
     question: "What is the Founders Club?",
     answer:
-      "The Founders Club is an exclusive membership for the earliest owners. Members receive first selection of premier Residences, a luxury furniture package, and full access to The Beachmaker amenities.",
+      "Founders Club is an early-owner program offering first selection among available Residences, an included luxury furniture package for qualifying purchases, and full resort amenity access during the initial sales period. Privileges are contractual and do not alter fee-simple ownership or association assessments defined in the offering.",
   },
   {
-    question: "What amenities are included?",
+    question: "What are Private Penthouse Residences?",
     answer:
-      "Amenities include Cozina fine dining, Bom Bom Pool Bar and Restaurant, a Lobby Bar and Lounge, Archies Bodega Coffee House, two pools — an adult club pool and a family pool — and two event venues for approximately 200 and 100 guests.",
+      "Private Penthouse Residences are Units 801–810—ten fee-simple homes with approximately 2,180–2,986 interior square feet, balconies up to 1,474 square feet, Wolf, Cove, Kohler, and Electrolux finishes, and three Design Poole interior schemes. Owners enjoy unlimited personal use and full resort amenity access per governing documents.",
   },
   {
-    question: "How does the path to ownership work?",
+    question: "What is the path to purchase?",
     answer:
-      "The path has five milestones: Residence selection and floor plans, refundable reservation and document review, purchase deposit and Founders Club confirmation, closing and deeded ownership, then the turnkey Beachmaker lifestyle with Autograph Collection hotel management outside your personal stays.",
-  },
-  {
-    question: "Are prices and completion dates published on this site?",
-    answer:
-      "Pricing, availability, deposits, and timing are confirmed directly with the sales team and in the documents required for a purchase. This site does not publish unconfirmed figures.",
-  },
-  {
-    question: "What should a buyer review before purchasing?",
-    answer:
-      "Oral representations cannot be relied upon as correctly stating representations of the developer. For correct representations, make reference to the brochure and to the documents required by Section 718.503, Florida Statutes, to be furnished by a developer to a buyer or lessee.",
+      "Buyers typically select a Residence or Private Penthouse, place a refundable reservation while reviewing §718.503 disclosure materials, submit a purchase deposit (and Founders confirmation if applicable), close with recorded fee-simple title, then use the home within their tier's personal-use rights. Pricing and timing are confirmed with sales.",
   },
 ] as const;
 

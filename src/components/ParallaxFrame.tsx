@@ -2,6 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function ParallaxFrame({
   src,
@@ -9,7 +13,7 @@ export function ParallaxFrame({
   className = "",
   priority = false,
   sizes = "100vw",
-  intensity = 12,
+  intensity = 8,
   children,
 }: {
   src: string;
@@ -31,33 +35,25 @@ export function ParallaxFrame({
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
 
-    let raf = 0;
-    let active = true;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        media,
+        { yPercent: -intensity, scale: 1.12 },
+        {
+          yPercent: intensity,
+          scale: 1.12,
+          ease: "none",
+          scrollTrigger: {
+            trigger: frame,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        },
+      );
+    }, frame);
 
-    function update() {
-      if (!active || !frame || !media) return;
-      const rect = frame.getBoundingClientRect();
-      const view = window.innerHeight || 1;
-      const progress = (view - rect.top) / (view + rect.height);
-      const clamped = Math.min(1, Math.max(0, progress));
-      const shift = (clamped - 0.5) * intensity * 2;
-      media.style.transform = `translate3d(0, ${shift.toFixed(2)}%, 0) scale(1.14)`;
-    }
-
-    function onScroll() {
-      window.cancelAnimationFrame(raf);
-      raf = window.requestAnimationFrame(update);
-    }
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      active = false;
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
+    return () => ctx.revert();
   }, [intensity]);
 
   return (

@@ -2,26 +2,22 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useInquiry } from "@/components/InquiryProvider";
 
-const STAGE1 = Array.from({ length: 28 }, (_, index) => framePath(index + 1));
-const STAGE2 = Array.from({ length: 24 }, (_, index) => framePath(index + 29));
-const STAGE3 = Array.from(
-  { length: 8 },
-  (_, index) => `/scroll-frames/beach-zoom-${String(index + 1).padStart(3, "0")}.webp`,
-);
-const FRAMES = [...STAGE1, ...STAGE2, ...STAGE3];
+gsap.registerPlugin(ScrollTrigger);
 
-function framePath(index: number) {
-  return `/scroll-frames/frame-${String(index).padStart(3, "0")}.webp`;
-}
+const FRAME_COUNT = 52;
+const FRAMES = Array.from({ length: FRAME_COUNT }, (_, i) =>
+  `/images/frames/frame-${String(i + 1).padStart(3, "0")}.webp`,
+);
 
 function drawCover(
   ctx: CanvasRenderingContext2D,
   image: CanvasImageSource,
   width: number,
   height: number,
-  alpha = 1,
 ) {
   const sourceWidth = "naturalWidth" in image ? Number(image.naturalWidth) : width;
   const sourceHeight = "naturalHeight" in image ? Number(image.naturalHeight) : height;
@@ -41,28 +37,25 @@ function drawCover(
     drawHeight = width / imageRatio;
     dy = (height - drawHeight) / 2;
   }
-  ctx.globalAlpha = alpha;
   ctx.drawImage(image, dx, dy, drawWidth, drawHeight);
-  ctx.globalAlpha = 1;
 }
 
 export function ScrollIntro() {
   const { openInquiry } = useInquiry();
   const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
   const [scrub, setScrub] = useState(false);
-  const [stage, setStage] = useState(1);
-  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const desktop = window.matchMedia("(min-width: 768px)");
     const update = () => setScrub(desktop.matches && !motion.matches);
-    const frame = window.requestAnimationFrame(update);
+    update();
     motion.addEventListener("change", update);
     desktop.addEventListener("change", update);
     return () => {
-      window.cancelAnimationFrame(frame);
       motion.removeEventListener("change", update);
       desktop.removeEventListener("change", update);
     };
@@ -70,18 +63,14 @@ export function ScrollIntro() {
 
   useEffect(() => {
     if (!scrub) return;
-    const canvas = canvasRef.current;
     const section = sectionRef.current;
-    if (!canvas || !section) return;
-    const canvasEl = canvas;
-    const sectionEl = section;
+    const pin = pinRef.current;
+    const canvas = canvasRef.current;
+    if (!section || !pin || !canvas) return;
 
+    const canvasEl = canvas;
     const images: (HTMLImageElement | null)[] = FRAMES.map(() => null);
     let cancelled = false;
-    let raf = 0;
-    let current = 0;
-    let target = 0;
-    let loadedStarted = false;
 
     function nearest(index: number) {
       if (images[index]?.naturalWidth) return images[index];
@@ -104,64 +93,25 @@ export function ScrollIntro() {
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function readTarget() {
-      const rect = sectionEl.getBoundingClientRect();
-      const scrollable = sectionEl.offsetHeight - window.innerHeight;
-      if (scrollable <= 0) return 0;
-      const raw = -rect.top / scrollable;
-      return Math.min(1, Math.max(0, raw));
-    }
-
-    function paint() {
+    function paint(progress: number) {
       const ctx = canvasEl.getContext("2d");
       if (!ctx) return;
       const width = canvasEl.clientWidth;
       const height = canvasEl.clientHeight;
       const maxIndex = FRAMES.length - 1;
-      const pos = current * maxIndex;
+      const pos = progress * maxIndex;
       const index = Math.min(maxIndex, Math.floor(pos));
       const frac = pos - index;
 
       ctx.clearRect(0, 0, width, height);
-
-      const stage1End = 27;
-      const stage2Start = 28;
-      const stage2End = 51;
-      const stage3Start = 52;
-
-      if (pos >= 25 && pos <= 28) {
-        const from = nearest(stage1End);
-        const to = nearest(stage2Start);
-        const alpha = Math.min(1, Math.max(0, (pos - 25) / 3));
-        if (from) drawCover(ctx, from, width, height, 1);
-        if (to) drawCover(ctx, to, width, height, alpha);
-      } else if (pos >= 49 && pos <= 52) {
-        const from = nearest(stage2End);
-        const to = nearest(stage3Start);
-        const alpha = Math.min(1, Math.max(0, (pos - 49) / 3));
-        if (from) drawCover(ctx, from, width, height, 1);
-        if (to) drawCover(ctx, to, width, height, alpha);
-      } else {
-        const from = nearest(index);
-        const to = nearest(Math.min(maxIndex, index + 1));
-        if (from) drawCover(ctx, from, width, height, 1);
-        if (to && to !== from) drawCover(ctx, to, width, height, frac);
+      const from = nearest(index);
+      const to = nearest(Math.min(maxIndex, index + 1));
+      if (from) drawCover(ctx, from, width, height);
+      if (to && to !== from && frac > 0) {
+        ctx.globalAlpha = frac;
+        drawCover(ctx, to, width, height);
+        ctx.globalAlpha = 1;
       }
-
-      const nextStage = pos < 26.5 ? 1 : pos < 50.5 ? 2 : 3;
-      setStage((value) => (value === nextStage ? value : nextStage));
-      setProgress(current);
-    }
-
-    function tick() {
-      current += (target - current) * 0.14;
-      if (Math.abs(target - current) < 0.0004) current = target;
-      paint();
-      raf = window.requestAnimationFrame(tick);
-    }
-
-    function onScroll() {
-      target = readTarget();
     }
 
     function loadFrame(index: number) {
@@ -178,8 +128,6 @@ export function ScrollIntro() {
     }
 
     async function preload() {
-      if (loadedStarted) return;
-      loadedStarted = true;
       await loadFrame(0);
       const queue = FRAMES.map((_, index) => index).filter((index) => index !== 0);
       const workers = Array.from({ length: 4 }, async () => {
@@ -193,23 +141,47 @@ export function ScrollIntro() {
     }
 
     resize();
-    target = readTarget();
-    current = target;
-    raf = window.requestAnimationFrame(tick);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    paint(0);
     window.addEventListener("resize", resize);
 
-    const start = () => {
-      if (!cancelled) void preload();
-    };
+    const ctx = gsap.context(() => {
+      const lines = copyRef.current?.querySelectorAll<HTMLElement>("[data-intro-line]");
+      if (lines?.length) {
+        gsap.set(lines, { yPercent: 110 });
+        gsap.to(lines, {
+          yPercent: 0,
+          duration: 1,
+          ease: "power3.out",
+          stagger: 0.08,
+          scrollTrigger: {
+            trigger: section,
+            start: "top 70%",
+            toggleActions: "play none none reverse",
+          },
+        });
+      }
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom bottom",
+        pin: pin,
+        scrub: true,
+        onUpdate: (self) => paint(self.progress),
+      });
+    }, section);
+
     const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(start, { timeout: 900 })
-      : window.setTimeout(start, 250);
+      ? window.requestIdleCallback(() => {
+          if (!cancelled) void preload();
+        }, { timeout: 900 })
+      : window.setTimeout(() => {
+          if (!cancelled) void preload();
+        }, 250);
 
     return () => {
       cancelled = true;
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
+      ctx.revert();
       window.removeEventListener("resize", resize);
       if (window.cancelIdleCallback && typeof idle === "number") {
         window.cancelIdleCallback(idle);
@@ -220,76 +192,85 @@ export function ScrollIntro() {
   }, [scrub]);
 
   function skipIntro() {
-    const next = document.getElementById("after-intro");
-    next?.scrollIntoView({ behavior: "smooth", block: "start" });
-    next?.focus();
+    const target = document.getElementById("after-intro");
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    target?.focus();
   }
-
-  const captions = [
-    "Gulf-side arrival at golden hour",
-    "A Residence opening toward the balcony",
-    "Sunset on the Madeira Beach shore",
-  ];
 
   return (
     <section ref={sectionRef} id="intro" className="intro-stage relative bg-bathysmal">
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
+      <div ref={pinRef} className="intro-pin relative h-[100svh] overflow-hidden">
         <Image
           src="/images/hero-poster.webp"
-          alt="Golden-hour aerial of The Beachmaker from the Gulf side at sunset"
+          alt="Golden-hour Gulf-side view of The Beachmaker at sunset"
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className={`object-cover ${scrub ? "opacity-0" : ""}`}
         />
         {scrub ? (
           <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
         ) : null}
         <div className="scrim-editorial absolute inset-0" />
 
-        <div className="relative z-10 flex h-full flex-col justify-end px-5 pb-16 pt-28 md:px-12 md:pb-20">
-          <p className="text-[12px] font-medium uppercase tracking-[0.28em] text-[#E8CFA8]">Madeira Beach, Florida</p>
+        <div
+          ref={copyRef}
+          className="relative z-10 flex h-full flex-col justify-end px-5 pb-16 pt-32 md:px-12 md:pb-20 md:pt-40"
+        >
+          <p
+            data-intro-line
+            className="overflow-hidden text-[12px] font-medium uppercase tracking-[0.28em] text-champagne"
+          >
+            <span className="block">Madeira Beach</span>
+          </p>
           <h1 className="mt-4 max-w-4xl font-serif text-5xl leading-[0.98] text-ivory md:text-7xl">
-            The Beachmaker
-            <span className="mt-3 block font-serif text-2xl italic text-goldsands md:text-3xl">
-              Autograph Collection Residences
+            <span data-intro-line className="block overflow-hidden">
+              <span className="block">The Beachmaker</span>
+            </span>
+            <span
+              data-intro-line
+              className="mt-3 block overflow-hidden font-serif text-2xl italic text-goldsands md:text-3xl"
+            >
+              <span className="block">Autograph Collection Residences</span>
             </span>
           </h1>
-          <p className="mt-5 font-serif text-xl italic text-ivory md:text-2xl">The glamour of your everyday</p>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-ivory/85 md:text-base">
-            161 exclusive Residences and 10 Level 8 private homes.
-            <span className="mt-1 block">One mile from John&apos;s Pass. Fully hotel-managed, entirely yours.</span>
+          <p
+            data-intro-line
+            className="overflow-hidden font-serif text-xl italic text-ivory md:text-2xl"
+          >
+            <span className="mt-5 block">The glamour of your everyday</span>
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => openInquiry()}
-              className="cta-gold px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
-            >
-              Inquire Now
-            </button>
-            {scrub ? (
+          <p
+            data-intro-line
+            className="overflow-hidden text-sm leading-6 text-ivory/85 md:text-base"
+          >
+            <span className="mt-4 block max-w-xl">
+              161 fee-simple Resort Residences with 90 personal-use days, plus 10 Private Penthouse
+              Residences — deeded Gulf Coast ownership with Autograph Collection hotel management
+              outside your stays.
+            </span>
+          </p>
+          <div data-intro-line className="mt-8 overflow-hidden">
+            <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={skipIntro}
-                className="text-xs uppercase tracking-[0.18em] text-ivory/80 underline-offset-4 hover:text-ivory hover:underline"
+                onClick={() => openInquiry()}
+                className="cta-gold px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
               >
-                Skip intro
+                Inquire Now
               </button>
-            ) : null}
+              {scrub ? (
+                <button
+                  type="button"
+                  onClick={skipIntro}
+                  className="text-xs uppercase tracking-[0.18em] text-ivory/80 underline-offset-4 hover:text-ivory hover:underline"
+                >
+                  Skip intro
+                </button>
+              ) : null}
+            </div>
           </div>
-          {scrub ? (
-            <p className="mt-8 text-[11px] uppercase tracking-[0.2em] text-ivory/90" aria-live="polite">
-              {captions[stage - 1]}
-            </p>
-          ) : null}
         </div>
-
-        {scrub ? (
-          <div className="absolute inset-x-0 bottom-0 h-px bg-white/20">
-            <div className="h-px bg-goldsands" style={{ width: `${Math.round(progress * 100)}%` }} />
-          </div>
-        ) : null}
       </div>
     </section>
   );

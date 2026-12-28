@@ -2,6 +2,10 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function SmoothScroll() {
   useEffect(() => {
@@ -16,22 +20,17 @@ export function SmoothScroll() {
 
     document.documentElement.classList.add("lenis", "lenis-smooth");
 
-    let raf = 0;
-    function frame(time: number) {
-      lenis.raf(time);
-      raf = window.requestAnimationFrame(frame);
-    }
-    raf = window.requestAnimationFrame(frame);
+    lenis.on("scroll", ScrollTrigger.update);
 
-    const onChange = () => {
-      if (motion.matches) lenis.stop();
-      else lenis.start();
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    motion.addEventListener("change", onChange);
+
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      motion.removeEventListener("change", onChange);
-      window.cancelAnimationFrame(raf);
+      gsap.ticker.remove(onTick);
       document.documentElement.classList.remove("lenis", "lenis-smooth");
       lenis.destroy();
     };

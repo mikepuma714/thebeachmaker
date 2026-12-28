@@ -60,7 +60,33 @@ body {
 
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   .intro-stage {
-    height: 350vh;
+    height: 400vh;
+  }
+}
+
+.intro-pin {
+  width: 100%;
+}
+
+.amenity-wipe-stage {
+  min-height: 100svh;
+}
+
+.amenity-wipe-panel {
+  will-change: clip-path, transform;
+}
+
+.amenity-wipe-media {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amenity-wipe-panel,
+  .amenity-wipe-media,
+  .amenity-wipe-track {
+    will-change: auto;
+    transform: none !important;
+    clip-path: inset(0) !important;
   }
 }
 
@@ -143,7 +169,7 @@ body {
 
 .parallax-media {
   will-change: transform;
-  transform: translate3d(0, 0, 0) scale(1.14);
+  transform: translate3d(0, 0, 0) scale(1.12);
 }
 
 @media (prefers-reduced-motion: reduce) {
