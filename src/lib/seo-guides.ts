@@ -25,16 +25,16 @@ export const CONDO_HOTEL_GUIDE: SeoGuide = {
   path: "/condo-hotel-ownership",
   title: "Condo-Hotel Ownership & Rental Program",
   description:
-    "How fee-simple condo-hotel ownership works at The Beachmaker in Madeira Beach — 161 Resort Residences with 90 personal-use days, 10 Private Penthouse Residences, Autograph Collection management, and the deposit schedule.",
+    "How fee-simple condo-hotel ownership works at The Beachmaker in Madeira Beach — 161 Resort Residences with 90 personal-use days, 10 Private Penthouse Residences, expertly managed, effortless ownership, and the deposit schedule.",
   eyebrow: "Ownership",
   lead:
-    "The Beachmaker is recorded fee-simple condominium real estate — not a timeshare. Resort Residences combine personal Gulf Coast stays with Autograph Collection hotel operations outside your reserved days; Private Penthouse Residences allow unlimited personal use.",
+    "The Beachmaker is recorded fee-simple condominium real estate — not a timeshare. Resort Residences combine personal Gulf Coast stays with expertly managed, effortless ownership outside your reserved days; Private Penthouse Residences allow unlimited personal use.",
   sections: [
     {
-      heading: "Fee-simple Residences, hotel-managed stays",
+      heading: "Fee-simple Residences, expertly managed stays",
       body: [
         "Buyers receive a deed to a specific Residence at The Beachmaker, Autograph Collection Residences in Madeira Beach, Florida. The collection includes 161 fee-simple Resort Residences on floors 4–7 and 10 Private Penthouse Residences (Units 801–810).",
-        "Resort Residence owners may enjoy up to 90 personal-use days per year under the declaration. Outside those stays, eligible Residences participate in Marriott Autograph Collection hotel operations with professional guest services.",
+        "Resort Residence owners may enjoy up to 90 personal-use days per year under the declaration. Outside those stays, eligible Residences are expertly managed with professional guest services.",
         "Private Penthouse Residences permit unlimited personal use and full-time living where the declaration allows, with full resort amenity access.",
       ],
     },
@@ -51,9 +51,9 @@ export const CONDO_HOTEL_GUIDE: SeoGuide = {
       ],
     },
     {
-      heading: "Autograph Collection hotel management",
+      heading: "Expertly managed, effortless ownership",
       body: [
-        "Outside personal stays, Resort Residences are designed to operate under Marriott’s Autograph Collection brand standards, with day-to-day hotel operations handled by a qualified operator under the hotel management framework described in the offering documents.",
+        "Outside personal stays, Resort Residences are expertly managed with day-to-day hotel operations handled by a qualified operator under the hotel management framework described in the offering documents.",
         "Housekeeping, front desk, maintenance, and guest services are handled professionally so ownership can remain hands-off when you are away. Confirm the current operator and program terms with the Beachmaker Concierge or sales team.",
         ASK_CONCIERGE,
       ],
@@ -75,12 +75,12 @@ export const CONDO_HOTEL_GUIDE: SeoGuide = {
     {
       question: "How do the 90 personal-use days work?",
       answer:
-        "Resort Residences on floors four through seven allow up to ninety owner personal-use days each year under the declaration. Continuous full-time occupancy is not the Resort tier model. Outside reserved personal stays, eligible Residences may operate as Autograph Collection hotel inventory with professional management.",
+        "Resort Residences on floors four through seven allow up to ninety owner personal-use days each year under the declaration. Continuous full-time occupancy is not the Resort tier model. Outside reserved personal stays, eligible Residences are expertly managed with professional hospitality standards.",
     },
     {
       question: "Who manages the hotel rental program?",
       answer:
-        "Eligible Resort Residences are designed for Marriott Autograph Collection hotel operations under a hotel management agreement with a qualified operator. Guest services, housekeeping, and brand standards are handled professionally for participating owners. Ask the Concierge or sales team for the current operator and program documents.",
+        "Eligible Resort Residences are expertly managed under a hotel management agreement with a qualified operator. Guest services, housekeeping, and hospitality standards are handled professionally for participating owners. Ask the Concierge or sales team for current program documents.",
     },
     {
       question: "What is the deposit schedule?",
@@ -224,22 +224,22 @@ export const MADEIRA_STR_GUIDE: SeoGuide = {
   path: "/madeira-beach-short-term-rentals",
   title: "Madeira Beach & Short-Term Rentals",
   description:
-    "Why Madeira Beach and John's Pass support coastal demand — and how a purpose-built Autograph Collection condo-hotel offers turnkey managed ownership versus typical short-term rental houses.",
+    "Why Madeira Beach and John's Pass support coastal demand — and how a purpose-built Beachmaker condo-hotel offers turnkey managed ownership versus typical short-term rental houses.",
   eyebrow: "Madeira Beach",
   lead:
-    "Madeira Beach sits on Florida’s Gulf Coast about one mile from John's Pass Village & Boardwalk. The Beachmaker is designed as a purpose-built Autograph Collection condo-hotel — a different ownership model than a typical short-term rental home.",
+    "Madeira Beach sits on Florida’s Gulf Coast about one mile from John's Pass Village & Boardwalk. The Beachmaker is designed as a purpose-built Autograph Collection Residences condo-hotel — a different ownership model than a typical short-term rental home.",
   sections: [
     {
       heading: "Madeira Beach & Pinellas demand",
       body: [
-        "Madeira Beach offers walkable Gulf access, a growing Town Center with a three-acre public park, and a third-floor pedestrian bridge toward the beach — a setting built for repeat leisure travel.",
+        "Madeira Beach offers walkable Gulf access, a growing Town Center with a public park, and a third-floor pedestrian bridge toward the beach — a setting built for repeat leisure travel.",
         "Pinellas County’s barrier-island communities draw year-round visitors for beaches, dining, and water recreation. Finite condominium inventory and brand distribution can matter as much as raw visitor counts when evaluating coastal real estate.",
       ],
     },
     {
       heading: "John's Pass Village & Boardwalk",
       body: [
-        "John's Pass Village & Boardwalk — with roots dating to 1848 — sits roughly one mile from The Beachmaker and draws approximately four million visitors annually for dining, charters, shops, and family recreation.",
+        "John's Pass Village & Boardwalk — with roots dating to 1848 — sits roughly one mile from The Beachmaker and welcomes millions of annual area visitors for dining, charters, shops, and family recreation.",
         "That proximity pairs resort hospitality with a lively boardwalk destination without placing the Residences inside the busiest pedestrian core.",
       ],
     },
@@ -247,7 +247,7 @@ export const MADEIRA_STR_GUIDE: SeoGuide = {
       heading: "Purpose-built condo-hotel vs. typical STRs",
       body: [
         "A typical short-term rental house or condominium often leaves owners managing cleaning, guest messaging, platform rules, and local ordinance compliance themselves — or paying a third-party manager ad hoc.",
-        "The Beachmaker’s Resort Residences are designed for Autograph Collection hotel operations outside personal-use days, with professional front desk, housekeeping, and brand standards. Private Penthouse Residences support unlimited personal use with the same resort amenity access.",
+        "The Beachmaker’s Resort Residences are expertly managed outside personal-use days, with professional front desk, housekeeping, and hospitality standards. Private Penthouse Residences support unlimited personal use with the same resort amenity access.",
         ASK_CONCIERGE,
       ],
     },
@@ -256,17 +256,17 @@ export const MADEIRA_STR_GUIDE: SeoGuide = {
     {
       question: "How far is The Beachmaker from John's Pass?",
       answer:
-        "The Beachmaker is in Madeira Beach, Florida, approximately one mile from John's Pass Village and Boardwalk. The Pass draws roughly four million visitors each year for dining, fishing charters, watersports, and family recreation along the Gulf Coast.",
+        "The Beachmaker is in Madeira Beach, Florida, approximately one mile from John's Pass Village and Boardwalk. The Pass welcomes millions of annual area visitors for dining, fishing charters, watersports, and family recreation along the Gulf Coast.",
     },
     {
       question: "Is this the same as buying a short-term rental house?",
       answer:
-        "No. Resort Residences are fee-simple condo-hotel real estate designed for Autograph Collection hotel operations outside up to ninety personal-use days yearly. Owners are not running a typical DIY short-term rental listing; hotel services and brand standards are part of the offering structure.",
+        "No. Resort Residences are fee-simple condo-hotel real estate expertly managed outside up to ninety personal-use days yearly. Owners are not running a typical DIY short-term rental listing; hotel services and brand standards are part of the offering structure.",
     },
     {
       question: "What makes Madeira Beach attractive for coastal stays?",
       answer:
-        "Madeira Beach combines Gulf beaches, Town Center park amenities, a pedestrian bridge toward the water, and nearby John's Pass energy within a more residential barrier-island scale. The Beachmaker adds purpose-built hospitality, dining, dual pools, and Autograph Collection distribution for visiting guests.",
+        "Madeira Beach combines Gulf beaches, Town Center park amenities, a pedestrian bridge toward the water, and nearby John's Pass energy within a more residential barrier-island scale. The Beachmaker adds purpose-built hospitality, dining, dual pools, and Marriott Bonvoy distribution for visiting guests.",
     },
   ],
   related: [
@@ -296,7 +296,7 @@ export const FAQ_HUB_SECTIONS: { id: string; title: string; faqs: FaqItem[] }[] 
       {
         question: "Who is the hotel operator?",
         answer:
-          "Eligible Resort Residences are designed for Marriott Autograph Collection hotel operations under a hotel management agreement with a qualified operator. Confirm the current operator, services, and owner obligations in the Florida offering documents and with the Beachmaker Concierge or sales team.",
+          "Eligible Resort Residences are expertly managed under a hotel management agreement with a qualified operator. Confirm current services and owner obligations in the Florida offering documents and with the Beachmaker Concierge or sales team.",
       },
     ],
   },
@@ -331,9 +331,9 @@ export const FAQ_HUB_SECTIONS: { id: string; title: string; faqs: FaqItem[] }[] 
           "Resort Residences allow up to ninety owner personal-use days per year; continuous full-time occupancy is not permitted for that tier. Each Private Penthouse Residence—Units 801 through 810—permits unlimited personal use and full-time living where the declaration allows.",
       },
       {
-        question: "How does Autograph Collection management work for owners?",
+        question: "How does expert management work for owners?",
         answer:
-          "Outside an owner's personal stays, eligible Resort Residences may participate in Marriott Autograph Collection hotel operations managed by a qualified operator. Guest services, housekeeping, maintenance, and brand standards are handled professionally per the hotel management agreement.",
+          "Expertly managed, effortless ownership: outside an owner's personal stays, eligible Resort Residences are operated by a qualified operator. Guest services, housekeeping, maintenance, and hospitality standards are handled professionally per the hotel management agreement.",
       },
       {
         question: "How are rental revenues shared with owners?",
@@ -376,7 +376,7 @@ export const FAQ_HUB_SECTIONS: { id: string; title: string; faqs: FaqItem[] }[] 
       {
         question: "Why Madeira Beach and John's Pass?",
         answer:
-          "The property sits in Madeira Beach, about one mile from John's Pass Village and Boardwalk—a Gulf Coast gathering place for dining, charters, and family recreation with roughly four million annual visitors. Town Center park amenities add a walkable coastal setting.",
+          "The property sits in Madeira Beach, about one mile from John's Pass Village and Boardwalk—a Gulf Coast gathering place for dining, charters, and family recreation with millions of annual area visitors. Town Center park amenities add a walkable coastal setting.",
       },
       {
         question: "What supports occupancy and long-term demand?",

@@ -1,15 +1,19 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
+import { getRoomTypeSleeps, sleepsBadgeLabel } from "@/data/roomTypes";
 import {
   DAVIDSON_DISCLAIMER,
   DAVIDSON_KING_DOUBLE_QUEEN,
   DAVIDSON_SUITES,
+  detectRoomCategoryId,
+  findActiveUnitsByCategory,
   findUnitByNumber,
   formatUsd,
   type PrivateUnit,
 } from "@/lib/server/private-concierge-data";
 import type {
   ConciergeFloorplanAttachment,
+  ConciergeInventoryUnitAttachment,
   ConciergeProjectionAttachment,
 } from "@/lib/concierge-types";
 
@@ -152,7 +156,7 @@ export function verifyProjectionToken(token: string): "suites" | "king-queen" | 
 }
 
 function specsFromUnit(unit: PrivateUnit): { label: string; value: string }[] {
-  const total = unit.acSqft + unit.balconySqft;
+  const total = unit.totalSqft || unit.acSqft + unit.balconySqft;
   return [
     { label: "AC", value: `${unit.acSqft.toLocaleString("en-US")} SF` },
     { label: "Balcony", value: `${unit.balconySqft.toLocaleString("en-US")} SF` },
@@ -350,4 +354,53 @@ export function resolveProjectionAttachments(
 
 export function getProjectionDocData(type: "suites" | "king-queen") {
   return type === "suites" ? DAVIDSON_SUITES : DAVIDSON_KING_DOUBLE_QUEEN;
+}
+
+function roomTypeIdForUnit(unit: PrivateUnit): string {
+  const hay = `${unit.category} ${unit.type}`.toLowerCase();
+  if (/family|bunk/.test(hay)) return "family";
+  if (/hospitality/.test(hay)) return "hospitality";
+  if (/cabana/.test(hay)) return "cabana";
+  if (/double\s*queen/.test(hay)) return "double-queen";
+  if (/penthouse/.test(hay) || unit.floor === 8) return "penthouse";
+  if (/\bking\b/.test(hay)) return "king";
+  if (/villa|1\s*bedroom/.test(hay)) return "villa";
+  return "king";
+}
+
+export function toInventoryAttachment(unit: PrivateUnit): ConciergeInventoryUnitAttachment {
+  const total = unit.totalSqft || unit.acSqft + unit.balconySqft;
+  const sleeps = getRoomTypeSleeps(roomTypeIdForUnit(unit));
+  if (unit.price == null) {
+    throw new Error(`Active inventory unit ${unit.unit} is missing retail price`);
+  }
+  return {
+    kind: "inventory-unit",
+    id: `unit-${unit.unit}`,
+    unit: unit.unit,
+    floor: unit.floor,
+    type: unit.type,
+    category: unit.category,
+    acSqft: unit.acSqft,
+    balconySqft: unit.balconySqft,
+    totalSqft: total,
+    priceLabel: formatUsd(unit.price),
+    status: unit.status,
+    sleepsLabel: sleepsBadgeLabel(sleeps),
+    detailPrompt: `tell me more about ${unit.unit}`,
+  };
+}
+
+export function wantsInventoryList(message: string): boolean {
+  return (
+    /\b(available|availability|what\s+\w+\s+(suites?|residences?|villas?|cabanas?|penthouses?)\s+are|show\s+me\s+(king|double|family|villa|cabana|hospitality|penthouse)|list\s+(king|double|family|villa|cabana|hospitality|penthouse)|which\s+\w+\s+are\s+available)\b/i.test(
+      message,
+    ) || Boolean(detectRoomCategoryId(message) && /\b(price|pricing|cost|how much|\$)\b/i.test(message))
+  );
+}
+
+export function resolveInventoryAttachments(message: string): ConciergeInventoryUnitAttachment[] {
+  if (!detectRoomCategoryId(message) && !wantsInventoryList(message)) return [];
+  const units = findActiveUnitsByCategory(message);
+  return units.map(toInventoryAttachment);
 }

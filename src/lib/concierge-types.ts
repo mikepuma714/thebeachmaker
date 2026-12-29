@@ -18,7 +18,26 @@ export type ConciergeProjectionAttachment = {
   disclaimer: string;
 };
 
-export type ConciergeAttachment = ConciergeFloorplanAttachment | ConciergeProjectionAttachment;
+export type ConciergeInventoryUnitAttachment = {
+  kind: "inventory-unit";
+  id: string;
+  unit: string;
+  floor: number;
+  type: string;
+  category: string;
+  acSqft: number;
+  balconySqft: number;
+  totalSqft: number;
+  priceLabel: string;
+  status: string;
+  sleepsLabel: string | null;
+  detailPrompt: string;
+};
+
+export type ConciergeAttachment =
+  | ConciergeFloorplanAttachment
+  | ConciergeProjectionAttachment
+  | ConciergeInventoryUnitAttachment;
 
 export type ConciergeApiResponse = {
   ok: boolean;

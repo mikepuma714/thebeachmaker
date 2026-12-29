@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { InquireButton } from "@/components/InquireButton";
 import { Lightbox, type LightboxImage } from "@/components/Lightbox";
+import { getRoomTypeSleeps, sleepsBadgeLabel } from "@/data/roomTypes";
 import { FLOORS, SUITE_TYPES } from "@/lib/site";
 
 export function ResidencesExplorer({ showFloorPlans = true }: { showFloorPlans?: boolean }) {
@@ -109,6 +110,14 @@ export function ResidencesExplorer({ showFloorPlans = true }: { showFloorPlans?:
             <div>
               <p className="text-xs uppercase tracking-[0.18em] text-bronze">Residence Type</p>
               <h3 className="mt-2 font-serif text-3xl text-ink">{suite.name}</h3>
+              {(() => {
+                const badge = sleepsBadgeLabel(getRoomTypeSleeps(suite.id));
+                return badge ? (
+                  <p className="mt-3 inline-block border border-bronze/40 bg-linen-deep/60 px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-ink">
+                    {badge}
+                  </p>
+                ) : null;
+              })()}
               <p className="mt-3 text-sm leading-7 text-ink-soft">{suite.summary}</p>
               <ul className="mt-5 space-y-2 border-t border-ink/10 pt-5">
                 {suite.features.map((feature) => (

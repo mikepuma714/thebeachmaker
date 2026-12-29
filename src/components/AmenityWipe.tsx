@@ -65,7 +65,8 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: () => `+=${Math.max(SLIDE_COUNT, 1) * 100}%`,
+          // Tighter pin — avoid multi-thousand-px dark empty scroll
+          end: () => `+=${Math.max(SLIDE_COUNT, 1) * 32}%`,
           pin: pin,
           scrub: true,
           anticipatePin: 1,

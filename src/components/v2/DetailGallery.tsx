@@ -1,0 +1,127 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { RevealLine, RevealText } from "@/components/v2/RevealText";
+
+gsap.registerPlugin(ScrollTrigger);
+
+type Shot = { src: string; alt: string };
+
+const SHOTS: Shot[] = [
+  {
+    src: "/images/exterior-gulf-side-pool-deck.webp",
+    alt: "Gulf-side pool deck at The Beachmaker",
+  },
+  {
+    src: "/images/amenity-lobby.webp",
+    alt: "Lobby lounge at The Beachmaker",
+  },
+  {
+    src: "/images/suite-king-living-area.webp",
+    alt: "King Residence living area",
+  },
+  {
+    src: "/images/amenity-cozina-restaurant-dusk.webp",
+    alt: "Cozina restaurant at dusk",
+  },
+];
+
+export function DetailGallery() {
+  const stageRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const pin = pinRef.current;
+    const track = trackRef.current;
+    if (!stage || !pin || !track) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+
+    const ctx = gsap.context(() => {
+      const travel = () => Math.max(80, track.scrollHeight - window.innerHeight);
+
+      gsap.fromTo(
+        track,
+        { y: 0 },
+        {
+          y: () => -travel(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: stage,
+            start: "top top",
+            end: () => `+=${travel() + 24}`,
+            pin: pin,
+            scrub: 0.35,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+    }, stage);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      ref={stageRef}
+      className="detail-gallery-stage relative bg-bathysmal text-ivory"
+      style={{ minHeight: "100svh" }}
+    >
+      <div className="lg:hidden px-5 py-16 md:px-8">
+        <RevealText as="h2" className="font-serif text-4xl leading-tight">
+          <RevealLine>Details that</RevealLine>
+          <RevealLine className="italic text-ivory/90">hold the light</RevealLine>
+        </RevealText>
+        <p className="mt-5 max-w-md text-base leading-7 text-ivory/85">
+          Pool decks, lobbies, and Residences — the textures of Beachmaker living in Madeira
+          Beach.
+        </p>
+        <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
+          {SHOTS.map((shot) => (
+            <figure
+              key={shot.src}
+              className="relative aspect-[16/10] w-[85%] shrink-0 snap-center overflow-hidden"
+            >
+              <Image src={shot.src} alt={shot.alt} fill sizes="85vw" className="object-cover" />
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <div ref={pinRef} className="relative hidden h-[100svh] h-[100dvh] overflow-hidden lg:block">
+        {/* Copy sits in a solid panel beside imagery — never overlaid on photos */}
+        <div className="absolute left-0 top-0 z-20 flex h-full w-[min(38vw,420px)] items-center bg-bathysmal/95 px-10">
+          <div className="max-w-md">
+            <RevealText as="h2" className="font-serif text-5xl leading-tight">
+              <RevealLine>Details that</RevealLine>
+              <RevealLine className="italic text-ivory/90">hold the light</RevealLine>
+            </RevealText>
+            <p className="mt-5 text-base leading-7 text-ivory/85">
+              Pool decks, lobbies, and Residences — textures of Beachmaker living.
+            </p>
+          </div>
+        </div>
+
+        <div
+          ref={trackRef}
+          className="absolute inset-y-0 right-0 left-[min(38vw,420px)] will-change-transform"
+        >
+          {SHOTS.map((shot) => (
+            <figure
+              key={shot.src}
+              className="relative h-[70svh] w-full overflow-hidden md:h-[75svh]"
+            >
+              <Image src={shot.src} alt={shot.alt} fill sizes="62vw" className="object-cover" />
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

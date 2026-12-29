@@ -19,7 +19,7 @@ import { SITE_NAME, siteUrl } from "@/lib/site";
 const path = "/residences";
 const title = "Residences & Floor Plans";
 const description =
-  "Explore 161 fee-simple Resort Residences and 10 Private Penthouse Residences at The Beachmaker — square-footage ranges, floor plans, and Autograph Collection ownership details. Ask the Concierge for current unit pricing.";
+  "Explore 161 Resort Residences and 10 Private Penthouse Residences at The Beachmaker — square-footage ranges, floor plans, and ownership details. Ask the Concierge for current unit pricing.";
 
 const faqs: FaqItem[] = [
   {
@@ -113,7 +113,7 @@ export default function ResidencesPage() {
           </nav>
           <p className="text-xs uppercase tracking-[0.22em] text-bronze">Residences</p>
           <h1 className="mt-4 max-w-4xl font-serif text-4xl leading-tight text-ink md:text-6xl">
-            161 fee-simple Resort Residences
+            161 Resort Residences
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-ink-soft md:text-lg">
             Five primary Resort layouts on floors 4–7 with up to 90 personal-use days, plus 10 Private Penthouse
@@ -166,7 +166,7 @@ export default function ResidencesPage() {
             <h2 className="font-serif text-3xl text-ink md:text-4xl">Floor plans & renderings</h2>
             <p className="mt-4 mb-10 max-w-2xl text-sm leading-7 text-ink-soft">
               Explore Residence types visually. Owners receive 90 days of personal use per year on the Resort tier;
-              outside those stays, Marriott’s Autograph Collection hotel operates the Residence hands-off.
+              outside those stays — expertly managed, effortless ownership.
             </p>
             <ResidencesExplorer />
           </div>
@@ -191,7 +191,7 @@ export default function ResidencesPage() {
               {
                 href: "/condo-hotel-ownership",
                 title: "Condo-Hotel Ownership",
-                description: "How fee-simple ownership and the rental program work together.",
+                description: "How deeded ownership and the rental program work together.",
               },
               {
                 href: "/penthouses",

@@ -21,8 +21,50 @@
   --color-bay: #5c7f71;
   --color-sunglitter: #fdd086;
   --color-redington: #cd545b;
-  --font-serif: var(--font-baskerville), "Libre Baskerville", Georgia, serif;
-  --font-sans: var(--font-dm), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Halvar Engschrift (headlines) → Barlow Condensed stand-in until licensed files drop in */
+  --font-serif:
+    "Halvar Engschrift", var(--font-halvar-standin), "Barlow Condensed", ui-sans-serif, system-ui,
+    sans-serif;
+  /* Ridley Grotesk (body) → Manrope stand-in until licensed files drop in */
+  --font-sans:
+    "Ridley Grotesk", var(--font-ridley-standin), Manrope, ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Drop licensed .woff2 files into /public/fonts/ (see public/fonts/README.md).
+ * Until those files exist, only local() is declared so we avoid 404 noise;
+ * next/font stand-ins (Barlow Condensed / Manrope) fill the stack via --font-*.
+ */
+@font-face {
+  font-family: "Halvar Engschrift";
+  src: local("Halvar Engschrift");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Halvar Engschrift";
+  src: local("Halvar Engschrift Medium");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ridley Grotesk";
+  src: local("Ridley Grotesk");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ridley Grotesk";
+  src: local("Ridley Grotesk Medium");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {
@@ -79,7 +121,8 @@ body {
   color: #141b22;
 }
 
-.intro-stage {
+.intro-stage,
+.hero-v2-stage {
   height: 100svh;
   height: 100dvh;
 }
@@ -89,10 +132,60 @@ body {
   .intro-stage {
     height: 400vh;
   }
+
+  /*
+   * Pin distance = height - 100vh.
+   * ~900vh stage ⇒ ~800vh pin so a 100px wheel tick advances only a few
+   * frames (La Vida–style). progress=1 lands as the next section arrives —
+   * suite frame holds full-bleed through unpin (no blank linen void).
+   */
+  .hero-v2-stage {
+    height: 900vh;
+  }
+
+  .featured-expand-stage {
+    min-height: 100svh;
+  }
+
+  .detail-gallery-stage {
+    /* Pin distance is driven by GSAP end — do not inflate with CSS */
+    min-height: 100svh;
+  }
 }
 
-.intro-pin {
+.intro-pin,
+.hero-v2-pin {
   width: 100%;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loaderDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.loader-draw {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: loaderDraw 0.75s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 .amenity-wipe-stage {

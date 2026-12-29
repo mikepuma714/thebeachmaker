@@ -28,7 +28,7 @@ faq:
   - question: "How does the rental program at The Beachmaker work?"
     answer: "Rental program terms are available on request and are governed by the rental management agreement and condominium documents. In a typical condo-hotel program, the hotel handles bookings, housekeeping, and guest services, and owners receive an agreed share of rental revenue. Ask whether participation is required, how revenue is calculated, and what personal-use rules apply."
   - question: "Where is The Beachmaker located?"
-    answer: "The Beachmaker is in Madeira Beach, Florida, on the Gulf Coast in Pinellas County. The official website places it just a mile from John's Pass, a waterfront district known for shops, restaurants, bars, watersports, and fishing, and notes that Madeira Beach welcomes nearly four million visitors each year."
+    answer: "The Beachmaker is in Madeira Beach, Florida, on the Gulf Coast in Pinellas County. The official website places it just a mile from John's Pass, a waterfront district known for shops, restaurants, bars, watersports, and fishing, and notes that Madeira Beach welcomes millions of annual area visitors."
 ---
 
 # The Beachmaker Explained: Condo-Hotel Ownership in Madeira Beach
@@ -105,7 +105,7 @@ The amenity descriptions also refer to beach access.
 
 ### How close is The Beachmaker to John's Pass?
 
-The official site places The Beachmaker "just a mile from the world-famous John's Pass," a waterfront destination it describes as home to hundreds of shops, restaurants, bars, family adventures, watersports, and fishing. The same section notes that Madeira Beach welcomes "nearly four million visitors each year."
+The official site places The Beachmaker "just a mile from the world-famous John's Pass," a waterfront destination it describes as home to hundreds of shops, restaurants, bars, family adventures, watersports, and fishing. The same section notes that Madeira Beach welcomes "millions of annual area visitors."
 
 For buyers, that visitor base is useful context for rental demand, though it does not predict how any individual residence will perform.
 
@@ -202,7 +202,7 @@ Rental program terms are available on request and are governed by the rental man
 
 ### Where is The Beachmaker located?
 
-The Beachmaker is in Madeira Beach, Florida, on the Gulf Coast in Pinellas County. The official website places it just a mile from John's Pass, a waterfront district known for shops, restaurants, bars, watersports, and fishing, and notes that Madeira Beach welcomes nearly four million visitors each year.
+The Beachmaker is in Madeira Beach, Florida, on the Gulf Coast in Pinellas County. The official website places it just a mile from John's Pass, a waterfront district known for shops, restaurants, bars, watersports, and fishing, and notes that Madeira Beach welcomes millions of annual area visitors.
 
 More buyer questions are answered in the [Beachmaker FAQ](/faq).
 
