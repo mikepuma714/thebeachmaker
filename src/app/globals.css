@@ -92,8 +92,9 @@ body {
   }
 
   /* ~220 frames + exit wipe — keep pin honest, not padded void */
+  /* Longer pin so each chapter can hold readable text */
   .hero-v2-stage {
-    height: 280vh;
+    height: 360vh;
   }
 
   .featured-expand-stage {

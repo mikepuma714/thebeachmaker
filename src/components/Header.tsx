@@ -53,12 +53,18 @@ export function Header() {
   useEffect(() => {
     if (!isHome) return;
     const onScroll = () => {
+      // Force solid/legible header during hero exit beat
+      if (document.documentElement.dataset.heroExit === "1") {
+        setScrolledPast(true);
+        return;
+      }
       const intro = document.getElementById("intro");
       if (!intro) {
         setScrolledPast(window.scrollY > 40);
         return;
       }
-      const threshold = intro.offsetTop + intro.offsetHeight - window.innerHeight * 0.35;
+      // Switch to solid before pin ends so ivory-on-linen never happens
+      const threshold = intro.offsetTop + intro.offsetHeight - window.innerHeight * 0.55;
       setScrolledPast(window.scrollY > threshold);
     };
     const frame = window.requestAnimationFrame(onScroll);
@@ -97,7 +103,7 @@ export function Header() {
         >
           Skip to content
         </a>
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 md:px-8 lg:pr-24 xl:pr-28">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
           <Link href="/" className="flex items-center gap-3" aria-label="The Beachmaker home">
             <Image
               src={light ? "/images/brand/emblem-gold.svg" : "/images/brand/emblem-dark.svg"}

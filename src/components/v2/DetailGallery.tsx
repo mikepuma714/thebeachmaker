@@ -8,44 +8,27 @@ import { RevealLine, RevealText } from "@/components/v2/RevealText";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Shot = { src: string; alt: string; label: string };
+type Shot = { src: string; alt: string };
 
 const SHOTS: Shot[] = [
   {
     src: "/images/exterior-gulf-side-pool-deck.webp",
     alt: "Gulf-side pool deck at The Beachmaker",
-    label: "Pool deck",
   },
   {
     src: "/images/amenity-lobby.webp",
     alt: "Lobby lounge at The Beachmaker",
-    label: "Lobby",
   },
   {
     src: "/images/suite-king-living-area.webp",
     alt: "King Residence living area",
-    label: "Suite living",
   },
   {
     src: "/images/amenity-cozina-restaurant-dusk.webp",
     alt: "Cozina restaurant at dusk",
-    label: "Cozina",
-  },
-  {
-    src: "/images/suite-king-bedroom.webp",
-    alt: "King Residence bedroom",
-    label: "Bedroom",
-  },
-  {
-    src: "/images/amenity-entry-lounge.webp",
-    alt: "Entry lounge",
-    label: "Arrival",
   },
 ];
 
-/**
- * Fixed 100vh pin — full-bleed stacked frames scrub through. No empty dark column.
- */
 export function DetailGallery() {
   const stageRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -90,7 +73,6 @@ export function DetailGallery() {
       className="detail-gallery-stage relative bg-bathysmal text-ivory"
       style={{ minHeight: "100svh" }}
     >
-      {/* Mobile */}
       <div className="lg:hidden px-5 py-16 md:px-8">
         <RevealText as="h2" className="font-serif text-4xl leading-tight">
           <RevealLine>Details that</RevealLine>
@@ -107,15 +89,11 @@ export function DetailGallery() {
               className="relative aspect-[16/10] w-[85%] shrink-0 snap-center overflow-hidden"
             >
               <Image src={shot.src} alt={shot.alt} fill sizes="85vw" className="object-cover" />
-              <figcaption className="absolute bottom-3 left-3 text-[11px] uppercase tracking-[0.18em] text-ivory">
-                {shot.label}
-              </figcaption>
             </figure>
           ))}
         </div>
       </div>
 
-      {/* Desktop: full-bleed frames, always filled */}
       <div ref={pinRef} className="relative hidden h-[100svh] h-[100dvh] overflow-hidden lg:block">
         <div className="absolute left-10 top-28 z-20 max-w-md">
           <RevealText as="h2" className="font-serif text-5xl leading-tight drop-shadow-lg">
@@ -128,16 +106,13 @@ export function DetailGallery() {
         </div>
 
         <div ref={trackRef} className="absolute inset-0 will-change-transform">
-          {SHOTS.slice(0, 4).map((shot) => (
+          {SHOTS.map((shot) => (
             <figure
               key={shot.src}
               className="relative h-[70svh] w-full overflow-hidden md:h-[75svh]"
             >
               <Image src={shot.src} alt={shot.alt} fill sizes="100vw" className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-bathysmal/50 via-transparent to-bathysmal/30" />
-              <figcaption className="absolute bottom-8 right-12 text-[11px] uppercase tracking-[0.2em] text-ivory">
-                {shot.label}
-              </figcaption>
             </figure>
           ))}
         </div>

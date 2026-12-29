@@ -45,23 +45,16 @@ type FeaturedExpandProps = {
   shots?: FeaturedShot[];
   left?: string;
   right?: string;
-  caption?: string;
 };
 
 const CARD_W = 200;
 const CARD_H = 140;
 const GAP = 18;
 
-/**
- * La Vida Featured Projects machine:
- * vertical column of 5–7 renderings scrolls between two words; neighbors stay
- * dimmed; the center rendering expands to fullscreen while the words part.
- */
 export function FeaturedExpand({
   shots = DEFAULT_SHOTS,
   left = "Explore",
   right = "the coast",
-  caption = "Full-bleed renderings of The Beachmaker — exteriors, pool decks, and Residences.",
 }: FeaturedExpandProps) {
   const stageRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -92,7 +85,7 @@ export function FeaturedExpand({
 
     const ctx = gsap.context(() => {
       gsap.set(neighbors, { opacity: 0.52, scale: 0.96 });
-      gsap.set(cards[centerIndex], { opacity: 0 }); // expand layer shows center
+      gsap.set(cards[centerIndex], { opacity: 0 });
       gsap.set(expand, {
         width: CARD_W,
         height: CARD_H,
@@ -118,18 +111,7 @@ export function FeaturedExpand({
         },
       });
 
-      // Column drifts so surrounding project images pass the center
-      tl.to(
-        column,
-        {
-          y: initialY - stride * 1.85,
-          ease: "none",
-          duration: 0.48,
-        },
-        0,
-      );
-
-      // Center expands through the stack to fullscreen; words push apart
+      tl.to(column, { y: initialY - stride * 1.85, ease: "none", duration: 0.48 }, 0);
       tl.to(
         expand,
         {
@@ -140,8 +122,16 @@ export function FeaturedExpand({
         },
         0.38,
       );
-      tl.to(leftEl, { x: () => -window.innerWidth * 0.28, autoAlpha: 0.15, ease: "none", duration: 0.55 }, 0.38);
-      tl.to(rightEl, { x: () => window.innerWidth * 0.28, autoAlpha: 0.15, ease: "none", duration: 0.55 }, 0.38);
+      tl.to(
+        leftEl,
+        { x: () => -window.innerWidth * 0.28, autoAlpha: 0.15, ease: "none", duration: 0.55 },
+        0.38,
+      );
+      tl.to(
+        rightEl,
+        { x: () => window.innerWidth * 0.28, autoAlpha: 0.15, ease: "none", duration: 0.55 },
+        0.38,
+      );
       tl.to(neighbors, { opacity: 0, scale: 0.9, ease: "none", duration: 0.32 }, 0.42);
       tl.to(column, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.68);
     }, stage);
@@ -160,9 +150,6 @@ export function FeaturedExpand({
           <RevealLine>{left}</RevealLine>
           <RevealLine className="italic text-ivory/90">{right}</RevealLine>
         </RevealText>
-        {caption ? (
-          <p className="mt-4 max-w-xl text-base leading-7 text-ivory/85">{caption}</p>
-        ) : null}
         <div className="mt-8 flex flex-col gap-4">
           {shots.slice(0, 4).map((shot) => (
             <div key={shot.src} className="relative aspect-[16/10] overflow-hidden">
@@ -176,7 +163,6 @@ export function FeaturedExpand({
         ref={pinRef}
         className="relative hidden min-h-[100svh] items-center justify-center overflow-hidden lg:flex"
       >
-        {/* Scrolling column of project images */}
         <div className="pointer-events-none absolute inset-0 z-10 flex justify-center overflow-hidden">
           <div
             ref={columnRef}
@@ -205,7 +191,6 @@ export function FeaturedExpand({
           </div>
         </div>
 
-        {/* Expanding center image (promoted out of the column) */}
         <div
           ref={expandRef}
           className="pointer-events-none absolute z-20 overflow-hidden bg-bathysmal-mid will-change-transform"
@@ -236,12 +221,6 @@ export function FeaturedExpand({
             {right}
           </span>
         </div>
-
-        {caption ? (
-          <p className="absolute bottom-14 left-12 z-30 max-w-md text-sm leading-7 text-ivory/80">
-            {caption}
-          </p>
-        ) : null}
       </div>
     </section>
   );

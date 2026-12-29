@@ -60,8 +60,8 @@ export function RenderingExplorer() {
           ›
         </button>
 
-        <p className="absolute bottom-4 right-4 z-10 text-[11px] uppercase tracking-[0.18em] text-ivory/90 md:bottom-6 md:right-6">
-          {index + 1} / {total}
+        <p className="sr-only">
+          Rendering {index + 1} of {total}
         </p>
       </div>
 
