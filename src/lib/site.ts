@@ -27,7 +27,7 @@ export const INTERESTS = [
 export type Interest = (typeof INTERESTS)[number];
 
 export const ENTITY_DEFINITION =
-  "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration, with remaining time eligible for Autograph Collection hotel operations outside personal stays — expertly managed, effortless ownership; plus 10 Private Penthouse Residences (Units 801–810) with deeded title, unlimited personal use / full-time living permitted, and 30-day rental eligibility, sharing full resort amenity access.";
+  "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration — expertly managed, effortless ownership outside those stays; plus 10 Private Penthouse Residences (Units 801–810) with deeded title, unlimited personal use / full-time living permitted, and 30-day rental eligibility, sharing full resort amenity access.";
 
 /** Occupancy-driver callouts — replaces the old numeric STAT_STRIP. No invented figures. */
 export const STAT_STRIP = [
@@ -37,9 +37,9 @@ export const STAT_STRIP = [
     detail: "Grand and intimate venues sized for top events and destination weddings on-site.",
   },
   {
-    value: "~4M",
+    value: "Millions",
     label: "Millions of Annual Visitors",
-    detail: "John's Pass Village & Boardwalk draws roughly four million visitors a year — one mile away.",
+    detail: "Millions of annual area visitors — John's Pass Village & Boardwalk sits one mile away.",
   },
   {
     value: "Beach",
@@ -55,7 +55,7 @@ export const STAT_STRIP = [
 
 /** Intro copy directly under the hero — occupancy drivers, luxury tone. */
 export const INTRO_OCCUPANCY =
-  "Nothing else in the area matches this resort level. The Beachmaker is engineered to stay busy — event venues filled with top celebrations and weddings, millions of annual visitors at John's Pass, world-class shopping and dining on property and around Madeira Beach, award-winning beaches steps away, two resort pools, and only 161 Resort Residences. When the resort stays full, your Residence stays booked.";
+  "Nothing else in the area matches this resort level. The Beachmaker is engineered to stay busy — event venues filled with top celebrations and weddings, millions of annual area visitors, world-class shopping and dining on property and around Madeira Beach, award-winning beaches steps away, two resort pools, and only 161 Resort Residences. When the resort stays full, your Residence stays booked.";
 
 export const OWNERSHIP_PILLARS = [
   {
@@ -64,7 +64,7 @@ export const OWNERSHIP_PILLARS = [
   },
   {
     title: "90 personal-use days each year",
-    body: "Resort Residence owners enjoy up to ninety days of personal use annually as set forth in the governing documents. Outside those stays, the home may participate in Autograph Collection hotel operations — hands-off ownership with professional hospitality.",
+    body: "Resort Residence owners enjoy up to ninety days of personal use annually as set forth in the governing documents. Outside those stays — expertly managed, effortless ownership with professional hospitality.",
   },
   {
     title: "10 Private Penthouse Residences",
@@ -72,7 +72,7 @@ export const OWNERSHIP_PILLARS = [
   },
   {
     title: "Expertly managed, effortless ownership.",
-    body: "Outside personal stays, Resort Residences participate in Autograph Collection hotel operations — guest services, housekeeping, maintenance, security, and brand standards handled professionally. Owners experience resort life without landlord operations.",
+    body: "Outside personal stays, Resort Residences are expertly managed — guest services, housekeeping, maintenance, security, and hospitality standards handled professionally. Owners experience resort life without landlord operations.",
   },
 ] as const;
 
@@ -103,7 +103,7 @@ export const TIMESHARE_COMPARISON = [
   {
     topic: "Operations",
     beachmaker:
-      "Expertly managed, effortless ownership — Autograph Collection hotel operations outside personal stays for participating Resort Residences.",
+      "Expertly managed, effortless ownership outside personal stays for participating Resort Residences.",
     timeshare: "Resort or exchange-company operations with maintenance fees and club assessments.",
   },
 ] as const;
@@ -111,7 +111,7 @@ export const TIMESHARE_COMPARISON = [
 export const OCCUPANCY_DRIVERS = [
   {
     title: "Scarcity — 161 Resort Residences",
-    body: "Only one hundred sixty-one Resort Residences and ten Private Penthouse Residences share a single Gulf-front Autograph Collection address in Madeira Beach — a finite inventory on a barrier island.",
+    body: "Only one hundred sixty-one Resort Residences and ten Private Penthouse Residences share a single Gulf-front address in Madeira Beach — a finite inventory on a barrier island.",
   },
   {
     title: "Marriott Bonvoy™ Gold Elite Status",
@@ -122,8 +122,8 @@ export const OCCUPANCY_DRIVERS = [
     body: "Madeira Town Center’s park and third-floor pedestrian bridge to the beach; dual pools; Cozina fine dining; Bom Bom Pool Bar; Archie’s Bodega Coffee House; Lobby Bar; and grand and intimate event venues animate the resort year-round.",
   },
   {
-    title: "John's Pass — ~4M visitors",
-    body: "John's Pass Village & Boardwalk sits roughly one mile away, drawing approximately four million visitors annually for dining, fishing charters, watersports, and family recreation.",
+    title: "John's Pass — millions of annual visitors",
+    body: "John's Pass Village & Boardwalk sits roughly one mile away, with millions of annual area visitors for dining, fishing charters, watersports, and family recreation.",
   },
 ] as const;
 
@@ -149,7 +149,7 @@ export const FOUNDERS_PRIVILEGES = [
   },
   {
     title: "Luxury furniture package included",
-    body: "Arrive to a fully furnished Residence. The Founders Club luxury furniture package is included for qualifying purchases, aligned with Autograph Collection hospitality standards from day one.",
+    body: "Arrive to a fully furnished Residence. The Founders Club luxury furniture package is included for qualifying purchases, aligned with resort hospitality standards from day one.",
   },
   {
     title: "Full resort amenity access",
@@ -185,7 +185,7 @@ export const PROCESS_STEPS = [
   {
     step: "05",
     title: "Personal Use & Autograph Operations",
-    body: "Enjoy personal stays within your tier’s use rights, with Autograph Collection hotel operations covering eligible Resort Residences outside those days. Expertly managed, effortless ownership — turnkey coastal life.",
+    body: "Enjoy personal stays within your tier’s use rights. Outside those days — expertly managed, effortless ownership and turnkey coastal life.",
   },
 ] as const;
 
@@ -688,7 +688,7 @@ export const CURATED_RENDERINGS = [
 export const AMENITY_SHOWCASE = [
   {
     title: "Cozina Fine Dining",
-    body: "Three-meal restaurant with exhibition pizza kitchen — a signature Autograph Collection culinary destination.",
+    body: "Three-meal restaurant with exhibition pizza kitchen — a signature Beachmaker culinary destination.",
     image: {
       src: "/images/amenity-cozina-restaurant-day.webp",
       alt: "Cozina fine dining restaurant at The Beachmaker in daylight",
@@ -852,7 +852,7 @@ export const RESIDENCE_SUMMARY = {
     floors: "4–7",
     ownership: "161 Resort Residences with recorded title",
     personalUse: "Up to 90 personal-use days per year per declaration",
-    management: "Expertly managed, effortless ownership — Autograph Collection hotel operations outside personal stays",
+    management: "Expertly managed, effortless ownership outside personal stays",
   },
   penthouses: {
     units: "801–810",
@@ -878,7 +878,7 @@ export const RESIDENCE_SUMMARY = {
     "Madeira Beach Town Center public park",
     "Third-floor pedestrian bridge to the Gulf",
     "Archibald Memorial Park",
-    "Autograph Collection hotel services",
+    "Expertly managed resort services",
     "Marriott Bonvoy participation",
   ],
   interactive: [
@@ -913,12 +913,12 @@ export const FAQS = [
   {
     question: "How does expert management work for owners?",
     answer:
-      "Expertly managed, effortless ownership: outside an owner's personal stays, eligible Resort Residences may participate in Marriott Autograph Collection hotel operations with a qualified operator. Guest services, housekeeping, maintenance, and brand standards are handled professionally. Program enrollment, revenue allocation, and owner obligations are defined in the condominium documents and hotel management agreement.",
+      "Expertly managed, effortless ownership: outside an owner's personal stays, eligible Resort Residences are operated professionally with guest services, housekeeping, maintenance, and hospitality standards. Program enrollment, revenue allocation, and owner obligations are defined in the condominium documents and hotel management agreement.",
   },
   {
     question: "What supports occupancy and long-term demand?",
     answer:
-      "Finite inventory—only 161 Resort Residences and 10 Private Penthouse Residences—pairs with Marriott Bonvoy distribution, on-site dining and dual pools, Town Center park and pedestrian beach bridge access, and proximity to John's Pass Village, which draws roughly four million visitors annually to Madeira Beach.",
+      "Finite inventory—only 161 Resort Residences and 10 Private Penthouse Residences—pairs with Marriott Bonvoy distribution, on-site dining and dual pools, Town Center park and pedestrian beach bridge access, and proximity to John's Pass Village, with millions of annual area visitors.",
   },
   {
     question: "Can purchasers use a 1031 exchange or Rev. Proc. 2008-16?",
@@ -933,7 +933,7 @@ export const FAQS = [
   {
     question: "Why Madeira Beach and John's Pass?",
     answer:
-      "The property sits in Madeira Beach, about one mile from John's Pass Village and Boardwalk—a Gulf Coast gathering place for dining, charters, and family recreation with roughly four million annual visitors. Madeira's scale, beaches, and Town Center park create a walkable coastal address.",
+      "The property sits in Madeira Beach, about one mile from John's Pass Village and Boardwalk—a Gulf Coast gathering place for dining, charters, and family recreation with millions of annual area visitors. Madeira's scale, beaches, and Town Center park create a walkable coastal address.",
   },
   {
     question: "What is the Founders Club?",

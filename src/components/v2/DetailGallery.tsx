@@ -79,7 +79,7 @@ export function DetailGallery() {
           <RevealLine className="italic text-ivory/90">hold the light</RevealLine>
         </RevealText>
         <p className="mt-5 max-w-md text-base leading-7 text-ivory/85">
-          Pool decks, lobbies, and Residences — the textures of Autograph Collection living in Madeira
+          Pool decks, lobbies, and Residences — the textures of Beachmaker living in Madeira
           Beach.
         </p>
         <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
@@ -103,7 +103,7 @@ export function DetailGallery() {
               <RevealLine className="italic text-ivory/90">hold the light</RevealLine>
             </RevealText>
             <p className="mt-5 text-base leading-7 text-ivory/85">
-              Pool decks, lobbies, and Residences — textures of Autograph Collection living.
+              Pool decks, lobbies, and Residences — textures of Beachmaker living.
             </p>
           </div>
         </div>

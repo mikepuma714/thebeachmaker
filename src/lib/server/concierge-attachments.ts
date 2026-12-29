@@ -156,7 +156,7 @@ export function verifyProjectionToken(token: string): "suites" | "king-queen" | 
 }
 
 function specsFromUnit(unit: PrivateUnit): { label: string; value: string }[] {
-  const total = unit.acSqft + unit.balconySqft;
+  const total = unit.totalSqft || unit.acSqft + unit.balconySqft;
   return [
     { label: "AC", value: `${unit.acSqft.toLocaleString("en-US")} SF` },
     { label: "Balcony", value: `${unit.balconySqft.toLocaleString("en-US")} SF` },
@@ -369,8 +369,11 @@ function roomTypeIdForUnit(unit: PrivateUnit): string {
 }
 
 export function toInventoryAttachment(unit: PrivateUnit): ConciergeInventoryUnitAttachment {
-  const total = unit.acSqft + unit.balconySqft;
+  const total = unit.totalSqft || unit.acSqft + unit.balconySqft;
   const sleeps = getRoomTypeSleeps(roomTypeIdForUnit(unit));
+  if (unit.price == null) {
+    throw new Error(`Active inventory unit ${unit.unit} is missing retail price`);
+  }
   return {
     kind: "inventory-unit",
     id: `unit-${unit.unit}`,

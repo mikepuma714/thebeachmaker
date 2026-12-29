@@ -73,7 +73,7 @@ export default function HomePage() {
             eyebrow="Effortless Ownership"
             title="Expertly managed,"
             italic="effortless ownership."
-            body="The 161 Resort Residences on floors 4–7 are yours to own — with 90 days of personal use per year. Outside those stays, Autograph Collection hotel operations keep them completely hands-off. The 10 Private Penthouse Residences allow unlimited personal use, full-time living, and 30-day rentals where permitted."
+            body="The 161 Resort Residences on floors 4–7 are yours to own — with 90 days of personal use per year. Outside those stays — expertly managed, effortless ownership. The 10 Private Penthouse Residences allow unlimited personal use, full-time living, and 30-day rentals where permitted."
           />
           <div className="mt-14 grid gap-px bg-white/10 md:grid-cols-2">
             {OWNERSHIP_PILLARS.map((pillar) => (
@@ -125,7 +125,7 @@ export default function HomePage() {
             eyebrow="Occupancy Drivers"
             title="Resort scarcity,"
             italic="engineered for demand"
-            body="Boutique inventory, Autograph Collection distribution, destination amenities, and John's Pass location demand support year-round resort energy for owners."
+            body="Boutique inventory, destination amenities, and John's Pass location demand support year-round resort energy for owners."
           />
           <div className="mt-12 grid gap-8 md:grid-cols-2">
             {OCCUPANCY_DRIVERS.map((item, index) => (
@@ -296,7 +296,7 @@ export default function HomePage() {
               {
                 href: "/madeira-beach-short-term-rentals",
                 title: "Madeira Beach & STRs",
-                description: "Why a purpose-built Autograph Collection condo-hotel differs from typical STRs.",
+                description: "Why a purpose-built Beachmaker condo-hotel differs from typical STRs.",
               },
             ]}
           />

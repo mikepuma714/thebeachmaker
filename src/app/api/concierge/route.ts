@@ -65,10 +65,9 @@ function sleepsForUnit(unit: PrivateUnit): string | null {
 }
 
 function unitReplyMarkdown(unit: PrivateUnit): string {
-  const total = unit.acSqft + unit.balconySqft;
-  const schedule = computeDepositSchedule(unit.price);
+  const total = unit.totalSqft || unit.acSqft + unit.balconySqft;
   const sleeps = sleepsForUnit(unit);
-  return [
+  const snapshot = [
     `**Unit ${unit.unit}** is a ${unit.type} on floor ${unit.floor}.`,
     "",
     "### Residence snapshot",
@@ -78,6 +77,22 @@ function unitReplyMarkdown(unit: PrivateUnit): string {
     `- **AC SF:** ${unit.acSqft.toLocaleString("en-US")}`,
     `- **Balcony SF:** ${unit.balconySqft.toLocaleString("en-US")}`,
     `- **Total SF:** ${total.toLocaleString("en-US")}`,
+  ];
+
+  if (unit.price == null || !unit.available || unit.status !== "Active") {
+    return [
+      ...snapshot,
+      "",
+      "### Current pricing",
+      "- This unit is not currently listed as Active available inventory. Ask sales for the latest status.",
+      "",
+      nextStep("unit"),
+    ].join("\n");
+  }
+
+  const schedule = computeDepositSchedule(unit.price);
+  return [
+    ...snapshot,
     "",
     "### Current pricing",
     `- **Price:** ${formatUsd(unit.price)}`,
@@ -184,7 +199,7 @@ function publicReply(message: string): string {
       "Resort Residences are **100% owned fee-simple** real estate with up to **90 personal-use days** per year.",
       "",
       "### How it works",
-      "- Outside personal stays, **Marriott Autograph Collection** hotel operates them hands-off",
+      "- Outside personal stays — **expertly managed, effortless ownership**",
       "- **Private Penthouse Residences** allow unlimited personal use and full-time living",
       "- Full resort amenity access across both tiers",
       "",
@@ -193,7 +208,7 @@ function publicReply(message: string): string {
   }
   if (/john|madeira|pass|heritage|area/i.test(message)) {
     return [
-      "The Beachmaker sits in **Madeira Beach**, about one mile from **John’s Pass Village & Boardwalk** (~4M annual visitors).",
+      "The Beachmaker sits in **Madeira Beach**, about one mile from **John’s Pass Village & Boardwalk** (millions of annual area visitors).",
       "",
       "### Heritage notes",
       "- John’s Pass was carved by a hurricane on **September 27, 1848**",
@@ -231,7 +246,7 @@ function publicReply(message: string): string {
   }
   if (/autograph|marriott|manag/i.test(message) && !DAVIDSON_INTENT.test(message)) {
     return [
-      "**Expertly managed, effortless ownership.** Resort Residences participate in **Marriott Autograph Collection** hotel operations outside owner personal stays.",
+      "**Expertly managed, effortless ownership.** Resort Residences are professionally operated outside owner personal stays.",
       "",
       "- **Davidson Hospitality Group** is the hotel operator for third-party stabilized projections",
       "- Ask for Davidson projections anytime for the executive summary cards",
@@ -309,7 +324,10 @@ function answer(message: string): ConciergeResult {
         reply: unitReplyMarkdown(unit),
         attachments,
         showInquiryCta: true,
-        inquiryContext: `Unit ${unit.unit} — ${unit.type} at ${formatUsd(unit.price)}`,
+        inquiryContext:
+          unit.price != null
+            ? `Unit ${unit.unit} — ${unit.type} at ${formatUsd(unit.price)}`
+            : `Unit ${unit.unit} — ${unit.type}`,
       };
     }
   }
@@ -351,7 +369,27 @@ function answer(message: string): ConciergeResult {
     (/deposit|20%|closing|signing|reservation/i.test(message) || PRICING_INTENT.test(message)) &&
     !detectRoomCategoryId(message)
   ) {
-    const sample = findUnitByNumber("507") || PRIVATE_UNITS[0];
+    const sample =
+      findUnitByNumber("507") ||
+      PRIVATE_UNITS.find((u) => u.status === "Active" && u.price != null) ||
+      PRIVATE_UNITS[0];
+    if (!sample.price) {
+      return {
+        reply: [
+          "Exact reservation deposit calculator for any Residence price:",
+          "",
+          "### Deposit schedule",
+          `- **At signing:** $5,000`,
+          `- **After 15-day condo document review:** 20% of price − $5,000`,
+          `- **At closing:** remaining 80% when the building is complete`,
+          "",
+          nextStep("unit"),
+        ].join("\n"),
+        attachments,
+        showInquiryCta: true,
+        inquiryContext: "Deposit schedule",
+      };
+    }
     const schedule = computeDepositSchedule(sample.price);
     return {
       reply: [
@@ -406,7 +444,7 @@ async function llmReply(message: string, structuredContext: string): Promise<str
   if (!xai && !openai && !anthropic) return null;
 
   const system = [
-    "You are the Beachmaker Site Concierge for Autograph Collection Residences in Madeira Beach.",
+    "You are the Beachmaker Site Concierge for The Beachmaker, Autograph Collection Residences in Madeira Beach. Use Autograph Collection only as brand identity (e.g. Autograph Collection Hotel / Residences), never as the manager.",
     "Write crisp, scannable Markdown only:",
     "- Start with one direct lead sentence",
     "- Use ### section headers, short - bullet lists, and **bold** labels",
@@ -507,7 +545,14 @@ export async function POST(request: Request) {
   }
 
   const result = answer(message);
-  const llm = await llmReply(message, result.reply);
+  // Keep retail prices exact — do not let the LLM rewrite inventory or unit pricing replies.
+  const hasPricedInventory = result.attachments.some(
+    (a) => a.kind === "inventory-unit" || a.kind === "floorplan",
+  );
+  const llm =
+    hasPricedInventory || /\*\*Price:\*\*/.test(result.reply)
+      ? null
+      : await llmReply(message, result.reply);
 
   return Response.json({
     ok: true,

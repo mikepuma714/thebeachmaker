@@ -320,9 +320,12 @@ export function InventoryUnitCard({
   onViewDetails?: (prompt: string) => void;
 }) {
   return (
-    <article
-      className="overflow-hidden border border-[#94795D]/40 bg-[#E7E0D0]"
+    <button
+      type="button"
+      className="block w-full overflow-hidden border border-[#94795D]/40 bg-[#E7E0D0] text-left transition-colors hover:border-[#94795D]"
       data-concierge-inventory={unit.unit}
+      data-concierge-view-details={unit.unit}
+      onClick={() => onViewDetails?.(unit.detailPrompt)}
     >
       <div className="flex items-start justify-between gap-3 bg-[#1D252D] px-3 py-2.5 text-[#E7E0D0]">
         <div>
@@ -351,15 +354,10 @@ export function InventoryUnitCard({
         ) : null}
       </div>
       <div className="px-3 pb-3">
-        <button
-          type="button"
-          data-concierge-view-details={unit.unit}
-          onClick={() => onViewDetails?.(unit.detailPrompt)}
-          className="bg-[#1D252D] px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-[#E7E0D0]"
-        >
+        <span className="inline-block bg-[#1D252D] px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-[#E7E0D0]">
           View details
-        </button>
+        </span>
       </div>
-    </article>
+    </button>
   );
 }

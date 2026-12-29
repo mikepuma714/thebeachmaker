@@ -6,7 +6,7 @@ import { HERITAGE, siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Madeira Beach & John's Pass",
   description:
-    "The Beachmaker sits in Madeira Beach, Florida — one mile from John's Pass Village & Boardwalk (~4M visitors), with Town Center park and a 3rd-floor pedestrian bridge to the Gulf.",
+    "The Beachmaker sits in Madeira Beach, Florida — one mile from John's Pass Village & Boardwalk (millions of annual area visitors), with Town Center park and a 3rd-floor pedestrian bridge to the Gulf.",
   alternates: { canonical: "/area" },
   openGraph: {
     url: `${siteUrl()}/area`,
