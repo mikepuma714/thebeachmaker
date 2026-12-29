@@ -38,12 +38,14 @@ const ROOM_END = 0.8;
 const CHAPTERS = [
   {
     eyebrow: "Madeira Beach",
-    title: "Arrive on the Gulf",
-    body: "One mile from John's Pass — 161 Resort Residences and 10 Private Penthouse Residences at Autograph Collection.",
+    title: "The Beachmaker",
+    lines: ["Autograph Collection Hotel", "Marriott Branded Residences"] as const,
+    body: null as string | null,
   },
   {
     eyebrow: "Inside",
     title: "Step into your suite",
+    lines: null as readonly string[] | null,
     body: "The journey ends where ownership feels like home — refined Residences ready for coastal living.",
   },
 ] as const;
@@ -383,7 +385,7 @@ export function HeroCanvas() {
                 {active.eyebrow}
               </p>
               <h1
-                className="mt-3 font-serif text-4xl font-bold leading-[1.02] text-ivory md:text-6xl lg:text-7xl"
+                className="mt-3 font-serif text-4xl font-medium leading-[1.02] tracking-tight text-ivory md:text-6xl lg:text-7xl"
                 style={{
                   textShadow: "none",
                   WebkitTextStroke: "0",
@@ -393,25 +395,40 @@ export function HeroCanvas() {
               >
                 {active.title}
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-7 text-ivory/90 md:text-lg md:leading-8">
-                {active.body}
-              </p>
+              {active.lines ? (
+                <div className="mt-3 space-y-1">
+                  {active.lines.map((line) => (
+                    <p
+                      key={line}
+                      className="font-serif text-lg font-medium tracking-wide text-ivory/95 md:text-2xl"
+                    >
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+              {active.body ? (
+                <p className="mt-4 max-w-xl text-base leading-7 text-ivory/90 md:text-lg md:leading-8">
+                  {active.body}
+                </p>
+              ) : null}
             </div>
           ) : (
             <div className="max-w-2xl">
               <p className="text-[12px] font-medium uppercase tracking-[0.28em] text-ivory/90">
                 Madeira Beach
               </p>
-              <h1 className="mt-3 font-serif text-[2.55rem] leading-[0.98] text-ivory sm:text-5xl md:text-7xl">
+              <h1 className="mt-3 font-serif text-[2.55rem] font-medium leading-[0.98] tracking-tight text-ivory sm:text-5xl md:text-7xl">
                 The Beachmaker
               </h1>
-              <p className="mt-3 font-serif text-xl italic text-ivory/95 sm:text-2xl md:text-3xl">
-                Autograph Collection Residences
-              </p>
-              <p className="mt-4 max-w-xl text-[15px] leading-7 text-ivory/90 sm:text-base md:text-lg md:leading-8">
-                161 Resort Residences with 90 personal-use days, plus 10 Private Penthouse Residences —
-                deeded Gulf Coast ownership with Autograph Collection hotel management outside your stays.
-              </p>
+              <div className="mt-3 space-y-1">
+                <p className="font-serif text-lg font-medium tracking-wide text-ivory/95 sm:text-xl md:text-2xl">
+                  Autograph Collection Hotel
+                </p>
+                <p className="font-serif text-lg font-medium tracking-wide text-ivory/95 sm:text-xl md:text-2xl">
+                  Marriott Branded Residences
+                </p>
+              </div>
             </div>
           )}
 

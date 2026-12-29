@@ -17,10 +17,10 @@ import { ProcessShoreline } from "@/components/v2/SandJourney";
 import { homepageGraphJsonLd } from "@/lib/seo";
 import {
   DISCLOSURE,
-  ENTITY_DEFINITION,
   FAQS,
   FOUNDERS_PRIVILEGES,
   HERITAGE,
+  INTRO_OCCUPANCY,
   OCCUPANCY_DRIVERS,
   OWNERSHIP_PILLARS,
   PROCESS_STEPS,
@@ -38,10 +38,10 @@ export default function HomePage() {
       <section className="border-b border-ink/10 bg-linen px-5 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-4xl">
           <RevealText as="p" className="text-[12px] uppercase tracking-[0.24em] text-ink-soft">
-            <RevealLine>The Beachmaker</RevealLine>
+            <RevealLine>Occupancy Drivers</RevealLine>
           </RevealText>
           <RevealText as="p" className="mt-5 text-base leading-8 text-[#1D252D] md:text-lg md:leading-8">
-            <RevealLine>{ENTITY_DEFINITION}</RevealLine>
+            <RevealLine>{INTRO_OCCUPANCY}</RevealLine>
           </RevealText>
         </div>
       </section>
@@ -53,9 +53,10 @@ export default function HomePage() {
               key={item.label}
               className={`px-6 py-10 md:px-8 ${index > 0 ? "border-t border-ink/10 md:border-l md:border-t-0" : ""}`}
             >
-              <p className="font-serif text-5xl leading-none text-ink md:text-6xl">{item.value}</p>
+              <p className="font-serif text-4xl leading-none text-ink md:text-5xl">{item.value}</p>
               <div className="editorial-rule mt-5 w-10" />
               <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-ink-soft">{item.label}</p>
+              <p className="mt-3 text-sm leading-6 text-[#1D252D]/80">{item.detail}</p>
             </div>
           ))}
         </div>
@@ -70,9 +71,9 @@ export default function HomePage() {
           <SectionHeading
             tone="dark"
             eyebrow="Effortless Ownership"
-            title="Autograph Collection Managed"
-            italic="deeded Residences. clear use rights."
-            body="The 161 Resort Residences on floors 4–7 are yours to own — with 90 days of personal use per year. Outside those stays, Autograph Collection hotel operations keep them completely hands-off. The 10 Private Penthouse Residences allow unlimited personal use and full-time living."
+            title="Expertly managed,"
+            italic="effortless ownership."
+            body="The 161 Resort Residences on floors 4–7 are yours to own — with 90 days of personal use per year. Outside those stays, Autograph Collection hotel operations keep them completely hands-off. The 10 Private Penthouse Residences allow unlimited personal use, full-time living, and 30-day rentals where permitted."
           />
           <div className="mt-14 grid gap-px bg-white/10 md:grid-cols-2">
             {OWNERSHIP_PILLARS.map((pillar) => (
@@ -93,7 +94,7 @@ export default function HomePage() {
             eyebrow="Condo-hotel vs. timeshare"
             title="Deed it. Own it."
             italic="This is not a timeshare."
-            body="Fee simple means you own your specific Residence outright with your own recorded deed — unlike a timeshare, which only gives you the right to use time. Autograph Collection hotel management covers Resort Residences outside personal stays."
+            body="Fee simple means you own your specific Residence outright with your own recorded deed — unlike a timeshare, which only gives you the right to use time. Expertly managed, effortless ownership covers Resort Residences outside personal stays."
           />
           <div className="mt-12 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-sm">
@@ -222,7 +223,7 @@ export default function HomePage() {
             eyebrow="Residences"
             title="161 Resort Residences"
             italic="floors 4 through 7"
-            body="King, Double Queen, Cabana, One-Bedroom Villa, and Hospitality Residences — 90 personal-use days per year, Autograph Collection hotel-managed outside those stays."
+            body="King, Double Queen, Cabana, One Bedroom Villa, Family Suite, and Hospitality Residences — 90 personal-use days per year. Expertly managed, effortless ownership outside those stays."
           />
           <div id="floor-plans" className="mt-12 scroll-mt-28">
             <ResidencesExplorer />
@@ -236,7 +237,7 @@ export default function HomePage() {
             eyebrow="Penthouses"
             title="Private Penthouse Residences"
             italic="Units 801–810"
-            body="Ten Private Penthouse Residences with unlimited personal use and full-time living allowed — 2,180–2,986 SF interiors, balconies up to 1,474 SF, and Design Poole schemes."
+            body="Ten Private Penthouse Residences with unlimited personal use, full-time living, and 30-day rental eligibility — 2,180–2,986 SF interiors, balconies up to 1,474 SF, and Design Poole schemes."
           />
           <div className="mt-12">
             <PenthouseShowcase />

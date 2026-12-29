@@ -1,14 +1,18 @@
+import { getRoomTypeSleeps, sleepsBadgeLabel } from "@/data/roomTypes";
 import type { ConciergeAttachment } from "@/lib/concierge-types";
 import {
   resolveFloorplanAttachments,
+  resolveInventoryAttachments,
   resolveProjectionAttachments,
   wantsFloorPlan,
+  wantsInventoryList,
 } from "@/lib/server/concierge-attachments";
 import {
   computeDepositSchedule,
   DAVIDSON_DISCLAIMER,
   DAVIDSON_KING_DOUBLE_QUEEN,
   DAVIDSON_SUITES,
+  detectRoomCategoryId,
   findUnitByNumber,
   findUnitsByCategory,
   formatUsd,
@@ -47,15 +51,30 @@ function nextStep(kind: "unit" | "plan" | "davidson" | "general" = "general") {
   return "Next step: ask for a floor plan, a unit number, or Davidson projections — or **Text Mike** anytime.";
 }
 
+function sleepsForUnit(unit: PrivateUnit): string | null {
+  const hay = `${unit.category} ${unit.type}`.toLowerCase();
+  let id = "king";
+  if (/family|bunk/.test(hay)) id = "family";
+  else if (/hospitality/.test(hay)) id = "hospitality";
+  else if (/cabana/.test(hay)) id = "cabana";
+  else if (/double\s*queen/.test(hay)) id = "double-queen";
+  else if (/penthouse/.test(hay) || unit.floor === 8) id = "penthouse";
+  else if (/villa|1\s*bedroom/.test(hay)) id = "villa";
+  else if (/\bking\b/.test(hay)) id = "king";
+  return sleepsBadgeLabel(getRoomTypeSleeps(id));
+}
+
 function unitReplyMarkdown(unit: PrivateUnit): string {
   const total = unit.acSqft + unit.balconySqft;
   const schedule = computeDepositSchedule(unit.price);
+  const sleeps = sleepsForUnit(unit);
   return [
     `**Unit ${unit.unit}** is a ${unit.type} on floor ${unit.floor}.`,
     "",
     "### Residence snapshot",
     `- **Category:** ${unit.category}`,
     `- **Status:** ${unit.status}`,
+    ...(sleeps ? [`- **Capacity:** ${sleeps}`] : []),
     `- **AC SF:** ${unit.acSqft.toLocaleString("en-US")}`,
     `- **Balcony SF:** ${unit.balconySqft.toLocaleString("en-US")}`,
     `- **Total SF:** ${total.toLocaleString("en-US")}`,
@@ -71,6 +90,52 @@ function unitReplyMarkdown(unit: PrivateUnit): string {
     "",
     nextStep("unit"),
   ].join("\n");
+}
+
+function inventoryReplyMarkdown(
+  message: string,
+  attachments: ConciergeAttachment[],
+): string {
+  const cards = attachments.filter((a) => a.kind === "inventory-unit");
+  const category = detectRoomCategoryId(message) || "that";
+  const label =
+    category === "double-queen"
+      ? "Double Queen"
+      : category === "family"
+        ? "Family Suite"
+        : category === "villa"
+          ? "One Bedroom Villa"
+          : category.charAt(0).toUpperCase() + category.slice(1);
+
+  if (!cards.length) {
+    return [
+      `No **Active** ${label} Residences are available in the current inventory.`,
+      "",
+      "Pending units may still be discussed with sales — ask for a specific unit number, or **Inquire / Reserve** for an update.",
+      "",
+      nextStep("unit"),
+    ].join("\n");
+  }
+
+  const preview = cards.slice(0, 3).map((c) => {
+    if (c.kind !== "inventory-unit") return "";
+    const sleeps = c.sleepsLabel ? ` · ${c.sleepsLabel}` : "";
+    return `- **Unit ${c.unit}** · Floor ${c.floor}${sleeps} · **${c.priceLabel}**`;
+  });
+
+  return [
+    `Here are **${cards.length} Active ${label}** Residences, sorted by floor then unit.`,
+    "",
+    "### Snapshot",
+    ...preview,
+    cards.length > 3 ? `- _…and ${cards.length - 3} more in the cards below_` : "",
+    "",
+    "Use **View details** on a card (or ask **tell me more about** a unit number) for deposit math and the floor plan.",
+    "",
+    nextStep("unit"),
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function davidsonReplyMarkdown(focus: "suites" | "king" | "both"): string {
@@ -133,7 +198,7 @@ function publicReply(message: string): string {
       "### Heritage notes",
       "- John’s Pass was carved by a hurricane on **September 27, 1848**",
       "- Madeira Beach was pioneered in the 1920s by Noel Mitchell and Alfred Archibald",
-      "- New Town Center: **3-acre public park** + 3rd-floor pedestrian bridge to the Gulf",
+      "- New Town Center: **public park** + 3rd-floor pedestrian bridge to the Gulf",
       "",
       nextStep("general"),
     ].join("\n");
@@ -166,7 +231,7 @@ function publicReply(message: string): string {
   }
   if (/autograph|marriott|manag/i.test(message) && !DAVIDSON_INTENT.test(message)) {
     return [
-      "Resort Residences participate in **Marriott Autograph Collection** hotel management outside owner personal stays.",
+      "**Expertly managed, effortless ownership.** Resort Residences participate in **Marriott Autograph Collection** hotel operations outside owner personal stays.",
       "",
       "- **Davidson Hospitality Group** is the hotel operator for third-party stabilized projections",
       "- Ask for Davidson projections anytime for the executive summary cards",
@@ -176,10 +241,11 @@ function publicReply(message: string): string {
   }
   if (/penthouse/i.test(message) && wantsFloorPlan(message)) {
     return [
-      "Private Penthouse Residences (**801–810**) are bespoke floor-8 homes — floor plans are reviewed privately with the sales team.",
+      "Private Penthouse Residences (**801–810**) are bespoke homes — floor plans are reviewed privately with the sales team.",
       "",
       "- Typical footprints span roughly **2,178–3,099 SF AC** with generous terraces",
       "- Unlimited personal use / full-time living where permitted",
+      "- Eligible for **30-day rentals** alongside personal use",
       "",
       nextStep("general"),
     ].join("\n");
@@ -263,7 +329,28 @@ function answer(message: string): ConciergeResult {
     };
   }
 
-  if (/deposit|20%|closing|signing|reservation/i.test(message) || PRICING_INTENT.test(message)) {
+  if (wantsInventoryList(message) || (detectRoomCategoryId(message) && PRICING_INTENT.test(message))) {
+    const inventory = resolveInventoryAttachments(message);
+    const categoryHits = findUnitsByCategory(message);
+    const pending = categoryHits.filter((u) => u.status === "Pending").length;
+    // Inventory cards only — floor plans come with "View details" / unit asks.
+    const reply = inventoryReplyMarkdown(message, inventory);
+    const withPending =
+      pending > 0 && inventory.length
+        ? `${reply}\n\n_${pending} Pending unit(s) in this family are not listed as Active._`
+        : reply;
+    return {
+      reply: withPending,
+      attachments: inventory,
+      showInquiryCta: true,
+      inquiryContext: message.slice(0, 120),
+    };
+  }
+
+  if (
+    (/deposit|20%|closing|signing|reservation/i.test(message) || PRICING_INTENT.test(message)) &&
+    !detectRoomCategoryId(message)
+  ) {
     const sample = findUnitByNumber("507") || PRIVATE_UNITS[0];
     const schedule = computeDepositSchedule(sample.price);
     return {
@@ -297,29 +384,6 @@ function answer(message: string): ConciergeResult {
   }
 
   const categoryHits = findUnitsByCategory(message);
-  if (categoryHits.length && PRICING_INTENT.test(message)) {
-    const available = categoryHits.filter((u) => u.status === "Active").slice(0, 5);
-    const pending = categoryHits.filter((u) => u.status === "Pending").length;
-    const lines = available.map(
-      (u) => `- **Unit ${u.unit}:** ${formatUsd(u.price)} · ${u.acSqft} SF AC`,
-    );
-    return {
-      reply: [
-        `I found **${categoryHits.length}** residences in that category (**${categoryHits.filter((u) => u.status === "Active").length} Active**, **${pending} Pending**).`,
-        "",
-        "### Sample Active pricing",
-        ...(lines.length ? lines : ["- Ask for a specific unit number for full deposit math."]),
-        "",
-        `*${DAVIDSON_DISCLAIMER}*`,
-        "",
-        nextStep("unit"),
-      ].join("\n"),
-      attachments,
-      showInquiryCta: true,
-      inquiryContext: message.slice(0, 120),
-    };
-  }
-
   if (categoryHits.length) {
     return {
       reply: floorPlanReply(message, attachments.length ? attachments : resolveFloorplanAttachments(message)),

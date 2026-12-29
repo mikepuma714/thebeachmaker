@@ -269,7 +269,7 @@ export function ScrollIntro() {
           >
             <span className="mt-3 block max-w-[min(36rem,calc(100%-0.5rem))] pr-2 sm:mt-4 sm:max-w-xl md:pr-0">
               161 fee-simple Resort Residences with 90 personal-use days, plus 10 Private Penthouse
-              Residences — deeded Gulf Coast ownership with Autograph Collection hotel management
+              Residences — deeded Gulf Coast ownership with expertly managed, effortless ownership
               outside your stays.
             </span>
           </p>

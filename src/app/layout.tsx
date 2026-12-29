@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Libre_Baskerville } from "next/font/google";
+import { Barlow_Condensed, Manrope } from "next/font/google";
 import { ConciergeChat } from "@/components/ConciergeChat";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -11,19 +11,20 @@ import { SiteLoader } from "@/components/v2/SiteLoader";
 import { ENTITY_DEFINITION, SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const baskerville = Libre_Baskerville({
+/** Stand-in for Halvar Engschrift until licensed .woff2 lands in /public/fonts. */
+const halvarStandIn = Barlow_Condensed({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-baskerville",
+  weight: ["500", "600"],
+  variable: "--font-halvar-standin",
   display: "swap",
-  // Prevent size-adjusted fallback from painting a second ghosted glyph layer
   adjustFontFallback: false,
 });
 
-const dmSans = DM_Sans({
+/** Stand-in for Ridley Grotesk until licensed .woff2 lands in /public/fonts. */
+const ridleyStandIn = Manrope({
   subsets: ["latin"],
-  variable: "--font-dm",
+  weight: ["400", "500", "600"],
+  variable: "--font-ridley-standin",
   display: "swap",
 });
 
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "The Beachmaker, Autograph Collection Residences",
     description:
-      "161 Resort Residences with 90 personal-use days and Autograph Collection hotel management, plus 10 Private Penthouse Residences in Madeira Beach — one mile from John's Pass.",
+      "161 Resort Residences with 90 personal-use days and expertly managed, effortless ownership, plus 10 Private Penthouse Residences in Madeira Beach — one mile from John's Pass.",
     url: "/",
     siteName: SITE_NAME,
     locale: "en_US",
@@ -79,7 +80,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   };
 
   return (
-    <html lang="en" className={`${baskerville.variable} ${dmSans.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${halvarStandIn.variable} ${ridleyStandIn.variable} h-full antialiased`}
+    >
       <body className="min-h-full bg-linen font-sans text-ink">
         <JsonLd data={organization} />
         <InquiryProvider>

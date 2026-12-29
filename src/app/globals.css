@@ -21,8 +21,50 @@
   --color-bay: #5c7f71;
   --color-sunglitter: #fdd086;
   --color-redington: #cd545b;
-  --font-serif: var(--font-baskerville), "Libre Baskerville", Georgia, serif;
-  --font-sans: var(--font-dm), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Halvar Engschrift (headlines) → Barlow Condensed stand-in until licensed files drop in */
+  --font-serif:
+    "Halvar Engschrift", var(--font-halvar-standin), "Barlow Condensed", ui-sans-serif, system-ui,
+    sans-serif;
+  /* Ridley Grotesk (body) → Manrope stand-in until licensed files drop in */
+  --font-sans:
+    "Ridley Grotesk", var(--font-ridley-standin), Manrope, ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Drop licensed .woff2 files into /public/fonts/ (see public/fonts/README.md).
+ * Until those files exist, only local() is declared so we avoid 404 noise;
+ * next/font stand-ins (Barlow Condensed / Manrope) fill the stack via --font-*.
+ */
+@font-face {
+  font-family: "Halvar Engschrift";
+  src: local("Halvar Engschrift");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Halvar Engschrift";
+  src: local("Halvar Engschrift Medium");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ridley Grotesk";
+  src: local("Ridley Grotesk");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ridley Grotesk";
+  src: local("Ridley Grotesk Medium");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {

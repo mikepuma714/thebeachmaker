@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type {
   ConciergeFloorplanAttachment,
+  ConciergeInventoryUnitAttachment,
   ConciergeProjectionAttachment,
 } from "@/lib/concierge-types";
 import { lockPageScroll } from "@/lib/page-scroll-lock";
@@ -308,5 +309,57 @@ export function ProjectionCard({ doc }: { doc: ConciergeProjectionAttachment }) 
       </article>
       {open ? <ProjectionModal doc={doc} onClose={() => setOpen(false)} /> : null}
     </>
+  );
+}
+
+export function InventoryUnitCard({
+  unit,
+  onViewDetails,
+}: {
+  unit: ConciergeInventoryUnitAttachment;
+  onViewDetails?: (prompt: string) => void;
+}) {
+  return (
+    <article
+      className="overflow-hidden border border-[#94795D]/40 bg-[#E7E0D0]"
+      data-concierge-inventory={unit.unit}
+    >
+      <div className="flex items-start justify-between gap-3 bg-[#1D252D] px-3 py-2.5 text-[#E7E0D0]">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-[#94795D]">
+            Unit {unit.unit} · Floor {unit.floor}
+          </p>
+          <p className="mt-0.5 font-serif text-base leading-tight">{unit.type}</p>
+          <p className="mt-0.5 text-[11px] text-[#E7E0D0]/75">{unit.category}</p>
+        </div>
+        <p className="shrink-0 font-serif text-lg tabular-nums text-[#cfaf87]">{unit.priceLabel}</p>
+      </div>
+      <div className="flex flex-wrap gap-1.5 px-3 py-2.5">
+        <span className="border border-[#94795D]/35 bg-white/50 px-2 py-1 text-[10px] uppercase tracking-[0.08em] text-[#1D252D]">
+          AC {unit.acSqft.toLocaleString("en-US")} SF
+        </span>
+        <span className="border border-[#94795D]/35 bg-white/50 px-2 py-1 text-[10px] uppercase tracking-[0.08em] text-[#1D252D]">
+          Balcony {unit.balconySqft.toLocaleString("en-US")} SF
+        </span>
+        <span className="border border-[#94795D]/35 bg-white/50 px-2 py-1 text-[10px] uppercase tracking-[0.08em] text-[#1D252D]">
+          Total {unit.totalSqft.toLocaleString("en-US")} SF
+        </span>
+        {unit.sleepsLabel ? (
+          <span className="border border-[#94795D]/55 bg-[#94795D]/15 px-2 py-1 text-[10px] uppercase tracking-[0.08em] text-[#1D252D]">
+            {unit.sleepsLabel}
+          </span>
+        ) : null}
+      </div>
+      <div className="px-3 pb-3">
+        <button
+          type="button"
+          data-concierge-view-details={unit.unit}
+          onClick={() => onViewDetails?.(unit.detailPrompt)}
+          className="bg-[#1D252D] px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-[#E7E0D0]"
+        >
+          View details
+        </button>
+      </div>
+    </article>
   );
 }

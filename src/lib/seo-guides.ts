@@ -25,13 +25,13 @@ export const CONDO_HOTEL_GUIDE: SeoGuide = {
   path: "/condo-hotel-ownership",
   title: "Condo-Hotel Ownership & Rental Program",
   description:
-    "How fee-simple condo-hotel ownership works at The Beachmaker in Madeira Beach — 161 Resort Residences with 90 personal-use days, 10 Private Penthouse Residences, Autograph Collection management, and the deposit schedule.",
+    "How fee-simple condo-hotel ownership works at The Beachmaker in Madeira Beach — 161 Resort Residences with 90 personal-use days, 10 Private Penthouse Residences, expertly managed, effortless ownership, and the deposit schedule.",
   eyebrow: "Ownership",
   lead:
     "The Beachmaker is recorded fee-simple condominium real estate — not a timeshare. Resort Residences combine personal Gulf Coast stays with Autograph Collection hotel operations outside your reserved days; Private Penthouse Residences allow unlimited personal use.",
   sections: [
     {
-      heading: "Fee-simple Residences, hotel-managed stays",
+      heading: "Fee-simple Residences, expertly managed stays",
       body: [
         "Buyers receive a deed to a specific Residence at The Beachmaker, Autograph Collection Residences in Madeira Beach, Florida. The collection includes 161 fee-simple Resort Residences on floors 4–7 and 10 Private Penthouse Residences (Units 801–810).",
         "Resort Residence owners may enjoy up to 90 personal-use days per year under the declaration. Outside those stays, eligible Residences participate in Marriott Autograph Collection hotel operations with professional guest services.",
@@ -51,7 +51,7 @@ export const CONDO_HOTEL_GUIDE: SeoGuide = {
       ],
     },
     {
-      heading: "Autograph Collection hotel management",
+      heading: "Expertly managed, effortless ownership",
       body: [
         "Outside personal stays, Resort Residences are designed to operate under Marriott’s Autograph Collection brand standards, with day-to-day hotel operations handled by a qualified operator under the hotel management framework described in the offering documents.",
         "Housekeeping, front desk, maintenance, and guest services are handled professionally so ownership can remain hands-off when you are away. Confirm the current operator and program terms with the Beachmaker Concierge or sales team.",
@@ -232,7 +232,7 @@ export const MADEIRA_STR_GUIDE: SeoGuide = {
     {
       heading: "Madeira Beach & Pinellas demand",
       body: [
-        "Madeira Beach offers walkable Gulf access, a growing Town Center with a three-acre public park, and a third-floor pedestrian bridge toward the beach — a setting built for repeat leisure travel.",
+        "Madeira Beach offers walkable Gulf access, a growing Town Center with a public park, and a third-floor pedestrian bridge toward the beach — a setting built for repeat leisure travel.",
         "Pinellas County’s barrier-island communities draw year-round visitors for beaches, dining, and water recreation. Finite condominium inventory and brand distribution can matter as much as raw visitor counts when evaluating coastal real estate.",
       ],
     },
@@ -331,9 +331,9 @@ export const FAQ_HUB_SECTIONS: { id: string; title: string; faqs: FaqItem[] }[] 
           "Resort Residences allow up to ninety owner personal-use days per year; continuous full-time occupancy is not permitted for that tier. Each Private Penthouse Residence—Units 801 through 810—permits unlimited personal use and full-time living where the declaration allows.",
       },
       {
-        question: "How does Autograph Collection management work for owners?",
+        question: "How does expert management work for owners?",
         answer:
-          "Outside an owner's personal stays, eligible Resort Residences may participate in Marriott Autograph Collection hotel operations managed by a qualified operator. Guest services, housekeeping, maintenance, and brand standards are handled professionally per the hotel management agreement.",
+          "Expertly managed, effortless ownership: outside an owner's personal stays, eligible Resort Residences may participate in Marriott Autograph Collection hotel operations with a qualified operator. Guest services, housekeeping, maintenance, and brand standards are handled professionally per the hotel management agreement.",
       },
       {
         question: "How are rental revenues shared with owners?",

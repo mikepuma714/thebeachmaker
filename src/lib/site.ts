@@ -27,14 +27,35 @@ export const INTERESTS = [
 export type Interest = (typeof INTERESTS)[number];
 
 export const ENTITY_DEFINITION =
-  "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration, with remaining time eligible for operation under Marriott Autograph Collection hotel management outside personal stays; plus 10 Private Penthouse Residences (Units 801–810) with deeded title and unlimited personal use / full-time living permitted, sharing full resort amenity access.";
+  "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration, with remaining time eligible for Autograph Collection hotel operations outside personal stays — expertly managed, effortless ownership; plus 10 Private Penthouse Residences (Units 801–810) with deeded title, unlimited personal use / full-time living permitted, and 30-day rental eligibility, sharing full resort amenity access.";
 
+/** Occupancy-driver callouts — replaces the old numeric STAT_STRIP. No invented figures. */
 export const STAT_STRIP = [
-  { value: "161", label: "Resort Residences" },
-  { value: "10", label: "Private Penthouse Residences" },
-  { value: "90", label: "Personal-Use Days/Year" },
-  { value: "1 Mile", label: "to John's Pass" },
+  {
+    value: "Events",
+    label: "Event & Wedding Venues",
+    detail: "Grand and intimate venues sized for top events and destination weddings on-site.",
+  },
+  {
+    value: "~4M",
+    label: "Millions of Annual Visitors",
+    detail: "John's Pass Village & Boardwalk draws roughly four million visitors a year — one mile away.",
+  },
+  {
+    value: "Beach",
+    label: "Steps to Award-Winning Beaches",
+    detail: "Gulf beaches at the door via the Town Center pedestrian bridge and coastal walk.",
+  },
+  {
+    value: "161",
+    label: "Only 161 Rooms",
+    detail: "Boutique Resort Residence inventory — designed to stay busy so your Residence stays booked.",
+  },
 ] as const;
+
+/** Intro copy directly under the hero — occupancy drivers, luxury tone. */
+export const INTRO_OCCUPANCY =
+  "Nothing else in the area matches this resort level. The Beachmaker is engineered to stay busy — event venues filled with top celebrations and weddings, millions of annual visitors at John's Pass, world-class shopping and dining on property and around Madeira Beach, award-winning beaches steps away, two resort pools, and only 161 Resort Residences. When the resort stays full, your Residence stays booked.";
 
 export const OWNERSHIP_PILLARS = [
   {
@@ -50,8 +71,8 @@ export const OWNERSHIP_PILLARS = [
     body: "Units eight hundred one through eight hundred ten crown the building with deeded ownership and unlimited personal use, including full-time living where permitted. Expansive interiors, private terraces, and flagship finishes distinguish the penthouse tier.",
   },
   {
-    title: "Autograph Collection managed",
-    body: "Marriott Autograph Collection hotel management covers guest services, housekeeping, maintenance, security, and brand standards outside owner personal stays. Owners experience resort life without landlord operations.",
+    title: "Expertly managed, effortless ownership.",
+    body: "Outside personal stays, Resort Residences participate in Autograph Collection hotel operations — guest services, housekeeping, maintenance, security, and brand standards handled professionally. Owners experience resort life without landlord operations.",
   },
 ] as const;
 
@@ -82,7 +103,7 @@ export const TIMESHARE_COMPARISON = [
   {
     topic: "Operations",
     beachmaker:
-      "Autograph Collection hotel management outside personal stays for participating Resort Residences.",
+      "Expertly managed, effortless ownership — Autograph Collection hotel operations outside personal stays for participating Resort Residences.",
     timeshare: "Resort or exchange-company operations with maintenance fees and club assessments.",
   },
 ] as const;
@@ -93,12 +114,12 @@ export const OCCUPANCY_DRIVERS = [
     body: "Only one hundred sixty-one Resort Residences and ten Private Penthouse Residences share a single Gulf-front Autograph Collection address in Madeira Beach — a finite inventory on a barrier island.",
   },
   {
-    title: "Marriott Bonvoy & Autograph Collection",
-    body: "Marriott distribution, loyalty reach, and Autograph Collection positioning connect the property to a global guest base seeking distinctive, independent-spirited resorts.",
+    title: "Marriott Bonvoy™ Gold Elite Status",
+    body: "Your ownership grants you Marriott Bonvoy™ Gold Elite Status (One Gold Elite upgrade per Unit) across 30+ brands, with extended access through 2029—offering you elevated perks, priority recognition, and exceptional experiences worldwide.",
   },
   {
     title: "Destination amenities on-site",
-    body: "Madeira Town Center’s three-acre park and third-floor pedestrian bridge to the beach; dual pools; Cozina fine dining; Bom Bom Pool Bar; Archie’s Bodega Coffee House; Lobby Bar; and grand and intimate event venues animate the resort year-round.",
+    body: "Madeira Town Center’s park and third-floor pedestrian bridge to the beach; dual pools; Cozina fine dining; Bom Bom Pool Bar; Archie’s Bodega Coffee House; Lobby Bar; and grand and intimate event venues animate the resort year-round.",
   },
   {
     title: "John's Pass — ~4M visitors",
@@ -117,7 +138,7 @@ export const HERITAGE = {
   },
   townCenter: {
     title: "Madeira Beach’s new Town Center",
-    body: "Modern Art Deco architecture with a casual beach vibe sits on a triangular block between downtown Madeira and Archibald Memorial Park, anchored by a 3-acre public ground-level park and a 3rd-floor pedestrian bridge that leads directly to the Gulf beach.",
+    body: "Modern Art Deco architecture with a casual beach vibe sits on a triangular block between downtown Madeira and Archibald Memorial Park, anchored by a public ground-level park and a 3rd-floor pedestrian bridge that leads directly to the Gulf beach.",
   },
 } as const;
 
@@ -133,6 +154,10 @@ export const FOUNDERS_PRIVILEGES = [
   {
     title: "Full resort amenity access",
     body: "Enjoy complete access to The Beachmaker’s amenity world — dining, pools, lounges, coffee house, and event venues — as a defining privilege of Founders ownership.",
+  },
+  {
+    title: "Marriott Bonvoy™ Gold Elite Status",
+    body: "Your ownership grants you Marriott Bonvoy™ Gold Elite Status (One Gold Elite upgrade per Unit) across 30+ brands, with extended access through 2029—offering you elevated perks, priority recognition, and exceptional experiences worldwide.",
   },
 ] as const;
 
@@ -160,7 +185,7 @@ export const PROCESS_STEPS = [
   {
     step: "05",
     title: "Personal Use & Autograph Operations",
-    body: "Enjoy personal stays within your tier’s use rights, with Autograph Collection hotel management operating eligible Resort Residences outside those days. Hands-off ownership; turnkey coastal life.",
+    body: "Enjoy personal stays within your tier’s use rights, with Autograph Collection hotel operations covering eligible Resort Residences outside those days. Expertly managed, effortless ownership — turnkey coastal life.",
   },
 ] as const;
 
@@ -306,13 +331,13 @@ export const SUITE_TYPES: SuiteType[] = [
   },
   {
     id: "villa",
-    name: "One-Bedroom Villa Residence",
+    name: "One Bedroom Villa",
     summary:
-      "A One-Bedroom Villa Residence with expanded living space — including Villa and bunk-villa plan variations within the collection.",
+      "A One Bedroom Villa with expanded living space — true one-bedroom separation for unhurried coastal stays.",
     features: [
       "True one-bedroom villa living",
       "Expanded living and sleeping separation",
-      "Villa and bunk-villa plan variations",
+      "Private bath with stone finishes",
       "Founders Club turnkey furniture package available",
     ],
     renderings: [
@@ -332,17 +357,51 @@ export const SUITE_TYPES: SuiteType[] = [
     floorplans: [
       {
         src: "/images/floorplans/floorplan-1br-villa-a.webp",
-        alt: "Architectural floor plan for the One-Bedroom Villa Residence at The Beachmaker",
+        alt: "Architectural floor plan for the One Bedroom Villa at The Beachmaker",
         width: 1080,
         height: 891,
-        label: "One-Bedroom Villa Plan",
+        label: "One Bedroom Villa Plan",
+      },
+    ],
+  },
+  {
+    id: "family",
+    name: "Family Suite",
+    summary:
+      "A Family Suite with a king bedroom plus bunk sleeping — built for multi-generational Gulf Coast stays.",
+    features: [
+      "King sleeping chamber plus bunk room",
+      "Expanded living lounge",
+      "Family Suite E / D King PLUS Bunk plan family",
+      "Founders Club turnkey furniture package available",
+    ],
+    renderings: [
+      {
+        src: "/images/suite-king-bedroom.webp",
+        alt: "Family Suite king bedroom at The Beachmaker",
+        width: 1600,
+        height: 900,
       },
       {
+        src: "/images/suite-king-living-area.webp",
+        alt: "Family Suite living area at The Beachmaker",
+        width: 1600,
+        height: 900,
+      },
+      {
+        src: "/images/suite-bathroom.webp",
+        alt: "Residence bathroom with stone finishes and wood vanity at The Beachmaker",
+        width: 1600,
+        height: 1154,
+      },
+    ],
+    floorplans: [
+      {
         src: "/images/floorplans/floorplan-1br-bunk-villa-e.webp",
-        alt: "Architectural floor plan for the One-Bedroom Bunk Villa Residence at The Beachmaker",
+        alt: "Architectural floor plan for the Family Suite bunk villa at The Beachmaker",
         width: 1080,
         height: 885,
-        label: "One-Bedroom Bunk Villa Plan",
+        label: "Family Suite · King PLUS Bunk Plan",
       },
     ],
   },
@@ -414,8 +473,8 @@ export const PENTHOUSE_HIGHLIGHTS = [
     body: "Confirmed interior square footages from architectural drawings, verified by PEACE Architecture, Architect of Record. Dimensions are approximate and confirmed in offering documents.",
   },
   {
-    title: "Unlimited personal use",
-    body: "Unlike the ninety-day Resort tier, Private Penthouse Residence owners may enjoy unlimited personal use and full-time living where permitted under the declaration and association rules.",
+    title: "Unlimited personal use · 30-day rentals",
+    body: "Unlike the ninety-day Resort tier, Private Penthouse Residence owners may enjoy unlimited personal use and full-time living where permitted — and may rent as 30-day rentals under the declaration and association rules.",
   },
   {
     title: "Balconies up to 1,474 SF",
@@ -793,13 +852,14 @@ export const RESIDENCE_SUMMARY = {
     floors: "4–7",
     ownership: "161 Resort Residences with recorded title",
     personalUse: "Up to 90 personal-use days per year per declaration",
-    management: "Autograph Collection hotel management outside personal stays",
+    management: "Expertly managed, effortless ownership — Autograph Collection hotel operations outside personal stays",
   },
   penthouses: {
     units: "801–810",
     ownership: "10 Private Penthouse Residences with deeded title",
     sf: "Approx. 2,180–2,986 SF interiors; balconies up to 1,474 SF",
-    personalUse: "Unlimited personal use / full-time living where permitted",
+    personalUse:
+      "Unlimited personal use / full-time living where permitted; eligible for 30-day rentals",
   },
   amenities: [
     "Cozina fine dining restaurant",
@@ -815,7 +875,7 @@ export const RESIDENCE_SUMMARY = {
     "Intimate event venue (~100 guests)",
     "Lower lobby and arrival experience",
     "Entry lounge",
-    "Madeira Beach Town Center 3-acre public park",
+    "Madeira Beach Town Center public park",
     "Third-floor pedestrian bridge to the Gulf",
     "Archibald Memorial Park",
     "Autograph Collection hotel services",
@@ -848,12 +908,12 @@ export const FAQS = [
   {
     question: "How do ninety personal-use days differ from Private Penthouse Residences?",
     answer:
-      "Resort Residences allow up to ninety owner personal-use days per year; continuous full-time occupancy is not permitted for that tier. Each Private Penthouse Residence—Units 801 through 810—permits unlimited personal use and full-time living where the declaration allows. Both tiers are deeded ownership; use rights differ.",
+      "Resort Residences allow up to ninety owner personal-use days per year; continuous full-time occupancy is not permitted for that tier. Each Private Penthouse Residence—Units 801 through 810—permits unlimited personal use and full-time living where the declaration allows, and may be rented as 30-day rentals. Both tiers are deeded ownership; use rights differ.",
   },
   {
-    question: "How does Autograph Collection management work for owners?",
+    question: "How does expert management work for owners?",
     answer:
-      "Outside an owner's personal stays, eligible Resort Residences may participate in Marriott Autograph Collection hotel operations managed by a qualified operator. Guest services, housekeeping, maintenance, and brand standards are handled professionally. Program enrollment, revenue allocation, and owner obligations are defined in the condominium documents and hotel management agreement.",
+      "Expertly managed, effortless ownership: outside an owner's personal stays, eligible Resort Residences may participate in Marriott Autograph Collection hotel operations with a qualified operator. Guest services, housekeeping, maintenance, and brand standards are handled professionally. Program enrollment, revenue allocation, and owner obligations are defined in the condominium documents and hotel management agreement.",
   },
   {
     question: "What supports occupancy and long-term demand?",

@@ -282,37 +282,73 @@ export function findUnitByNumber(query: string): PrivateUnit | undefined {
   });
 }
 
-const CATEGORY_QUERY_ALIASES: Record<string, string[]> = {
-  king: ["king suite"],
-  "double queen": ["double queen suite", "double queen"],
-  villa: ["villa / 1 bedroom villa", "hospitality villa", "villa"],
-  family: ["family suite"],
-  cabana: ["cabana suite"],
-  hospitality: ["hospitality suite", "hospitality suite connector"],
-  penthouse: ["private penthouse residence", "penthouse"],
-  "1 bedroom": ["1 bedroom suite"],
-};
+/** Ordered matchers — first hit wins so Family doesn't fall through to King. */
+const CATEGORY_MATCHERS: { id: string; test: RegExp; match: RegExp }[] = [
+  { id: "family", test: /\bfamily\b|\bbunk\b/i, match: /family\s*suite|bunk/i },
+  {
+    id: "double-queen",
+    test: /\bdouble\s*queen\b|\bdq\b/i,
+    match: /double\s*queen/i,
+  },
+  { id: "cabana", test: /\bcabana\b/i, match: /cabana/i },
+  {
+    id: "hospitality",
+    test: /\bhospitality\b/i,
+    match: /hospitality/i,
+  },
+  {
+    id: "villa",
+    test: /\bvilla\b|\b1\s*bedroom\b|\bone[-\s]?bedroom\b/i,
+    match: /villa\s*\/\s*1\s*bedroom|1\s*bedroom\s*villa|\bvilla\b/i,
+  },
+  {
+    id: "penthouse",
+    test: /\bpenthouse\b|\b801\b|\b8\d{2}\b/i,
+    match: /penthouse|private\s*penthouse/i,
+  },
+  {
+    id: "king",
+    test: /\bking\b/i,
+    match: /\bking\s*suite\b|\bverandah\s*king\b|\bking\s*[abc]\b|\bking\b/i,
+  },
+];
 
-function categorySearchTerms(query: string): string[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  const terms = new Set<string>([q]);
-  for (const [alias, expansions] of Object.entries(CATEGORY_QUERY_ALIASES)) {
-    if (q.includes(alias) || alias.includes(q)) {
-      for (const term of expansions) terms.add(term);
-    }
+export function detectRoomCategoryId(query: string): string | null {
+  const q = query.trim();
+  if (!q) return null;
+  for (const item of CATEGORY_MATCHERS) {
+    if (item.test.test(q)) return item.id;
   }
-  return [...terms];
+  return null;
 }
 
 export function findUnitsByCategory(query: string): PrivateUnit[] {
-  const terms = categorySearchTerms(query);
-  if (terms.length === 0) return [];
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  const matcher = CATEGORY_MATCHERS.find((item) => item.test.test(q));
+  if (!matcher) return [];
 
   return PRIVATE_UNITS.filter((u) => {
-    const haystack = `${u.category} ${u.type}`.toLowerCase();
-    return terms.some((term) => haystack.includes(term));
+    const haystack = `${u.category} ${u.type}`;
+    if (matcher.id === "villa") {
+      // Keep Hospitality Villas out of One Bedroom Villa asks.
+      if (/hospitality/i.test(haystack)) return false;
+      return /villa\s*\/\s*1\s*bedroom|1\s*bedroom\s*villa|\bvilla\b/i.test(haystack);
+    }
+    if (matcher.id === "king") {
+      // Keep Family Suite (King + Bunk) out of King Suite asks.
+      if (/family|bunk/i.test(haystack)) return false;
+      return /\bking\b/i.test(haystack);
+    }
+    return matcher.match.test(haystack);
   });
+}
+
+export function findActiveUnitsByCategory(query: string): PrivateUnit[] {
+  return findUnitsByCategory(query)
+    .filter((u) => u.status === "Active")
+    .sort((a, b) => a.floor - b.floor || a.unit.localeCompare(b.unit, undefined, { numeric: true }));
 }
 
 export function formatUsd(n: number): string {

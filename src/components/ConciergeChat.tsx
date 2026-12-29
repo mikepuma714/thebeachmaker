@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { ConciergeMarkdown } from "@/components/ConciergeMarkdown";
-import { FloorplanCard, ProjectionCard } from "@/components/ConciergeAttachments";
+import {
+  FloorplanCard,
+  InventoryUnitCard,
+  ProjectionCard,
+} from "@/components/ConciergeAttachments";
 import { LeadOptInNotice } from "@/components/LeadOptInNotice";
 import { TextWithUsModal } from "@/components/TextWithUsModal";
 import type { ConciergeApiResponse, ConciergeAttachment } from "@/lib/concierge-types";
@@ -18,7 +22,7 @@ type ChatMessage = {
 };
 
 const SUGGESTIONS = [
-  "Show me floor plans",
+  "What king suites are available?",
   "Show me the 1 Bedroom Villa floor plan",
   "Share Davidson projections",
   "How much is unit 507?",
@@ -303,13 +307,26 @@ export function ConciergeChat() {
 
                 {message.attachments?.length ? (
                   <div className="max-w-[95%] space-y-2.5" data-concierge-attachments>
-                    {message.attachments.map((attachment) =>
-                      attachment.kind === "floorplan" ? (
-                        <FloorplanCard key={attachment.id} plan={attachment} />
-                      ) : (
-                        <ProjectionCard key={attachment.id} doc={attachment} />
-                      ),
-                    )}
+                    {message.attachments.map((attachment) => {
+                      if (attachment.kind === "floorplan") {
+                        return <FloorplanCard key={attachment.id} plan={attachment} />;
+                      }
+                      if (attachment.kind === "inventory-unit") {
+                        return (
+                          <InventoryUnitCard
+                            key={attachment.id}
+                            unit={attachment}
+                            onViewDetails={(prompt) => {
+                              if (busy) return;
+                              scrollIntentRef.current = "user";
+                              setMessages((prev) => [...prev, { role: "user", content: prompt }]);
+                              void ask(prompt);
+                            }}
+                          />
+                        );
+                      }
+                      return <ProjectionCard key={attachment.id} doc={attachment} />;
+                    })}
                   </div>
                 ) : null}
 
