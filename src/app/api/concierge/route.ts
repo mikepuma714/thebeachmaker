@@ -143,7 +143,7 @@ function inventoryReplyMarkdown(
     "",
     "### Snapshot",
     ...preview,
-    cards.length > 3 ? `- _…and ${cards.length - 3} more in the cards below_` : "",
+    cards.length > 3 ? `- *…and ${cards.length - 3} more in the cards below*` : "",
     "",
     "Use **View details** on a card (or ask **tell me more about** a unit number) for deposit math and the floor plan.",
     "",
