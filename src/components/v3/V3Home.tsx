@@ -22,7 +22,6 @@ const REASONS = [
 ] as const;
 
 const NAV_CHIPS = [
-  { id: "why", label: "Why" },
   { id: "price", label: "Price" },
   { id: "available", label: "Available" },
   { id: "how-to-buy", label: "How to buy" },
@@ -133,7 +132,7 @@ export function V3Home({
 
   useEffect(() => {
     const root = document.documentElement;
-    if (introDone) root.style.setProperty("--concierge-bottom", "5.25rem");
+    if (introDone) root.style.setProperty("--concierge-bottom", "6.75rem");
     else root.style.removeProperty("--concierge-bottom");
     return () => {
       root.style.removeProperty("--concierge-bottom");
@@ -265,7 +264,7 @@ export function V3Home({
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 md:h-[3.5rem] md:px-6">
           <button
             type="button"
-            onClick={() => scrollToId(introDone ? "why" : "intro")}
+            onClick={() => scrollToId(introDone ? "price" : "intro")}
             className="flex min-w-0 items-center gap-2 sm:gap-3"
             aria-label="The Beachmaker home"
           >
@@ -393,16 +392,16 @@ export function V3Home({
                   return (
                     <li
                       key={reason}
-                      className={`flex gap-4 sm:gap-5 ${
+                      className={`grid grid-cols-[2.75rem_1fr] items-start gap-x-4 sm:grid-cols-[3.5rem_1fr] sm:gap-x-5 ${
                         visible
                           ? "motion-safe:animate-[dropIn_0.55s_ease-out] motion-reduce:opacity-100"
                           : "invisible opacity-0"
                       }`}
                     >
-                      <span className="shrink-0 font-serif text-4xl leading-none text-goldsands sm:text-5xl md:text-6xl">
+                      <span className="font-serif text-4xl leading-none text-goldsands sm:text-5xl md:text-[3.75rem]">
                         {i + 1}
                       </span>
-                      <p className="pt-1 text-base leading-relaxed text-ivory/90 sm:pt-2 sm:text-lg md:text-xl">
+                      <p className="pt-[0.2em] text-[17px] leading-snug text-ivory/90 md:text-[22px] md:leading-snug">
                         {reason}
                       </p>
                     </li>
@@ -417,11 +416,11 @@ export function V3Home({
                   Now that should be enough. But if you need more, scroll down.
                 </p>
                 <a
-                  href="#why"
+                  href="#price"
                   onClick={(e) => {
                     e.preventDefault();
                     finishIntro();
-                    scrollToId("why");
+                    scrollToId("price");
                   }}
                   className="flex flex-col items-center gap-2 text-ivory/45 motion-safe:animate-bounce"
                   aria-label="Scroll to content"
@@ -434,25 +433,8 @@ export function V3Home({
         </section>
       ) : null}
 
-      <div className={introDone ? "pb-20 md:pb-0" : "invisible h-0 overflow-hidden"}>
-        <section
-          id="why"
-          className="scroll-mt-28 border-b border-ink/10 bg-bathysmal px-5 pb-16 pt-24 text-ivory sm:scroll-mt-20 md:px-8 md:pt-28 md:pb-20"
-        >
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-serif text-4xl md:text-5xl">Three reasons to own</h2>
-            <ol className="mt-10 space-y-8">
-              {REASONS.map((r, i) => (
-                <li key={r} className="flex gap-5">
-                  <span className="font-serif text-3xl text-goldsands md:text-4xl">{i + 1}</span>
-                  <p className="pt-1 text-base leading-relaxed text-ivory/85 md:text-lg">{r}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section id="price" className="scroll-mt-28 bg-bathysmal px-5 py-16 text-ivory sm:scroll-mt-20 md:px-8 md:py-20">
+      <div className={introDone ? "pb-24 md:pb-0" : "invisible h-0 overflow-hidden"}>
+        <section id="price" className="scroll-mt-28 bg-bathysmal px-5 pb-16 pt-24 text-ivory sm:scroll-mt-20 md:px-8 md:pb-20 md:pt-28">
           <div className="mx-auto max-w-6xl">
             <h2 className="max-w-2xl font-serif text-3xl leading-snug md:text-4xl">
               The reasons to buy are simple. So is the pricing.
@@ -812,7 +794,10 @@ export function V3Home({
       </div>
 
       {introDone ? (
-        <div className="fixed inset-x-0 bottom-0 z-[55] border-t border-ink/15 bg-linen/95 p-3 backdrop-blur md:hidden">
+        <div
+          className="fixed inset-x-0 bottom-0 z-[72] border-t border-ink/15 bg-linen/95 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+          data-mobile-cta
+        >
           <div className="mx-auto flex max-w-lg gap-2">
             <a
               href={TEXT_INSTANT_SMS_HREF}

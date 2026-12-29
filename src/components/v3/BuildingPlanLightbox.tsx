@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ELEVATION_IMAGES,
   FLOOR_PLAN_IMAGES,
   getUnitLocation,
+  type UnitSide,
 } from "@/data/unitLocations";
 import { formatUsdClient } from "@/components/v3/v3Usd";
 import type { V3PublicUnit } from "@/lib/v3/types";
@@ -13,6 +14,19 @@ import type { V3PublicUnit } from "@/lib/v3/types";
 type Props = {
   unit: V3PublicUnit;
   onClose: () => void;
+};
+
+/** Vertical window of each source elevation, in image coordinates (0–1).
+ *  Crops sky, the stacked street sign, and the repeated gulf pools so the
+ *  building fills the frame. Markers stay in full-image percent. */
+const ELEVATION_CROP: Record<UnitSide, { top: number; bottom: number }> = {
+  street: { top: 0.63, bottom: 0.91 },
+  gulf: { top: 0.29, bottom: 0.68 },
+};
+
+const ELEVATION_SIZE: Record<UnitSide, { width: number; height: number }> = {
+  street: { width: 1600, height: 1194 },
+  gulf: { width: 1600, height: 1183 },
 };
 
 function UnitMarker({
@@ -32,6 +46,8 @@ function UnitMarker({
       style={{ left: `${xPct}%`, top: `${yPct}%` }}
       aria-hidden
       data-plan-marker
+      data-marker-x={xPct}
+      data-marker-y={yPct}
     >
       <span className="absolute left-0 top-0 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ivory bg-redington shadow-[0_0_0_3px_rgba(29,37,45,0.35)]" />
       <span className="absolute left-0 top-0 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-redington/40 motion-safe:animate-[markerPulse_1.6s_ease-out_infinite] motion-reduce:hidden" />
@@ -48,14 +64,114 @@ function UnitMarker({
   );
 }
 
+function ElevationFrame({
+  side,
+  src,
+  xPct,
+  yPct,
+  label,
+}: {
+  side: UnitSide;
+  src: string;
+  xPct: number;
+  yPct: number;
+  label: string;
+}) {
+  const crop = ELEVATION_CROP[side];
+  const size = ELEVATION_SIZE[side];
+  const cropHeight = crop.bottom - crop.top;
+  const aspect = size.width / (size.height * cropHeight);
+  const imageLayerStyle = {
+    height: `${100 / cropHeight}%`,
+    top: `${(-crop.top / cropHeight) * 100}%`,
+  };
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [frameWidth, setFrameWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const layout = () => {
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      const minHeight = mobile ? 168 : 0;
+      const naturalHeight = scroller.clientWidth / aspect;
+      const height = Math.max(naturalHeight, minHeight);
+      setFrameWidth(height * aspect);
+    };
+    layout();
+    const ro = new ResizeObserver(layout);
+    ro.observe(scroller);
+    return () => ro.disconnect();
+  }, [aspect]);
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const marker = scroller?.querySelector<HTMLElement>("[data-plan-marker]");
+    if (!scroller || !marker || frameWidth == null) return;
+    const markerBox = marker.getBoundingClientRect();
+    const scrollBox = scroller.getBoundingClientRect();
+    const center =
+      scroller.scrollLeft +
+      (markerBox.left - scrollBox.left) -
+      scroller.clientWidth / 2 +
+      markerBox.width / 2;
+    scroller.scrollLeft = Math.max(0, center);
+  }, [frameWidth, xPct, yPct]);
+
+  return (
+    <figure>
+      <figcaption className="mb-2 text-[11px] tracking-[0.04em] text-ivory/70">
+        {side === "gulf" ? "Gulf side" : "Street side"}
+      </figcaption>
+      <div ref={scrollRef} className="overflow-x-auto" data-elevation-scroll>
+        <div
+          className="relative overflow-hidden bg-bathysmal-mid"
+          style={{
+            width: frameWidth ? `${frameWidth}px` : "100%",
+            aspectRatio: `${size.width} / ${size.height * cropHeight}`,
+            backgroundRepeat: "no-repeat",
+          }}
+          data-lightbox-elevation
+          data-elevation-side={side}
+        >
+          <div
+            className="absolute left-0 w-full"
+            style={imageLayerStyle}
+            data-elevation-image
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt=""
+              width={size.width}
+              height={size.height}
+              className="absolute inset-0 h-full w-full max-w-none object-cover"
+              style={{
+                objectFit: "cover",
+                objectPosition: `${xPct}% ${((crop.top + crop.bottom) / 2) * 100}%`,
+                backgroundRepeat: "no-repeat",
+              }}
+              draggable={false}
+            />
+            <UnitMarker
+              xPct={xPct}
+              yPct={yPct}
+              label={label}
+              side={xPct > 70 ? "left" : "right"}
+            />
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
 export function BuildingPlanLightbox({ unit, onClose }: Props) {
   const loc = getUnitLocation(unit.unit);
   const planSrc = FLOOR_PLAN_IMAGES[unit.floor];
   const planSize = unit.floor === 8 ? { width: 3400, height: 2200 } : { width: 5100, height: 3300 };
   const rendering = loc?.rendering;
   const elevationSrc = rendering ? ELEVATION_IMAGES[rendering.side] : null;
-  const elevationSize =
-    rendering?.side === "street" ? { width: 1600, height: 1194 } : { width: 1600, height: 1183 };
   const planScrollRef = useRef<HTMLDivElement>(null);
   const label = `Residence ${unit.unit}`;
   const markerSide =
@@ -93,18 +209,18 @@ export function BuildingPlanLightbox({ unit, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-bathysmal/92 p-3 md:p-8"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-bathysmal/92 p-3 md:p-8"
       role="dialog"
       aria-modal
       aria-labelledby="plan-lightbox-title"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[94vh] w-full max-w-5xl overflow-y-auto bg-bathysmal text-ivory shadow-2xl"
+        className="relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden bg-bathysmal text-ivory shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         data-lightbox-panel
       >
-        <div className="sticky top-0 z-20 flex items-start justify-between gap-4 border-b border-white/10 bg-bathysmal/95 px-5 py-4 backdrop-blur md:px-8">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 bg-bathysmal px-5 py-4 md:px-8">
           <div>
             <h2 id="plan-lightbox-title" className="font-serif text-2xl md:text-3xl">
               {label}
@@ -122,104 +238,91 @@ export function BuildingPlanLightbox({ unit, onClose }: Props) {
           </button>
         </div>
 
-        <div className="space-y-8 px-5 py-6 md:px-8 md:py-8">
-          {elevationSrc && rendering ? (
-            <div data-lightbox-elevation>
-              <p className="mb-3 text-[10px] uppercase tracking-[0.18em] text-ivory/55">
-                On the building · {rendering.side === "gulf" ? "Gulf side" : "Street front"}
-              </p>
-              <div className="relative w-full overflow-hidden bg-bathysmal-mid">
-                <Image
-                  src={elevationSrc}
-                  alt=""
-                  width={elevationSize.width}
-                  height={elevationSize.height}
-                  className="h-auto w-full"
-                  sizes="(min-width: 768px) 960px, 100vw"
-                  priority
-                />
-                <UnitMarker
-                  xPct={rendering.xPct}
-                  yPct={rendering.yPct}
-                  label={label}
-                  side={rendering.xPct > 70 ? "left" : "right"}
-                />
-              </div>
-            </div>
-          ) : null}
+        <div className="min-h-0 flex-1 overflow-y-auto" data-lightbox-scroll>
+          <div className="space-y-8 px-5 py-6 md:px-8 md:py-8">
+            {elevationSrc && rendering ? (
+              <ElevationFrame
+                side={rendering.side}
+                src={elevationSrc}
+                xPct={rendering.xPct}
+                yPct={rendering.yPct}
+                label={label}
+              />
+            ) : null}
 
-          {planSrc ? (
-            <div data-lightbox-plan>
-              <p className="mb-3 text-[10px] uppercase tracking-[0.18em] text-ivory/55">
-                Level {unit.floor} floor plan
-              </p>
-              <div
-                ref={planScrollRef}
-                className="overflow-x-auto bg-linen-deep p-2 md:p-3"
-              >
-                <div className="relative min-w-[40rem] bg-linen-deep md:min-w-0">
-                  <Image
-                    src={planSrc}
-                    alt=""
-                    width={planSize.width}
-                    height={planSize.height}
-                    className="h-auto w-full mix-blend-multiply contrast-[0.97]"
-                    sizes="(min-width: 768px) 960px, 640px"
-                    onLoad={scrollPlanToMarker}
-                  />
-                  {loc?.plan ? (
-                    <UnitMarker
-                      xPct={loc.plan.xPct}
-                      yPct={loc.plan.yPct}
-                      label={label}
-                      side={markerSide}
+            {planSrc ? (
+              <div data-lightbox-plan>
+                <p className="mb-3 text-[10px] uppercase tracking-[0.18em] text-ivory/55">
+                  Level {unit.floor} floor plan
+                </p>
+                <div
+                  ref={planScrollRef}
+                  className="overflow-x-auto bg-linen-deep p-2 md:p-3"
+                >
+                  <div className="relative min-w-[40rem] bg-linen-deep md:min-w-0">
+                    <Image
+                      src={planSrc}
+                      alt=""
+                      width={planSize.width}
+                      height={planSize.height}
+                      className="h-auto w-full mix-blend-multiply contrast-[0.97]"
+                      sizes="(min-width: 768px) 960px, 640px"
+                      onLoad={scrollPlanToMarker}
                     />
-                  ) : null}
+                    {loc?.plan ? (
+                      <UnitMarker
+                        xPct={loc.plan.xPct}
+                        yPct={loc.plan.yPct}
+                        label={label}
+                        side={markerSide}
+                      />
+                    ) : null}
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          <div className="grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-2" data-lightbox-math>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-ivory/55">Residence</p>
-              <p className="mt-2 font-serif text-3xl tabular-nums">{unit.priceLabel}</p>
-              <p className="mt-2 text-sm text-ivory/80">
-                {unit.acSqft.toLocaleString()} SF AC
-                {unit.balconySqft > 0
-                  ? ` · ${unit.balconySqft.toLocaleString()} SF balcony`
-                  : ""}
-                {" · "}
-                {unit.totalSqft.toLocaleString()} SF total
-              </p>
-              {unit.sleepsLabel ? (
-                <p className="mt-1 text-sm text-ivory/70">{unit.sleepsLabel}</p>
-              ) : null}
+            <div className="grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-2" data-lightbox-math>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-ivory/55">Residence</p>
+                <p className="mt-2 font-serif text-3xl tabular-nums">{unit.priceLabel}</p>
+                <p className="mt-2 text-sm text-ivory/80">
+                  {unit.acSqft.toLocaleString()} SF AC
+                  {unit.balconySqft > 0
+                    ? ` · ${unit.balconySqft.toLocaleString()} SF balcony`
+                    : ""}
+                  {" · "}
+                  {unit.totalSqft.toLocaleString()} SF total
+                </p>
+                {unit.sleepsLabel ? (
+                  <p className="mt-1 text-sm text-ivory/70">{unit.sleepsLabel}</p>
+                ) : null}
+              </div>
+              <dl className="space-y-3 text-sm">
+                <div className="flex justify-between gap-4 border-b border-white/10 pb-2">
+                  <dt className="text-ivory/65">Due at signing</dt>
+                  <dd className="tabular-nums">{formatUsdClient(unit.deposit.dueAtSigning)}</dd>
+                </div>
+                <div className="flex justify-between gap-4 border-b border-white/10 pb-2">
+                  <dt className="text-ivory/65">Top-up after 15-day review</dt>
+                  <dd className="tabular-nums">
+                    {formatUsdClient(unit.deposit.additionalAfter15DayReview)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 border-b border-white/10 pb-2">
+                  <dt className="text-ivory/65">20% total deposit</dt>
+                  <dd className="tabular-nums">
+                    {formatUsdClient(unit.deposit.totalDeposit20Pct)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-ivory/65">Due at closing (80%)</dt>
+                  <dd className="tabular-nums">
+                    {formatUsdClient(unit.deposit.dueAtClosing80Pct)}
+                  </dd>
+                </div>
+              </dl>
             </div>
-            <dl className="space-y-3 text-sm">
-              <div className="flex justify-between gap-4 border-b border-white/10 pb-2">
-                <dt className="text-ivory/65">Due at signing</dt>
-                <dd className="tabular-nums">{formatUsdClient(unit.deposit.dueAtSigning)}</dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-white/10 pb-2">
-                <dt className="text-ivory/65">Top-up after 15-day review</dt>
-                <dd className="tabular-nums">
-                  {formatUsdClient(unit.deposit.additionalAfter15DayReview)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-white/10 pb-2">
-                <dt className="text-ivory/65">20% total deposit</dt>
-                <dd className="tabular-nums">
-                  {formatUsdClient(unit.deposit.totalDeposit20Pct)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-ivory/65">Due at closing (80%)</dt>
-                <dd className="tabular-nums">
-                  {formatUsdClient(unit.deposit.dueAtClosing80Pct)}
-                </dd>
-              </div>
-            </dl>
           </div>
         </div>
       </div>
