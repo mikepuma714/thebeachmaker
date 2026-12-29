@@ -34,11 +34,23 @@ export function Footer() {
           <p className="text-sm text-ivory/80">{SITE_NAME} · Madeira Beach, Florida</p>
         </div>
 
-        {/* Footprints end the sand journey */}
-        <div className="mt-12 flex items-end gap-6 opacity-60" aria-hidden="true">
-          <img src="/images/brand/footprint.svg" alt="" className="h-10 w-auto -rotate-[18deg]" />
-          <img src="/images/brand/footprint.svg" alt="" className="mb-2 h-10 w-auto rotate-[14deg]" />
-          <img src="/images/brand/footprint.svg" alt="" className="h-10 w-auto -rotate-[12deg]" />
+        {/* Photographic footprints arrive as the shoreline journey ends */}
+        <div className="mt-12 flex items-end gap-8 opacity-70" aria-hidden="true">
+          <img
+            src="/images/brand/footprint-left.png"
+            alt=""
+            className="h-14 w-auto -rotate-[18deg]"
+          />
+          <img
+            src="/images/brand/footprint-right.png"
+            alt=""
+            className="mb-3 h-14 w-auto rotate-[14deg]"
+          />
+          <img
+            src="/images/brand/footprint-01.png"
+            alt=""
+            className="h-14 w-auto -rotate-[10deg]"
+          />
         </div>
 
         <div className="mt-14 grid gap-10 border-t border-white/15 pt-10 md:grid-cols-2">

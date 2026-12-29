@@ -8,25 +8,25 @@ import { useInquiry } from "@/components/InquiryProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FRAME_COUNT = 112;
+const FRAME_COUNT = 220;
 const HI = (i: number) => `/images/hero-frames/hi/frame-${String(i + 1).padStart(3, "0")}.webp`;
 const LO = (i: number) => `/images/hero-frames/lo/frame-${String(i + 1).padStart(3, "0")}.webp`;
 
 const CHAPTERS = [
   {
-    range: [0, 0.28] as const,
+    range: [0, 0.32] as const,
     eyebrow: "Madeira Beach",
     title: "Arrive on the Gulf",
     body: "One mile from John's Pass — 161 Resort Residences and 10 Private Penthouse Residences at Autograph Collection.",
   },
   {
-    range: [0.28, 0.62] as const,
+    range: [0.32, 0.68] as const,
     eyebrow: "Ownership",
     title: "You own your Residence",
     body: "Deeded Gulf Coast ownership with 90 personal-use days on Resort Residences — hotel-managed outside your stays.",
   },
   {
-    range: [0.62, 1] as const,
+    range: [0.68, 1] as const,
     eyebrow: "Inside",
     title: "Step into your suite",
     body: "The journey ends where ownership feels like home — refined Residences ready for coastal living.",
@@ -65,7 +65,7 @@ export function HeroCanvas() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const chaptersRef = useRef<HTMLDivElement>(null);
+  const exitRef = useRef<HTMLDivElement>(null);
   const [scrub, setScrub] = useState(false);
   const [framesReady, setFramesReady] = useState(false);
   const [chapter, setChapter] = useState(0);
@@ -94,6 +94,7 @@ export function HeroCanvas() {
     const section = sectionRef.current;
     const pin = pinRef.current;
     const canvas = canvasRef.current;
+    const exit = exitRef.current;
     if (!section || !pin || !canvas) return;
 
     const canvasEl = canvas;
@@ -125,8 +126,10 @@ export function HeroCanvas() {
       if (!ctx) return;
       const w = canvasEl.clientWidth;
       const h = canvasEl.clientHeight;
+      // Frame scrub uses first 92% of pin; last 8% is exit wipe
+      const frameProgress = Math.min(1, progress / 0.92);
       const max = FRAME_COUNT - 1;
-      const exact = progress * max;
+      const exact = frameProgress * max;
       const i0 = Math.min(max, Math.floor(exact));
       const i1 = Math.min(max, i0 + 1);
       const t = exact - i0;
@@ -157,6 +160,10 @@ export function HeroCanvas() {
     resize();
     window.addEventListener("resize", resize);
 
+    if (exit) {
+      gsap.set(exit, { clipPath: "inset(100% 0 0 0)" });
+    }
+
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: section,
@@ -168,16 +175,23 @@ export function HeroCanvas() {
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           paint(self.progress);
+          const frameProgress = Math.min(1, self.progress / 0.92);
           const idx = CHAPTERS.findIndex(
-            (c) => self.progress >= c.range[0] && self.progress < c.range[1],
+            (c) => frameProgress >= c.range[0] && frameProgress < c.range[1],
           );
           setChapter(idx === -1 ? CHAPTERS.length - 1 : idx);
+
+          // La Vida-style clip-path exit: linen sweeps up over the final beat
+          if (exit) {
+            const exitT = Math.max(0, (self.progress - 0.88) / 0.12);
+            const pct = (1 - exitT) * 100;
+            gsap.set(exit, { clipPath: `inset(${pct}% 0 0 0)` });
+          }
         },
       });
     }, section);
 
     (async () => {
-      // Progressive: low-res every 4th, then fill lo, then hi
       const seed = Array.from({ length: FRAME_COUNT }, (_, i) => i).filter((i) => i % 4 === 0);
       await Promise.all(seed.map((i) => load(LO(i), i, lo)));
       if (cancelled) return;
@@ -231,11 +245,7 @@ export function HeroCanvas() {
         ) : null}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bathysmal/80 via-bathysmal/25 to-bathysmal/35" />
 
-        {/* Desktop scrub chapters */}
-        <div
-          ref={chaptersRef}
-          className="relative z-10 flex h-full flex-col justify-end px-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-28 md:px-12 md:pb-20 lg:max-w-[calc(100%-7rem)]"
-        >
+        <div className="relative z-10 flex h-full flex-col justify-end px-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-28 md:px-12 md:pb-20">
           {scrub ? (
             <div key={chapter} className="max-w-2xl animate-[fadeUp_0.55s_ease-out]">
               <p className="text-[12px] font-medium uppercase tracking-[0.28em] text-ivory/90">
@@ -294,10 +304,7 @@ export function HeroCanvas() {
           </div>
 
           {scrub ? (
-            <nav
-              aria-label="Hero chapters"
-              className="mt-8 flex gap-2"
-            >
+            <nav aria-label="Hero chapters" className="mt-8 flex gap-2">
               {CHAPTERS.map((c, i) => (
                 <button
                   key={c.title}
@@ -310,7 +317,7 @@ export function HeroCanvas() {
                     const start = section.offsetTop;
                     const span = section.offsetHeight - window.innerHeight;
                     const mid = (c.range[0] + c.range[1]) / 2;
-                    const top = start + span * mid;
+                    const top = start + span * mid * 0.92;
                     const lenis = window.__beachmakerLenis;
                     if (lenis) lenis.scrollTo(top, { duration: 1 });
                     else window.scrollTo({ top, behavior: "smooth" });
@@ -320,6 +327,14 @@ export function HeroCanvas() {
             </nav>
           ) : null}
         </div>
+
+        {/* Clip-path exit sweep into next linen world */}
+        <div
+          ref={exitRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-40 hidden bg-linen lg:block"
+          style={{ clipPath: "inset(100% 0 0 0)" }}
+        />
       </div>
     </section>
   );

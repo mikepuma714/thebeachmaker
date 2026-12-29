@@ -1,121 +1,215 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FOOTPRINTS = Array.from({ length: 14 }, (_, i) => ({
-  id: i,
-  side: i % 2 === 0 ? "left" : "right",
-  top: 6 + i * 6.5,
-  rotate: i % 2 === 0 ? -18 : 16,
-}));
+const FOOTPRINT_COUNT = 10;
 
-/** Desktop sand strip with scrubbed footprints; mobile: thin edge between chapters. */
-export function SandJourney() {
-  const stripRef = useRef<HTMLDivElement>(null);
+/**
+ * La Vida vine analogue: left shoreline strip grows via scroll-scrubbed mask
+ * only within the process/ownership journey (after the hero). Live water loop
+ * plays inside the sticky strip; photographic footprints press in one by one.
+ */
+export function ShorelineJourney({ children }: { children: ReactNode }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const maskRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const strip = stripRef.current;
-    if (!strip) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      strip.querySelectorAll<HTMLElement>("[data-footprint]").forEach((el) => {
+    const section = sectionRef.current;
+    const mask = maskRef.current;
+    const video = videoRef.current;
+    if (!section || !mask) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const desktop = window.matchMedia("(min-width: 1024px)").matches;
+
+    if (reduced || !desktop) {
+      gsap.set(mask, { clipPath: "inset(0 0 0 0)" });
+      section.querySelectorAll<HTMLElement>("[data-footprint]").forEach((el) => {
         el.style.opacity = "0.55";
       });
       return;
     }
 
-    const prints = strip.querySelectorAll<HTMLElement>("[data-footprint]");
-    gsap.set(prints, { opacity: 0, y: 12, scale: 0.92 });
+    // Start fully masked (nothing visible); grow downward like La Vida vine
+    gsap.set(mask, { clipPath: "inset(0 0 100% 0)" });
+    const prints = section.querySelectorAll<HTMLElement>("[data-footprint]");
+    gsap.set(prints, { opacity: 0, scale: 0.86, y: 10 });
 
-    const triggers = Array.from(prints).map((print, index) =>
-      ScrollTrigger.create({
-        trigger: document.documentElement,
-        start: () => `${(index / prints.length) * 85}% top`,
-        end: () => `${((index + 1) / prints.length) * 90}% top`,
-        scrub: 0.45,
-        onUpdate: (self) => {
-          gsap.set(print, {
-            opacity: Math.min(0.7, self.progress * 1.2),
-            y: 12 * (1 - self.progress),
-            scale: 0.92 + self.progress * 0.08,
-          });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top 70%",
+          end: "bottom bottom",
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+          onEnter: () => {
+            void video?.play().catch(() => undefined);
+          },
+          onEnterBack: () => {
+            void video?.play().catch(() => undefined);
+          },
+          onLeave: () => {
+            video?.pause();
+          },
+          onLeaveBack: () => {
+            video?.pause();
+          },
         },
-      }),
-    );
+      });
 
-    return () => triggers.forEach((t) => t.kill());
+      // Soft feathered leading edge via gradient mask + clip-path scrub
+      tl.to(
+        mask,
+        {
+          clipPath: "inset(0 0 0% 0)",
+          ease: "none",
+          duration: 1,
+        },
+        0,
+      );
+
+      prints.forEach((print, index) => {
+        const start = 0.08 + (index / prints.length) * 0.82;
+        tl.to(
+          print,
+          {
+            opacity: 0.72,
+            scale: 1,
+            y: 0,
+            duration: 0.08,
+            ease: "none",
+          },
+          start,
+        );
+      });
+    }, section);
+
+    // Try autoplay once in view
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) void video?.play().catch(() => undefined);
+          else video?.pause();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(section);
+
+    return () => {
+      io.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   return (
-    <>
-      {/* Desktop vertical sand strip — right edge, never over text */}
+    <section
+      ref={sectionRef}
+      id="ownership-journey"
+      className="shoreline-journey relative"
+      data-shoreline-journey
+    >
+      {/* Desktop sticky shoreline — LEFT. Wide enough for water + sand to read. */}
       <aside
-        ref={stripRef}
         aria-hidden="true"
-        data-sand-journey
-        className="pointer-events-none fixed right-0 top-0 z-[15] hidden h-screen w-[72px] lg:block xl:w-[88px]"
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden w-[132px] lg:block xl:w-[152px]"
       >
-        <div
-          className="absolute inset-0 opacity-90"
-          style={{
-            background:
-              "linear-gradient(180deg, #e8d9c0 0%, #d9c4a0 22%, #cbb289 48%, #d4bc96 72%, #e2d0b0 100%)",
-            boxShadow: "inset 6px 0 14px rgba(60,45,30,0.12)",
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-40 mix-blend-multiply"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")",
-            backgroundSize: "120px 120px",
-          }}
-        />
-        {FOOTPRINTS.map((fp) => (
-          <img
-            key={fp.id}
-            data-footprint
-            src="/images/brand/footprint.svg"
-            alt=""
-            className="absolute w-9 xl:w-10"
+        <div className="sticky top-0 h-[100svh] h-[100dvh] w-full">
+          <div
+            ref={maskRef}
+            className="relative h-full w-full overflow-hidden"
             style={{
-              top: `${fp.top}%`,
-              left: fp.side === "left" ? "10%" : "42%",
-              transform: `rotate(${fp.rotate}deg)`,
-              filter: "drop-shadow(0 2px 3px rgba(40,30,20,0.25))",
+              clipPath: "inset(0 0 100% 0)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)",
+              maskImage: "linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)",
             }}
-          />
-        ))}
+          >
+            <video
+              ref={videoRef}
+              className="absolute inset-0 h-full w-full object-cover object-left"
+              muted
+              loop
+              playsInline
+              autoPlay
+              preload="auto"
+              poster="/images/brand/shoreline-poster.webp"
+            >
+              <source src="/media/shoreline-loop.webm" type="video/webm" />
+              <source src="/media/shoreline-loop.mp4" type="video/mp4" />
+            </video>
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-black/20 via-black/5 to-transparent" />
+
+            {Array.from({ length: FOOTPRINT_COUNT }, (_, i) => {
+              const side = i % 2 === 0 ? "left" : "right";
+              const src =
+                side === "left"
+                  ? `/images/brand/footprint-${String((i % 4) * 2 + 1).padStart(2, "0")}.png`
+                  : `/images/brand/footprint-${String((i % 4) * 2 + 2).padStart(2, "0")}.png`;
+              return (
+                <img
+                  key={i}
+                  data-footprint
+                  src={src}
+                  alt=""
+                  className="absolute w-[52px] xl:w-[58px]"
+                  style={{
+                    top: `${7 + i * 8.8}%`,
+                    left: side === "left" ? "48%" : "58%",
+                    transform: `rotate(${side === "left" ? -16 : 14}deg)`,
+                    filter: "drop-shadow(0 4px 5px rgba(40,28,14,0.35))",
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
       </aside>
 
-      {/* Mobile: thin sand edge only */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed right-0 top-0 z-[15] h-screen w-[6px] bg-gradient-to-b from-[#e8d9c0] via-[#cbb289] to-[#e2d0b0] opacity-80 lg:hidden"
-      />
-    </>
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[12px] overflow-hidden opacity-95 lg:hidden"
+      >
+        <img
+          src="/images/brand/shoreline-poster.webp"
+          alt=""
+          className="h-full w-[132px] max-w-none object-cover object-left"
+        />
+      </div>
+
+      <div className="relative pl-3 lg:pl-[132px] xl:pl-[152px]">{children}</div>
+    </section>
   );
 }
 
+/** Mobile chapter break with photographic footprints between major beats. */
 export function SandChapterBreak() {
   return (
     <div
       aria-hidden="true"
-      className="relative mx-auto my-2 flex h-10 max-w-xs items-center justify-center gap-8 lg:hidden"
+      className="relative mx-auto my-3 flex h-12 max-w-xs items-center justify-center gap-10 lg:hidden"
     >
       <img
-        src="/images/brand/footprint.svg"
+        src="/images/brand/footprint-left.png"
         alt=""
-        className="h-8 w-auto -rotate-[16deg] opacity-50"
+        className="h-10 w-auto -rotate-[16deg] opacity-55"
       />
       <img
-        src="/images/brand/footprint.svg"
+        src="/images/brand/footprint-right.png"
         alt=""
-        className="h-8 w-auto rotate-[14deg] opacity-50"
+        className="h-10 w-auto rotate-[14deg] opacity-55"
       />
     </div>
   );
+}
+
+/** @deprecated Use ShorelineJourney — kept as no-op so old imports don't crash. */
+export function SandJourney() {
+  return null;
 }

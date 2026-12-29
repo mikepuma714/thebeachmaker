@@ -13,7 +13,7 @@ import { DetailGallery } from "@/components/v2/DetailGallery";
 import { FeaturedExpand } from "@/components/v2/FeaturedExpand";
 import { HeroCanvas } from "@/components/v2/HeroCanvas";
 import { RevealLine, RevealText } from "@/components/v2/RevealText";
-import { SandChapterBreak, SandJourney } from "@/components/v2/SandJourney";
+import { SandChapterBreak, ShorelineJourney } from "@/components/v2/SandJourney";
 import { homepageGraphJsonLd } from "@/lib/seo";
 import {
   DISCLOSURE,
@@ -32,11 +32,10 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={homepageGraphJsonLd(FAQS)} />
-      <SandJourney />
       <HeroCanvas />
       <div id="after-intro" tabIndex={-1} className="scroll-mt-24" />
 
-      <section className="border-b border-ink/10 bg-linen px-5 py-14 md:px-8 md:py-20 lg:pr-28">
+      <section className="border-b border-ink/10 bg-linen px-5 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-4xl">
           <RevealText as="p" className="text-[12px] uppercase tracking-[0.24em] text-ink-soft">
             <RevealLine>The Beachmaker</RevealLine>
@@ -47,7 +46,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-b border-ink/10 bg-linen lg:pr-24">
+      <section className="border-b border-ink/10 bg-linen">
         <div className="mx-auto grid max-w-7xl md:grid-cols-4">
           {STAT_STRIP.map((item, index) => (
             <div
@@ -64,124 +63,132 @@ export default function HomePage() {
 
       <SandChapterBreak />
 
-      <FeaturedExpand
-        src="/images/exterior-gulf-side-sunset-hero.webp"
-        alt="Golden-hour Gulf-side sunset rendering of The Beachmaker"
-        left="Explore"
-        right="the coast"
-        caption="Full-bleed renderings of The Beachmaker — exteriors, pool decks, and Residences."
-      />
+      <FeaturedExpand />
 
       <DetailGallery />
 
-      <section id="ownership" className="scroll-mt-24 bg-bathysmal text-ivory lg:pr-24">
-        <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
-          <SectionHeading
-            tone="dark"
-            eyebrow="Effortless Ownership"
-            title="Autograph Collection Managed"
-            italic="deeded Residences. clear use rights."
-            body="The 161 Resort Residences on floors 4–7 are yours to own — with 90 days of personal use per year. Outside those stays, Autograph Collection hotel operations keep them completely hands-off. The 10 Private Penthouse Residences allow unlimited personal use and full-time living."
-          />
-          <div className="mt-14 grid gap-px bg-white/10 md:grid-cols-2">
-            {OWNERSHIP_PILLARS.map((pillar) => (
-              <article key={pillar.title} className="bg-bathysmal-mid px-6 py-8 md:px-8 md:py-10">
-                <h3 className="font-serif text-2xl text-ivory md:text-3xl">{pillar.title}</h3>
-                <p className="mt-4 text-sm leading-7 text-ivory/85">{pillar.body}</p>
-              </article>
-            ))}
-          </div>
-          <BuyerGuides className="mt-12" tone="dark" />
-        </div>
-      </section>
-
-      {/* Single "fee simple" explanation site-wide on the homepage journey */}
-      <section id="fee-simple" className="scroll-mt-24 bg-linen px-5 py-20 md:px-8 md:py-28 lg:pr-28">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeading
-            eyebrow="Condo-hotel vs. timeshare"
-            title="Deed it. Own it."
-            italic="This is not a timeshare."
-            body="Fee simple means you own your specific Residence outright with your own recorded deed — unlike a timeshare, which only gives you the right to use time. Autograph Collection hotel management covers Resort Residences outside personal stays."
-          />
-          <div className="mt-12 overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-ink/20 text-left text-[11px] uppercase tracking-[0.16em] text-ink-soft">
-                  <th className="py-4 pr-4 font-medium">Topic</th>
-                  <th className="py-4 pr-4 font-medium text-ink">The Beachmaker</th>
-                  <th className="py-4 font-medium">Typical timeshare</th>
-                </tr>
-              </thead>
-              <tbody>
-                {TIMESHARE_COMPARISON.map((row) => (
-                  <tr key={row.topic} className="border-b border-ink/10 align-top">
-                    <td className="py-5 pr-4 font-medium text-ink">{row.topic}</td>
-                    <td className="py-5 pr-4 text-[#1D252D]/85">{row.beachmaker}</td>
-                    <td className="py-5 text-ink-soft/80">{row.timeshare}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <SandChapterBreak />
-
-      <section id="occupancy" className="scroll-mt-24 bg-linen-deep/55 px-5 py-20 md:px-8 md:py-28 lg:pr-28">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeading
-            eyebrow="Occupancy Drivers"
-            title="Resort scarcity,"
-            italic="engineered for demand"
-            body="Boutique inventory, Autograph Collection distribution, destination amenities, and John's Pass location demand support year-round resort energy for owners."
-          />
-          <div className="mt-12 grid gap-8 md:grid-cols-2">
-            {OCCUPANCY_DRIVERS.map((item, index) => (
-              <article key={item.title} className="border-t border-ink/15 pt-6">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-ink-soft">0{index + 1}</p>
-                <h3 className="mt-2 font-serif text-2xl text-ink">{item.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-[#1D252D]/85">{item.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-linen-deep/60 px-5 py-20 md:px-8 md:py-28 lg:pr-28">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="lg:sticky lg:top-28 lg:self-start">
+      {/* Shoreline strip (La Vida vine analogue) — ONLY here, after hero */}
+      <ShorelineJourney>
+        <section id="ownership" className="scroll-mt-24 bg-bathysmal text-ivory">
+          <div className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
             <SectionHeading
-              eyebrow="Path to Ownership"
-              title="A Seamless Path"
-              italic="to your Residence"
-              body="Five clear milestones — from Residence selection to turnkey coastal living."
+              tone="dark"
+              eyebrow="Effortless Ownership"
+              title="Autograph Collection Managed"
+              italic="deeded Residences. clear use rights."
+              body="The 161 Resort Residences on floors 4–7 are yours to own — with 90 days of personal use per year. Outside those stays, Autograph Collection hotel operations keep them completely hands-off. The 10 Private Penthouse Residences allow unlimited personal use and full-time living."
             />
-            <InquireButton className="cta-gold mt-8 inline-flex px-6 py-3 text-xs uppercase tracking-[0.2em]">
-              Begin the conversation
-            </InquireButton>
+            <div className="mt-14 grid gap-px bg-white/10 md:grid-cols-2">
+              {OWNERSHIP_PILLARS.map((pillar) => (
+                <article key={pillar.title} className="bg-bathysmal-mid px-6 py-8 md:px-8 md:py-10">
+                  <h3 className="font-serif text-2xl text-ivory md:text-3xl">{pillar.title}</h3>
+                  <p className="mt-4 text-sm leading-7 text-ivory/85">{pillar.body}</p>
+                </article>
+              ))}
+            </div>
+            <BuyerGuides className="mt-12" tone="dark" />
           </div>
-          <ol>
-            {PROCESS_STEPS.map((item) => (
-              <li
-                key={item.step}
-                className="grid gap-4 border-t border-ink/10 py-8 md:grid-cols-[5.5rem_1fr] md:gap-8"
-              >
-                <p className="font-serif text-4xl text-ink-soft md:text-5xl">{item.step}</p>
-                <div>
-                  <h3 className="font-serif text-2xl text-ink md:text-3xl">{item.title}</h3>
-                  <p className="mt-3 max-w-2xl text-sm leading-7 text-[#1D252D]/85 md:text-base">
-                    {item.body}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+        </section>
 
-      <section id="founders" className="scroll-mt-24 bg-bathysmal text-ivory lg:pr-24">
+        {/* Single "fee simple" explanation site-wide on the homepage journey */}
+        <section id="fee-simple" className="scroll-mt-24 bg-linen px-5 py-16 md:px-8 md:py-20">
+          <div className="mx-auto max-w-7xl">
+            <SectionHeading
+              eyebrow="Condo-hotel vs. timeshare"
+              title="Deed it. Own it."
+              italic="This is not a timeshare."
+              body="Fee simple means you own your specific Residence outright with your own recorded deed — unlike a timeshare, which only gives you the right to use time. Autograph Collection hotel management covers Resort Residences outside personal stays."
+            />
+            <div className="mt-12 overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-ink/20 text-left text-[11px] uppercase tracking-[0.16em] text-ink-soft">
+                    <th className="py-4 pr-4 font-medium">Topic</th>
+                    <th className="py-4 pr-4 font-medium text-ink">The Beachmaker</th>
+                    <th className="py-4 font-medium">Typical timeshare</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {TIMESHARE_COMPARISON.map((row) => (
+                    <tr key={row.topic} className="border-b border-ink/10 align-top">
+                      <td className="py-5 pr-4 font-medium text-ink">{row.topic}</td>
+                      <td className="py-5 pr-4 text-[#1D252D]/85">{row.beachmaker}</td>
+                      <td className="py-5 text-ink-soft/80">{row.timeshare}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="occupancy" className="scroll-mt-24 bg-linen-deep/55 px-5 py-16 md:px-8 md:py-20">
+          <div className="mx-auto max-w-7xl">
+            <SectionHeading
+              eyebrow="Occupancy Drivers"
+              title="Resort scarcity,"
+              italic="engineered for demand"
+              body="Boutique inventory, Autograph Collection distribution, destination amenities, and John's Pass location demand support year-round resort energy for owners."
+            />
+            <div className="mt-12 grid gap-8 md:grid-cols-2">
+              {OCCUPANCY_DRIVERS.map((item, index) => (
+                <article key={item.title} className="border-t border-ink/15 pt-6">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-ink-soft">0{index + 1}</p>
+                  <h3 className="mt-2 font-serif text-2xl text-ink">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-[#1D252D]/85">{item.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-linen-deep/60 px-5 py-16 md:px-8 md:py-20">
+          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <SectionHeading
+                eyebrow="Path to Ownership"
+                title="A Seamless Path"
+                italic="to your Residence"
+                body="Five clear milestones — from Residence selection to turnkey coastal living."
+              />
+              <InquireButton className="cta-gold mt-8 inline-flex px-6 py-3 text-xs uppercase tracking-[0.2em]">
+                Begin the conversation
+              </InquireButton>
+            </div>
+            <ol>
+              {PROCESS_STEPS.map((item, index) => (
+                <li
+                  key={item.step}
+                  className="grid gap-4 border-t border-ink/10 py-8 md:grid-cols-[5.5rem_1fr] md:gap-8"
+                >
+                  <div className="flex items-start gap-3 md:block">
+                    {/* Mobile footprints between process steps */}
+                    <img
+                      src={
+                        index % 2 === 0
+                          ? "/images/brand/footprint-left.png"
+                          : "/images/brand/footprint-right.png"
+                      }
+                      alt=""
+                      aria-hidden="true"
+                      className="mt-1 h-8 w-auto opacity-50 lg:hidden"
+                    />
+                    <p className="font-serif text-4xl text-ink-soft md:text-5xl">{item.step}</p>
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-2xl text-ink md:text-3xl">{item.title}</h3>
+                    <p className="mt-3 max-w-2xl text-sm leading-7 text-[#1D252D]/85 md:text-base">
+                      {item.body}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      </ShorelineJourney>
+
+      <section id="founders" className="scroll-mt-24 bg-bathysmal text-ivory">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-[0.95fr_1.05fr] md:px-8 md:py-28">
           <div>
             <p className="text-[11px] uppercase tracking-[0.24em] text-ivory/80">Founders Club</p>
@@ -212,7 +219,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="interactive" className="scroll-mt-24 bg-linen px-5 py-20 md:px-8 md:py-28 lg:pr-28">
+      <section id="interactive" className="scroll-mt-24 bg-linen px-5 py-16 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="Interactive Building Explorer"
@@ -226,7 +233,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="residences" className="scroll-mt-24 bg-linen px-5 py-20 md:px-8 md:py-28 lg:pr-28">
+      <section id="residences" className="scroll-mt-24 bg-linen px-5 py-16 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="Residences"
@@ -240,7 +247,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="penthouses" className="scroll-mt-24 bg-linen-deep/55 px-5 py-20 md:px-8 md:py-28 lg:pr-28">
+      <section id="penthouses" className="scroll-mt-24 bg-linen-deep/55 px-5 py-16 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="Penthouses"
@@ -254,8 +261,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="amenities" className="scroll-mt-24 bg-bathysmal text-ivory lg:pr-24">
-        <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
+      <section id="amenities" className="scroll-mt-24 bg-bathysmal text-ivory">
+        <div className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
           <SectionHeading
             tone="dark"
             eyebrow="Amenities"
@@ -275,7 +282,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="area" className="scroll-mt-24 px-5 py-20 md:px-8 md:py-28 lg:pr-28">
+      <section id="area" className="scroll-mt-24 px-5 py-16 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="Madeira Beach & John's Pass"
@@ -312,7 +319,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="faq" className="scroll-mt-24 bg-linen-deep/40 px-5 py-20 md:px-8 md:py-24 lg:pr-28">
+      <section id="faq" className="scroll-mt-24 bg-linen-deep/40 px-5 py-14 md:px-8 md:py-16">
         <div className="mx-auto max-w-4xl">
           <SectionHeading eyebrow="FAQ" title="Direct answers" italic="buyers ask first" />
           <div className="mt-10">
@@ -326,7 +333,7 @@ export default function HomePage() {
 
       <section
         id="inquire"
-        className="scroll-mt-24 border-t border-ink/10 bg-linen px-5 py-20 md:px-8 md:py-28 lg:pr-28"
+        className="scroll-mt-24 border-t border-ink/10 bg-linen px-5 py-16 md:px-8 md:py-20"
       >
         <div id="contact" className="sr-only">
           Contact

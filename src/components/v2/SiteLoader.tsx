@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 
 const SESSION_KEY = "bm-v2-loader-seen";
 
-/** Brief facade line-draw, first visit per session, desktop only, non-blocking. */
+/** Brand plate + counter, first visit per session, desktop only, &lt;1.2s. */
 export function SiteLoader() {
   const [show, setShow] = useState(false);
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -18,31 +19,41 @@ export function SiteLoader() {
     } catch {
       return;
     }
+
     setShow(true);
-    const t = window.setTimeout(() => setShow(false), 900);
-    return () => window.clearTimeout(t);
+    const start = performance.now();
+    const duration = 1050;
+    let raf = 0;
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      // Ease out so it lands on 100 cleanly
+      const eased = 1 - Math.pow(1 - t, 3);
+      setCount(Math.round(eased * 100));
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else {
+        window.setTimeout(() => setShow(false), 120);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   if (!show) return null;
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-linen"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-linen"
       aria-hidden="true"
+      data-site-loader
     >
-      <svg
-        viewBox="0 0 200 120"
-        className="h-16 w-28 text-ink"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      >
-        <path
-          d="M20 95 L40 55 L55 70 L80 30 L100 55 L120 25 L145 60 L160 48 L180 95 Z"
-          className="loader-draw"
-        />
-        <path d="M20 95 H180" className="loader-draw" style={{ animationDelay: "0.15s" }} />
-      </svg>
+      <p className="font-serif text-3xl tracking-tight text-ink md:text-4xl">The Beachmaker</p>
+      <p className="mt-2 text-[11px] uppercase tracking-[0.28em] text-ink-soft">Madeira Beach</p>
+      <div className="editorial-rule mt-8 w-16" />
+      <p className="mt-8 font-serif text-5xl tabular-nums text-ink md:text-6xl">
+        {String(count).padStart(2, "0")}
+      </p>
     </div>
   );
 }

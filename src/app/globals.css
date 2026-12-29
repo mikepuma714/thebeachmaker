@@ -91,8 +91,9 @@ body {
     height: 400vh;
   }
 
+  /* ~220 frames + exit wipe — keep pin honest, not padded void */
   .hero-v2-stage {
-    height: 520vh;
+    height: 280vh;
   }
 
   .featured-expand-stage {
@@ -100,6 +101,7 @@ body {
   }
 
   .detail-gallery-stage {
+    /* Pin distance is driven by GSAP end — do not inflate with CSS */
     min-height: 100svh;
   }
 }
