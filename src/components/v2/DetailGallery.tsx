@@ -95,24 +95,29 @@ export function DetailGallery() {
       </div>
 
       <div ref={pinRef} className="relative hidden h-[100svh] h-[100dvh] overflow-hidden lg:block">
-        <div className="absolute left-10 top-28 z-20 max-w-md">
-          <RevealText as="h2" className="font-serif text-5xl leading-tight drop-shadow-lg">
-            <RevealLine>Details that</RevealLine>
-            <RevealLine className="italic text-ivory/90">hold the light</RevealLine>
-          </RevealText>
-          <p className="mt-5 text-base leading-7 text-ivory/90 drop-shadow">
-            Pool decks, lobbies, and Residences — textures of Autograph Collection living.
-          </p>
+        {/* Copy sits in a solid panel beside imagery — never overlaid on photos */}
+        <div className="absolute left-0 top-0 z-20 flex h-full w-[min(38vw,420px)] items-center bg-bathysmal/95 px-10">
+          <div className="max-w-md">
+            <RevealText as="h2" className="font-serif text-5xl leading-tight">
+              <RevealLine>Details that</RevealLine>
+              <RevealLine className="italic text-ivory/90">hold the light</RevealLine>
+            </RevealText>
+            <p className="mt-5 text-base leading-7 text-ivory/85">
+              Pool decks, lobbies, and Residences — textures of Autograph Collection living.
+            </p>
+          </div>
         </div>
 
-        <div ref={trackRef} className="absolute inset-0 will-change-transform">
+        <div
+          ref={trackRef}
+          className="absolute inset-y-0 right-0 left-[min(38vw,420px)] will-change-transform"
+        >
           {SHOTS.map((shot) => (
             <figure
               key={shot.src}
               className="relative h-[70svh] w-full overflow-hidden md:h-[75svh]"
             >
-              <Image src={shot.src} alt={shot.alt} fill sizes="100vw" className="object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-bathysmal/50 via-transparent to-bathysmal/30" />
+              <Image src={shot.src} alt={shot.alt} fill sizes="62vw" className="object-cover" />
             </figure>
           ))}
         </div>

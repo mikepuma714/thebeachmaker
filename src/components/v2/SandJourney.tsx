@@ -21,12 +21,12 @@ const PRINTS: PrintBox[] = printData.prints.map((p) => ({
 
 /**
  * Path-to-Ownership shoreline strip ONLY.
- * Entire strip appears on section enter; footprints reveal by opening soft
- * elliptical holes in footprints-cover.png over the live video (never icons).
+ * Desktop: sticky left strip with cover-mask imprint on scroll.
+ * Mobile (<lg): full-width poster block at top showing water + print trail.
  */
 export function ProcessShoreline({ children }: { children: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const coverRef = useRef<HTMLCanvasElement>(null);
   const coverImgRef = useRef<HTMLImageElement | null>(null);
@@ -56,10 +56,6 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
       return { scale, dw, dh, ox, oy };
     }
 
-    /**
-     * Soft elliptical destination-out holes (no hard rect edges).
-     * Feather grows with print size so seams stay invisible.
-     */
     function paintCover(revealCount: number) {
       const img = coverImgRef.current;
       if (!img?.naturalWidth || !cover) return;
@@ -83,7 +79,6 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
         const p = PRINTS[i];
         const cx = ox + (p.x + p.w / 2) * scale;
         const cy = oy + (p.y + p.h / 2) * scale;
-        // Soft radial/elliptical feather — enlarge hole slightly past bbox
         const feather = Math.max(14, Math.min(p.w, p.h) * 0.28) * scale;
         const rx = (p.w / 2) * scale + feather;
         const ry = (p.h / 2) * scale + feather;
@@ -102,17 +97,15 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
       ctx.globalCompositeOperation = "source-over";
     }
 
+    // Mobile / reduced: desktop strip unused; mobile uses static poster block.
     if (reduced || !desktop) {
-      // Desktop reduced-motion: show all prints. Mobile uses the poster strip.
-      paintCover(PRINTS.length);
-      gsap.set(strip, { autoAlpha: 1 });
+      gsap.set(strip, { autoAlpha: 0 });
       return;
     }
 
     gsap.set(strip, { autoAlpha: 0 });
     let revealed = 0;
 
-    // Hide raw video prints until cover image is ready (avoids flash of all 7 dents)
     const sealUntilReady = () => {
       if (!cover) return;
       const cw = cover.clientWidth;
@@ -140,33 +133,35 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
     window.addEventListener("resize", resize);
 
     const ctx = gsap.context(() => {
-      // Entire strip fades/appears at once — not a downward grow
+      // Toggle strip visibility with enter/leave (reliable; no exit sliver into Founders)
       ScrollTrigger.create({
         trigger: section,
-        start: "top 82%",
-        end: "top 62%",
-        scrub: 0.3,
-        onUpdate: (self) => {
-          gsap.set(strip, { autoAlpha: self.progress });
-        },
+        start: "top 80%",
+        end: "bottom top",
         onEnter: () => {
+          gsap.to(strip, { autoAlpha: 1, duration: 0.45, ease: "power2.out", overwrite: true });
           void video?.play().catch(() => undefined);
         },
         onEnterBack: () => {
+          gsap.to(strip, { autoAlpha: 1, duration: 0.35, ease: "power2.out", overwrite: true });
           void video?.play().catch(() => undefined);
         },
-        onLeave: () => video?.pause(),
-        onLeaveBack: () => video?.pause(),
+        onLeave: () => {
+          gsap.set(strip, { autoAlpha: 0 });
+          video?.pause();
+        },
+        onLeaveBack: () => {
+          gsap.set(strip, { autoAlpha: 0 });
+          video?.pause();
+        },
       });
 
-      // Prints imprint top→bottom only while scrolling the steps (cover sealed on enter)
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
         end: "bottom bottom",
         scrub: 0.4,
         onUpdate: (self) => {
-          // Hold cover closed for the first ~12% so enter shows clean sand
           const t = Math.max(0, (self.progress - 0.12) / 0.88);
           const count = Math.min(PRINTS.length, Math.floor(t * PRINTS.length + 0.001));
           if (count !== revealed) {
@@ -200,7 +195,6 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Wide enough that object-fit:cover + object-left keeps prints (x~387–450) in view at 900vh.
   const stripWidth = "clamp(360px, 34vw, 520px)";
 
   return (
@@ -210,50 +204,50 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
       className="process-shoreline relative scroll-mt-24 bg-linen-deep/60"
       data-process-shoreline
     >
+      {/* Desktop: fixed left strip while Path is on-screen (no sticky/overflow traps) */}
       <aside
+        ref={stripRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden lg:block"
+        className="pointer-events-none fixed top-0 left-0 z-20 hidden h-[100svh] h-[100dvh] overflow-hidden opacity-0 lg:block"
         style={{ width: stripWidth }}
+        data-shoreline-strip
       >
-        <div
-          ref={stripRef}
-          className="sticky top-0 h-[100svh] h-[100dvh] w-full overflow-hidden opacity-0"
+        <video
+          ref={videoRef}
+          className="absolute inset-0 h-full w-full object-cover object-left"
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/images/brand/shoreline-footprints-poster.webp"
         >
-          <video
-            ref={videoRef}
-            className="absolute inset-0 h-full w-full object-cover object-left"
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="/images/brand/shoreline-footprints-poster.webp"
-          >
-            <source src="/media/shoreline-footprints.webm" type="video/webm" />
-            <source src="/media/shoreline-footprints.mp4" type="video/mp4" />
-          </video>
-          <canvas
-            ref={coverRef}
-            className="absolute inset-0 h-full w-full"
-            aria-hidden="true"
-          />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-linen-deep/50 to-transparent" />
-        </div>
+          <source src="/media/shoreline-footprints.webm" type="video/webm" />
+          <source src="/media/shoreline-footprints.mp4" type="video/mp4" />
+        </video>
+        <canvas
+          ref={coverRef}
+          className="absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-linen-deep/50 to-transparent" />
       </aside>
 
-      {/* Mobile: static poster strip — crop to print column so dents read in the narrow band */}
+      {/* Mobile / tablet: full-width shoreline block — water + print trail both visible */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[52px] overflow-hidden sm:w-[60px] lg:hidden"
+        className="relative z-10 w-full overflow-hidden lg:hidden"
+        data-mobile-shoreline
+        style={{ height: "clamp(300px, 42vw, 340px)" }}
       >
         <img
           src="/images/brand/shoreline-footprints-poster.webp"
           alt=""
-          className="h-full w-[280px] max-w-none object-cover"
-          style={{ objectPosition: "90% center" }}
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: "42% center" }}
         />
       </div>
 
-      <div className="relative z-0 py-16 pr-5 md:py-20 md:pr-8 pl-[60px] sm:pl-[72px] lg:pl-[calc(clamp(360px,34vw,520px)+1.25rem)]">
+      <div className="relative z-0 px-5 py-16 md:px-8 md:py-20 lg:pl-[calc(clamp(360px,34vw,520px)+1.25rem)]">
         {children}
       </div>
     </section>

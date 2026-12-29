@@ -104,19 +104,21 @@ export function Header() {
           Skip to content
         </a>
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
-          <Link href="/" className="flex items-center gap-3" aria-label="The Beachmaker home">
+          <Link href="/" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-3" aria-label="The Beachmaker home">
             <Image
               src={light ? "/images/brand/emblem-gold.svg" : "/images/brand/emblem-dark.svg"}
               alt=""
               width={36}
               height={42}
               unoptimized
-              className="h-10 w-auto"
+              className="h-7 w-auto shrink-0 sm:h-10"
             />
-            <span className="block">
-              <span className="block font-serif text-[15px] tracking-[0.14em]">THE BEACHMAKER</span>
+            <span className="block min-w-0">
+              <span className="block whitespace-nowrap font-serif text-[10px] tracking-[0.06em] sm:text-[15px] sm:tracking-[0.14em]">
+                THE BEACHMAKER
+              </span>
               <span
-                className={`block text-[10px] uppercase tracking-[0.22em] ${light ? "text-ivory/75" : "text-ink-soft"}`}
+                className={`mt-0.5 hidden text-[10px] uppercase tracking-[0.22em] sm:block ${light ? "text-ivory/75" : "text-ink-soft"}`}
               >
                 Madeira Beach
               </span>
@@ -137,18 +139,40 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {/* Mobile: compact icon — never wraps over the brand */}
             <a
               href={TEXT_INSTANT_SMS_HREF}
               data-text-with-us
               data-text-with-us-mobile
-              className={`inline-flex px-3 py-2 text-[11px] uppercase tracking-[0.16em] md:hidden ${
+              aria-label="Text with us"
+              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center md:hidden ${
                 light
                   ? "border border-[#94795D] bg-[#94795D]/20 text-ivory"
                   : "border border-[#94795D] text-[#1D252D]"
               }`}
             >
-              Text With Us
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="block"
+              >
+                <path
+                  d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4 3.5V6.5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M8 9.5h8M8 12.5h5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
             </a>
             <button
               type="button"
@@ -167,7 +191,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => openInquiry()}
-              className={`inline-flex px-4 py-2 text-[11px] uppercase tracking-[0.18em] ${
+              className={`inline-flex px-3 py-2 text-[11px] uppercase tracking-[0.14em] sm:px-4 sm:tracking-[0.18em] ${
                 light
                   ? "border border-ivory/70 text-ivory hover:bg-ivory hover:text-ink"
                   : "cta-ink"

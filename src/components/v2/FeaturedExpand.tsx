@@ -112,6 +112,12 @@ export function FeaturedExpand({
       });
 
       tl.to(column, { y: initialY - stride * 1.85, ease: "none", duration: 0.48 }, 0);
+      // Kill flanking copy before/as expand starts — never leave text on the full-bleed image
+      tl.to(
+        [leftEl, rightEl],
+        { autoAlpha: 0, ease: "power1.out", duration: 0.18 },
+        0.32,
+      );
       tl.to(
         expand,
         {
@@ -120,16 +126,6 @@ export function FeaturedExpand({
           ease: "power1.inOut",
           duration: 0.55,
         },
-        0.38,
-      );
-      tl.to(
-        leftEl,
-        { x: () => -window.innerWidth * 0.28, autoAlpha: 0.15, ease: "none", duration: 0.55 },
-        0.38,
-      );
-      tl.to(
-        rightEl,
-        { x: () => window.innerWidth * 0.28, autoAlpha: 0.15, ease: "none", duration: 0.55 },
         0.38,
       );
       tl.to(neighbors, { opacity: 0, scale: 0.9, ease: "none", duration: 0.32 }, 0.42);
@@ -207,7 +203,10 @@ export function FeaturedExpand({
           />
         </div>
 
-        <div className="pointer-events-none relative z-30 flex w-full items-center justify-center gap-[240px] px-8 xl:gap-[280px]">
+        <div
+          className="pointer-events-none relative z-30 flex w-full items-center justify-center gap-[240px] px-8 xl:gap-[280px]"
+          data-featured-titles
+        >
           <span
             ref={leftRef}
             className="shrink-0 font-serif text-6xl tracking-tight text-ivory xl:text-7xl"
