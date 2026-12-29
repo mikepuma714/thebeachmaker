@@ -59,7 +59,7 @@ export const TIMESHARE_COMPARISON = [
   {
     topic: "Legal title",
     beachmaker:
-      "Fee-simple deed to a specific condominium unit — you own your Residence outright in a Florida condo regime.",
+      "Recorded deed to a specific condominium unit — you own your Residence outright in a Florida condo regime.",
     timeshare: "Often a license, membership, or fractional interest with limited or no deeded real estate.",
   },
   {
@@ -154,7 +154,7 @@ export const PROCESS_STEPS = [
   },
   {
     step: "04",
-    title: "Closing & Fee-Simple Title",
+    title: "Closing & Recorded Title",
     body: "Complete closing and receive recorded title to your Beachmaker Residence. Your Gulf Coast address is deeded in your name — personal, financeable real estate subject to condominium documents.",
   },
   {
