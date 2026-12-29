@@ -88,6 +88,8 @@ export function Header() {
   const light = !solid && !menuOpen;
   const preview = hoverPreview ? MENU_PREVIEWS[hoverPreview] : null;
 
+  if (isHome) return null;
+
   return (
     <>
       <header

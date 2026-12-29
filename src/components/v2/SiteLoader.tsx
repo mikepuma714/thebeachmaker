@@ -1,15 +1,19 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const SESSION_KEY = "bm-v2-loader-seen";
 
 /** Brand plate + counter, first visit per session, desktop only, &lt;1.2s. */
 export function SiteLoader() {
+  const pathname = usePathname();
   const [show, setShow] = useState(false);
   const [count, setCount] = useState(0);
+  const isHome = pathname === "/";
 
   useEffect(() => {
+    if (isHome) return;
     if (typeof window === "undefined") return;
     if (window.matchMedia("(max-width: 1023px)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -38,9 +42,9 @@ export function SiteLoader() {
     raf = requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [isHome]);
 
-  if (!show) return null;
+  if (isHome || !show) return null;
 
   return (
     <div

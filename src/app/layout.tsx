@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Manrope } from "next/font/google";
 import { ConciergeChat } from "@/components/ConciergeChat";
-import { Footer } from "@/components/Footer";
+import { HomeAwareFooter } from "@/components/HomeAwareFooter";
 import { Header } from "@/components/Header";
 import { InquiryModal } from "@/components/InquiryModal";
 import { InquiryProvider } from "@/components/InquiryProvider";
@@ -91,7 +91,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteLoader />
           <Header />
           <main id="main">{children}</main>
-          <Footer />
+          <HomeAwareFooter />
           <InquiryModal />
           <ConciergeChat />
         </InquiryProvider>
