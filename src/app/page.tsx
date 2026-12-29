@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { JsonLd } from "@/components/JsonLd";
 import { V3Home } from "@/components/v3/V3Home";
@@ -11,7 +12,18 @@ import {
 import { DISCLOSURE, FAQS } from "@/lib/site";
 import { homepageGraphJsonLd } from "@/lib/seo";
 
-export default async function HomePage() {
+export default function HomePage() {
+  return (
+    <>
+      <JsonLd data={homepageGraphJsonLd(FAQS)} />
+      <Suspense fallback={<div className="min-h-dvh bg-bathysmal" />}>
+        <HomeInventory />
+      </Suspense>
+    </>
+  );
+}
+
+async function HomeInventory() {
   await connection();
   const units = getV3PublicUnits();
   const roomTypes = getV3RoomTypeSummaries(units);
@@ -21,16 +33,13 @@ export default async function HomePage() {
   const disclosure = DISCLOSURE.join("\n\n");
 
   return (
-    <>
-      <JsonLd data={homepageGraphJsonLd(FAQS)} />
-      <V3Home
-        units={units}
-        roomTypes={roomTypes}
-        tiers={tiers}
-        residencesLeft={residencesLeft}
-        projectionUrls={projectionUrls}
-        disclosure={disclosure}
-      />
-    </>
+    <V3Home
+      units={units}
+      roomTypes={roomTypes}
+      tiers={tiers}
+      residencesLeft={residencesLeft}
+      projectionUrls={projectionUrls}
+      disclosure={disclosure}
+    />
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   ELEVATION_IMAGES,
   FLOOR_PLAN_IMAGES,
@@ -20,6 +20,7 @@ function PlanMarker({ xPct, yPct }: { xPct: number; yPct: number }) {
       className="pointer-events-none absolute z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-redington shadow-lg"
       style={{ left: `${xPct}%`, top: `${yPct}%` }}
       aria-hidden
+      data-plan-marker
     >
       <span className="absolute inset-0 animate-ping rounded-full bg-redington/60 motion-reduce:hidden" />
     </span>
@@ -29,8 +30,30 @@ function PlanMarker({ xPct, yPct }: { xPct: number; yPct: number }) {
 export function BuildingPlanLightbox({ unit, floor, onClose }: Props) {
   const loc = getUnitLocation(unit);
   const planSrc = FLOOR_PLAN_IMAGES[floor];
+  const planSize = floor === 8 ? { width: 3400, height: 2200 } : { width: 5100, height: 3300 };
   const rendering = loc?.rendering;
   const elevationSrc = rendering ? ELEVATION_IMAGES[rendering.side] : null;
+  const elevationSize =
+    rendering?.side === "street" ? { width: 1600, height: 1194 } : { width: 1600, height: 1183 };
+  const planScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollPlanToMarker = () => {
+    const scroller = planScrollRef.current;
+    const marker = scroller?.querySelector<HTMLElement>("[data-plan-marker]");
+    if (!scroller || !marker) return;
+    const markerBox = marker.getBoundingClientRect();
+    const scrollBox = scroller.getBoundingClientRect();
+    const center =
+      scroller.scrollLeft +
+      (markerBox.left - scrollBox.left) -
+      scroller.clientWidth / 2 +
+      markerBox.width / 2;
+    scroller.scrollLeft = Math.max(0, center);
+  };
+
+  useEffect(() => {
+    scrollPlanToMarker();
+  }, [unit, loc?.plan?.xPct]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -70,46 +93,45 @@ export function BuildingPlanLightbox({ unit, floor, onClose }: Props) {
         </div>
 
         <div className="mt-6 space-y-8">
-          {elevationSrc && rendering ? (
-            <div className="relative w-full bg-bathysmal/5">
-              <div className="relative w-full">
-                <Image
-                  src={elevationSrc}
-                  alt=""
-                  width={1600}
-                  height={1200}
-                  className="h-auto w-full object-contain"
-                  sizes="(min-width: 768px) 800px, 100vw"
-                />
-                <PlanMarker xPct={rendering.xPct} yPct={rendering.yPct} />
-              </div>
-            </div>
-          ) : null}
-
           {planSrc && loc?.plan ? (
-            <div className="relative w-full bg-bathysmal/5">
-              <div className="relative w-full">
+            <div ref={planScrollRef} className="overflow-x-auto bg-bathysmal/5">
+              <div className="relative min-w-[40rem] md:min-w-0">
                 <Image
                   src={planSrc}
                   alt=""
-                  width={2000}
-                  height={1400}
-                  className="h-auto w-full object-contain"
-                  sizes="(min-width: 768px) 800px, 100vw"
+                  width={planSize.width}
+                  height={planSize.height}
+                  className="h-auto w-full"
+                  sizes="(min-width: 768px) 800px, 640px"
+                  onLoad={scrollPlanToMarker}
                 />
                 <PlanMarker xPct={loc.plan.xPct} yPct={loc.plan.yPct} />
               </div>
             </div>
           ) : planSrc ? (
-            <div className="relative w-full bg-bathysmal/5">
+            <div className="overflow-x-auto bg-bathysmal/5">
               <Image
                 src={planSrc}
                 alt=""
-                width={2000}
-                height={1400}
-                className="h-auto w-full object-contain"
+                width={planSize.width}
+                height={planSize.height}
+                className="h-auto w-full min-w-[40rem] md:min-w-0"
+                sizes="(min-width: 768px) 800px, 640px"
+              />
+            </div>
+          ) : null}
+
+          {elevationSrc && rendering ? (
+            <div className="relative w-full bg-bathysmal/5">
+              <Image
+                src={elevationSrc}
+                alt=""
+                width={elevationSize.width}
+                height={elevationSize.height}
+                className="h-auto w-full"
                 sizes="(min-width: 768px) 800px, 100vw"
               />
+              <PlanMarker xPct={rendering.xPct} yPct={rendering.yPct} />
             </div>
           ) : null}
         </div>

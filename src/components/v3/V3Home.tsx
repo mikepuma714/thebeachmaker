@@ -124,6 +124,15 @@ export function V3Home({
     };
   }, [introDone]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (introDone) root.style.setProperty("--concierge-bottom", "5.25rem");
+    else root.style.removeProperty("--concierge-bottom");
+    return () => {
+      root.style.removeProperty("--concierge-bottom");
+    };
+  }, [introDone]);
+
   // Typewriter + intro timeline
   useEffect(() => {
     if (introPhase === "done" || reducedMotion) return;
@@ -269,7 +278,7 @@ export function V3Home({
           </div>
         </div>
         <nav
-          className="flex gap-1 overflow-x-auto border-t border-white/10 px-3 py-2 sm:hidden"
+          className="flex justify-between gap-0.5 overflow-x-auto border-t border-white/10 px-2 py-2 sm:hidden"
           aria-label="Page sections"
         >
           {NAV_CHIPS.map((chip) => (
@@ -280,7 +289,7 @@ export function V3Home({
                 if (!introDone) finishIntro();
                 window.setTimeout(() => scrollToId(chip.id), 40);
               }}
-              className="shrink-0 rounded-sm px-2.5 py-1.5 text-[10px] uppercase tracking-[0.14em] text-ivory/90 hover:bg-white/10"
+              className="shrink-0 rounded-sm px-1.5 py-1.5 text-[9px] uppercase tracking-[0.08em] text-ivory/90 hover:bg-white/10"
             >
               {chip.label}
             </button>
