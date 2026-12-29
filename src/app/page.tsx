@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { JsonLd } from "@/components/JsonLd";
 import { V3Home } from "@/components/v3/V3Home";
 import {
@@ -10,7 +11,8 @@ import {
 import { DISCLOSURE, FAQS } from "@/lib/site";
 import { homepageGraphJsonLd } from "@/lib/seo";
 
-export default function HomePage() {
+export default async function HomePage() {
+  await connection();
   const units = getV3PublicUnits();
   const roomTypes = getV3RoomTypeSummaries(units);
   const tiers = getV3TierSummaries(units);

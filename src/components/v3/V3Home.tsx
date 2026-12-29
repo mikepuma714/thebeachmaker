@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BuildingPlanLightbox } from "@/components/v3/BuildingPlanLightbox";
 import { V3InteractiveEmbed } from "@/components/v3/V3InteractiveEmbed";
 import { computeDepositClient, formatUsdClient } from "@/components/v3/v3Usd";
@@ -69,16 +69,18 @@ function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function subscribeReducedMotion(onStoreChange: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+}
+
 function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return reduced;
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
 }
 
 export function V3Home({
@@ -91,11 +93,10 @@ export function V3Home({
 }: V3HomeProps) {
   const { openInquiry } = useInquiry();
   const reducedMotion = useReducedMotion();
-  const [introPhase, setIntroPhase] = useState<IntroPhase>(
-    reducedMotion ? "done" : "typewriter",
-  );
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("typewriter");
   const [typewriterText, setTypewriterText] = useState("");
-  const [introDone, setIntroDone] = useState(reducedMotion);
+  const [introSkipped, setIntroSkipped] = useState(false);
+  const introDone = introSkipped || reducedMotion;
   const [selectedTierId, setSelectedTierId] = useState<V3TierId>("standard");
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState<V3RoomTypeSummary["id"] | null>(
     null,
@@ -108,13 +109,9 @@ export function V3Home({
 
   const finishIntro = useCallback(() => {
     setIntroPhase("done");
-    setIntroDone(true);
+    setIntroSkipped(true);
     setTypewriterText("Welcome to The Beachmaker");
   }, []);
-
-  useEffect(() => {
-    if (reducedMotion) finishIntro();
-  }, [reducedMotion, finishIntro]);
 
   useEffect(() => {
     if (introDone) {
@@ -154,20 +151,12 @@ export function V3Home({
       timers.push(window.setTimeout(() => setIntroPhase("reasons"), 1800));
     } else if (introPhase === "reasons") {
       timers.push(window.setTimeout(() => setIntroPhase("scroll-cue"), 3200));
-    } else if (introPhase === "scroll-cue") {
-      timers.push(
-        window.setTimeout(() => {
-          setIntroPhase("done");
-          setIntroDone(true);
-        }, 2200),
-      );
     }
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [introPhase, reducedMotion]);
 
   useEffect(() => {
     if (introPhase !== "reasons" || reducedMotion) return;
-    setVisibleReasonCount(0);
     const timers = [
       window.setTimeout(() => setVisibleReasonCount(1), 200),
       window.setTimeout(() => setVisibleReasonCount(2), 700),
@@ -175,6 +164,17 @@ export function V3Home({
     ];
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [introPhase, reducedMotion]);
+
+  useEffect(() => {
+    if (introDone || introPhase !== "scroll-cue") return;
+    const onScrollIntent = () => finishIntro();
+    window.addEventListener("wheel", onScrollIntent, { passive: true });
+    window.addEventListener("touchmove", onScrollIntent, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", onScrollIntent);
+      window.removeEventListener("touchmove", onScrollIntent);
+    };
+  }, [introDone, introPhase, finishIntro]);
 
   const tierRoomTypes = useMemo(
     () => roomTypes.filter((rt) => rt.tierId === selectedTierId && rt.availableCount > 0),
@@ -256,7 +256,10 @@ export function V3Home({
                 <button
                   key={chip.id}
                   type="button"
-                  onClick={() => scrollToId(chip.id)}
+                  onClick={() => {
+                    if (!introDone) finishIntro();
+                    window.setTimeout(() => scrollToId(chip.id), 40);
+                  }}
                   className="rounded-sm px-2.5 py-1.5 text-[10px] uppercase tracking-[0.14em] text-ivory/90 hover:bg-white/10"
                 >
                   {chip.label}
@@ -265,6 +268,24 @@ export function V3Home({
             </nav>
           </div>
         </div>
+        <nav
+          className="flex gap-1 overflow-x-auto border-t border-white/10 px-3 py-2 sm:hidden"
+          aria-label="Page sections"
+        >
+          {NAV_CHIPS.map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => {
+                if (!introDone) finishIntro();
+                window.setTimeout(() => scrollToId(chip.id), 40);
+              }}
+              className="shrink-0 rounded-sm px-2.5 py-1.5 text-[10px] uppercase tracking-[0.14em] text-ivory/90 hover:bg-white/10"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </nav>
       </header>
 
       {/* Intro */}
@@ -276,53 +297,59 @@ export function V3Home({
           <button
             type="button"
             onClick={finishIntro}
-            className="absolute right-4 top-16 text-[10px] uppercase tracking-[0.2em] text-ivory/60 hover:text-ivory md:right-8"
+            className="absolute right-4 top-28 text-[10px] uppercase tracking-[0.2em] text-ivory/60 hover:text-ivory sm:top-16 md:right-8"
           >
             Skip
           </button>
 
-          {introPhase === "typewriter" ? (
+          <div className="flex max-h-[calc(100dvh-8rem)] w-full max-w-lg flex-col items-center gap-6 overflow-y-auto py-4">
             <h1 className="font-serif text-3xl leading-tight sm:text-4xl md:text-5xl">
               {typewriterText}
-              <span className="motion-safe:animate-pulse" aria-hidden>
-                |
-              </span>
+              {introPhase === "typewriter" ? (
+                <span className="motion-safe:animate-pulse" aria-hidden>
+                  |
+                </span>
+              ) : null}
             </h1>
-          ) : null}
 
-          {introPhase === "brands" ? (
-            <div className="space-y-4 motion-safe:animate-[fadeIn_0.8s_ease-out]">
-              <p className="text-sm uppercase tracking-[0.22em] text-ivory/80 md:text-base">
-                Autograph Collection Hotel
+            {introPhase !== "typewriter" ? (
+              <div className="space-y-3 motion-safe:animate-[fadeIn_0.8s_ease-out]">
+                <p className="text-sm uppercase tracking-[0.22em] text-ivory/80 md:text-base">
+                  Autograph Collection Hotel
+                </p>
+                <p className="text-sm uppercase tracking-[0.22em] text-ivory/80 md:text-base">
+                  Marriott Branded Residences
+                </p>
+              </div>
+            ) : null}
+
+            {introPhase === "reasons-lead" ||
+            introPhase === "reasons" ||
+            introPhase === "scroll-cue" ? (
+              <p className="max-w-md font-serif text-2xl motion-safe:animate-[fadeIn_0.6s_ease-out] md:text-3xl">
+                Here are 3 reasons to buy a residence.
               </p>
-              <p className="text-sm uppercase tracking-[0.22em] text-ivory/80 md:text-base">
-                Marriott Branded Residences
-              </p>
-            </div>
-          ) : null}
-          {introPhase === "reasons-lead" ? (
-            <p className="max-w-md font-serif text-2xl motion-safe:animate-[fadeIn_0.6s_ease-out] md:text-3xl">
-              Here are 3 reasons to buy a residence.
-            </p>
-          ) : null}
-          {introPhase === "reasons" || introPhase === "scroll-cue" ? (
-            <ul className="mx-auto max-w-lg space-y-5 text-left text-sm leading-relaxed md:text-base">
-              {REASONS.map((reason, i) => {
-                const visible =
-                  introPhase === "scroll-cue" || visibleReasonCount > i || reducedMotion;
-                return (
-                  <li
-                    key={reason}
-                    className={`transition-all duration-500 motion-reduce:opacity-100 ${
-                      visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-                    }`}
-                  >
-                    {reason}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
+            ) : null}
+
+            {introPhase === "reasons" || introPhase === "scroll-cue" ? (
+              <ul className="mx-auto w-full max-w-lg space-y-5 text-left text-sm leading-relaxed md:text-base">
+                {REASONS.map((reason, i) => {
+                  const visible =
+                    introPhase === "scroll-cue" || visibleReasonCount > i || reducedMotion;
+                  return (
+                    <li
+                      key={reason}
+                      className={`transition-all duration-500 motion-reduce:opacity-100 ${
+                        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                      }`}
+                    >
+                      {reason}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
           {introPhase === "scroll-cue" ? (
             <p className="mx-auto mt-8 max-w-sm text-sm text-ivory/85 motion-safe:animate-[fadeIn_0.6s_ease-out]">
               Now that should be enough. But if you need more, scroll down.
@@ -348,7 +375,7 @@ export function V3Home({
 
       <div className={introDone ? "pb-20 md:pb-0" : "invisible h-0 overflow-hidden"}>
         {/* Why */}
-        <section id="why" className="scroll-mt-16 border-b border-ink/10 px-5 pb-16 pt-24 md:px-8 md:pt-28">
+        <section id="why" className="scroll-mt-28 sm:scroll-mt-16 border-b border-ink/10 px-5 pb-16 pt-24 md:px-8 md:pt-28">
           <div className="mx-auto max-w-3xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">Three reasons to own</h2>
             <ul className="mt-8 space-y-5 text-sm leading-relaxed text-ink-soft md:text-base">
@@ -360,7 +387,7 @@ export function V3Home({
         </section>
 
         {/* Price */}
-        <section id="price" className="scroll-mt-16 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
+        <section id="price" className="scroll-mt-28 sm:scroll-mt-16 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
           <div className="mx-auto max-w-6xl">
             <h2 className="max-w-2xl font-serif text-3xl leading-snug md:text-4xl">
               The reasons to buy are simple. So is the pricing.
@@ -397,7 +424,7 @@ export function V3Home({
         </section>
 
         {/* Available */}
-        <section id="available" className="scroll-mt-16 px-5 py-16 md:px-8 md:py-20">
+        <section id="available" className="scroll-mt-28 sm:scroll-mt-16 px-5 py-16 md:px-8 md:py-20">
           <div className="mx-auto max-w-6xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">What&apos;s available</h2>
             <p className="mt-3 max-w-xl text-sm text-ink-soft">
@@ -509,7 +536,7 @@ export function V3Home({
         {/* How to buy */}
         <section
           id="how-to-buy"
-          className="scroll-mt-16 border-t border-ink/10 bg-linen-deep/40 px-5 py-16 md:px-8 md:py-20"
+          className="scroll-mt-28 sm:scroll-mt-16 border-t border-ink/10 bg-linen-deep/40 px-5 py-16 md:px-8 md:py-20"
         >
           <div className="mx-auto max-w-3xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">How buying works</h2>
@@ -578,7 +605,7 @@ export function V3Home({
         </section>
 
         {/* Look inside */}
-        <section id="look-inside" className="scroll-mt-16 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
+        <section id="look-inside" className="scroll-mt-28 sm:scroll-mt-16 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
           <div className="mx-auto max-w-7xl">
             <h2 className="font-serif text-4xl md:text-5xl">Oh, and it&apos;s pretty.</h2>
             <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -611,7 +638,7 @@ export function V3Home({
         </section>
 
         {/* Comparison */}
-        <section id="comparison" className="scroll-mt-16 px-5 py-16 md:px-8 md:py-20">
+        <section id="comparison" className="scroll-mt-28 sm:scroll-mt-16 px-5 py-16 md:px-8 md:py-20">
           <div className="mx-auto max-w-5xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">Condo-hotel vs. timeshare</h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
@@ -673,6 +700,7 @@ export function V3Home({
       </div>
 
       {/* Mobile bottom bar */}
+      {introDone ? (
       <div className="fixed inset-x-0 bottom-0 z-[55] border-t border-ink/15 bg-linen/95 p-3 backdrop-blur md:hidden">
         <div className="mx-auto flex max-w-lg gap-2">
           <a
@@ -690,6 +718,7 @@ export function V3Home({
           </button>
         </div>
       </div>
+      ) : null}
 
       {lightboxUnit ? (
         <BuildingPlanLightbox

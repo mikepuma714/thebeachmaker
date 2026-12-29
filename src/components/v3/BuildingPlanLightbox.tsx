@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   ELEVATION_IMAGES,
   FLOOR_PLAN_IMAGES,
@@ -14,24 +14,14 @@ type Props = {
   onClose: () => void;
 };
 
-function PlanMarker({
-  xPct,
-  yPct,
-  reducedMotion,
-}: {
-  xPct: number;
-  yPct: number;
-  reducedMotion: boolean;
-}) {
+function PlanMarker({ xPct, yPct }: { xPct: number; yPct: number }) {
   return (
     <span
       className="pointer-events-none absolute z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-redington shadow-lg"
       style={{ left: `${xPct}%`, top: `${yPct}%` }}
       aria-hidden
     >
-      {!reducedMotion ? (
-        <span className="absolute inset-0 animate-ping rounded-full bg-redington/60" />
-      ) : null}
+      <span className="absolute inset-0 animate-ping rounded-full bg-redington/60 motion-reduce:hidden" />
     </span>
   );
 }
@@ -41,11 +31,6 @@ export function BuildingPlanLightbox({ unit, floor, onClose }: Props) {
   const planSrc = FLOOR_PLAN_IMAGES[floor];
   const rendering = loc?.rendering;
   const elevationSrc = rendering ? ELEVATION_IMAGES[rendering.side] : null;
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -96,11 +81,7 @@ export function BuildingPlanLightbox({ unit, floor, onClose }: Props) {
                   className="h-auto w-full object-contain"
                   sizes="(min-width: 768px) 800px, 100vw"
                 />
-                <PlanMarker
-                  xPct={rendering.xPct}
-                  yPct={rendering.yPct}
-                  reducedMotion={reducedMotion}
-                />
+                <PlanMarker xPct={rendering.xPct} yPct={rendering.yPct} />
               </div>
             </div>
           ) : null}
@@ -116,11 +97,7 @@ export function BuildingPlanLightbox({ unit, floor, onClose }: Props) {
                   className="h-auto w-full object-contain"
                   sizes="(min-width: 768px) 800px, 100vw"
                 />
-                <PlanMarker
-                  xPct={loc.plan.xPct}
-                  yPct={loc.plan.yPct}
-                  reducedMotion={reducedMotion}
-                />
+                <PlanMarker xPct={loc.plan.xPct} yPct={loc.plan.yPct} />
               </div>
             </div>
           ) : planSrc ? (
