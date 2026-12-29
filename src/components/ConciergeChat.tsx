@@ -42,7 +42,7 @@ export function ConciergeChat() {
       content: [
         "Welcome to the Beachmaker Concierge.",
         "",
-        "Ask about fee-simple ownership, amenities, Madeira Beach, floor plans, unit pricing, or Davidson projections anytime.",
+        "Ask about ownership, amenities, Madeira Beach, floor plans, unit pricing, or Davidson projections anytime.",
         "",
         "When pricing or projections look right, **Inquire / Reserve** or **Text Mike** to move forward.",
       ].join("\n"),

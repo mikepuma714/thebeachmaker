@@ -10,7 +10,7 @@ export const PRIMARY_BUYER_GUIDES: BuyerGuideItem[] = [
   {
     href: "/condo-hotel-ownership",
     title: "Condo-Hotel Ownership",
-    description: "Fee-simple Residences, personal-use days, and the Autograph Collection program.",
+    description: "Deeded Residences, personal-use days, and the Autograph Collection program.",
   },
   {
     href: "/investment-financing",

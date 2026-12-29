@@ -73,7 +73,7 @@ export function homepageGraphJsonLd(faqs: readonly FaqItem[]) {
         url: base,
         logo: absoluteUrl("/images/brand/logo-full-dark.png"),
         description:
-          "Preconstruction Autograph Collection Residences in Madeira Beach, Florida — 161 fee-simple Resort Residences and 10 Private Penthouse Residences.",
+          "Preconstruction Autograph Collection Residences in Madeira Beach, Florida — 161 Resort Residences and 10 Private Penthouse Residences.",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Madeira Beach",

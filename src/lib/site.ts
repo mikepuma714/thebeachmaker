@@ -27,10 +27,10 @@ export const INTERESTS = [
 export type Interest = (typeof INTERESTS)[number];
 
 export const ENTITY_DEFINITION =
-  "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 fee-simple Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration, with remaining time eligible for operation under Marriott Autograph Collection hotel management outside personal stays; plus 10 Private Penthouse Residences (Units 801–810) with fee-simple title and unlimited personal use / full-time living permitted, sharing full resort amenity access.";
+  "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration, with remaining time eligible for operation under Marriott Autograph Collection hotel management outside personal stays; plus 10 Private Penthouse Residences (Units 801–810) with deeded title and unlimited personal use / full-time living permitted, sharing full resort amenity access.";
 
 export const STAT_STRIP = [
-  { value: "161", label: "Fee-Simple Resort Residences" },
+  { value: "161", label: "Resort Residences" },
   { value: "10", label: "Private Penthouse Residences" },
   { value: "90", label: "Personal-Use Days/Year" },
   { value: "1 Mile", label: "to John's Pass" },
@@ -38,8 +38,8 @@ export const STAT_STRIP = [
 
 export const OWNERSHIP_PILLARS = [
   {
-    title: "161 fee-simple Resort Residences",
-    body: "Floors four through seven hold one hundred sixty-one recorded fee-simple condominiums — true deeded real estate, not timeshare intervals. Each owner holds title to a specific Residence within the declaration of condominium.",
+    title: "161 Resort Residences",
+    body: "Floors four through seven hold one hundred sixty-one deeded condominiums — you own your specific Residence. This is not a timeshare interval. Each owner holds title within the declaration of condominium.",
   },
   {
     title: "90 personal-use days each year",
@@ -47,7 +47,7 @@ export const OWNERSHIP_PILLARS = [
   },
   {
     title: "10 Private Penthouse Residences",
-    body: "Units eight hundred one through eight hundred ten crown the building with fee-simple title and unlimited personal use, including full-time living where permitted. Expansive interiors, private terraces, and flagship finishes distinguish the penthouse tier.",
+    body: "Units eight hundred one through eight hundred ten crown the building with deeded ownership and unlimited personal use, including full-time living where permitted. Expansive interiors, private terraces, and flagship finishes distinguish the penthouse tier.",
   },
   {
     title: "Autograph Collection managed",
@@ -58,7 +58,8 @@ export const OWNERSHIP_PILLARS = [
 export const TIMESHARE_COMPARISON = [
   {
     topic: "Legal title",
-    beachmaker: "Recorded fee-simple deed to a specific condominium unit in a Florida condo regime.",
+    beachmaker:
+      "Fee-simple deed to a specific condominium unit — you own your Residence outright in a Florida condo regime.",
     timeshare: "Often a license, membership, or fractional interest with limited or no deeded real estate.",
   },
   {
@@ -69,7 +70,7 @@ export const TIMESHARE_COMPARISON = [
   },
   {
     topic: "Equity potential",
-    beachmaker: "Fee-simple real estate that may appreciate or decline with the Gulf Coast market and improvements.",
+    beachmaker: "Deeded real estate that may appreciate or decline with the Gulf Coast market and improvements.",
     timeshare: "Resale values are typically weak; equity buildup is not the primary economic model.",
   },
   {
@@ -139,7 +140,7 @@ export const PROCESS_STEPS = [
   {
     step: "01",
     title: "Residence & Penthouse Selection",
-    body: "Explore Resort Residences and Private Penthouse Residences. Review renderings, floor plans, and confirmed square footages with the sales team to identify layout, floor, and orientation under fee-simple ownership.",
+    body: "Explore Resort Residences and Private Penthouse Residences. Review renderings, floor plans, and confirmed square footages with the sales team to identify layout, floor, and orientation under deeded ownership.",
   },
   {
     step: "02",
@@ -154,7 +155,7 @@ export const PROCESS_STEPS = [
   {
     step: "04",
     title: "Closing & Fee-Simple Title",
-    body: "Complete closing and receive recorded fee-simple title to your Beachmaker Residence. Your Gulf Coast address is deeded in your name — personal, financeable real estate subject to condominium documents.",
+    body: "Complete closing and receive recorded title to your Beachmaker Residence. Your Gulf Coast address is deeded in your name — personal, financeable real estate subject to condominium documents.",
   },
   {
     step: "05",
@@ -406,7 +407,7 @@ export const PENTHOUSE_UNITS = [
 export const PENTHOUSE_HIGHLIGHTS = [
   {
     title: "Units 801–810",
-    body: "Ten Private Penthouse Residences crown The Beachmaker — fee-simple homes above the Resort Residence floors with dedicated elevator access and panoramic Gulf perspectives.",
+    body: "Ten Private Penthouse Residences crown The Beachmaker — deeded homes above the Resort Residence floors with dedicated elevator access and panoramic Gulf perspectives.",
   },
   {
     title: "2,180–2,986 SF interiors",
@@ -790,13 +791,13 @@ export const AMENITIES = [
 export const RESIDENCE_SUMMARY = {
   resortResidences: {
     floors: "4–7",
-    ownership: "161 fee-simple Resort Residences with recorded title",
+    ownership: "161 Resort Residences with recorded title",
     personalUse: "Up to 90 personal-use days per year per declaration",
     management: "Autograph Collection hotel management outside personal stays",
   },
   penthouses: {
     units: "801–810",
-    ownership: "10 Private Penthouse Residences with fee-simple title",
+    ownership: "10 Private Penthouse Residences with deeded title",
     sf: "Approx. 2,180–2,986 SF interiors; balconies up to 1,474 SF",
     personalUse: "Unlimited personal use / full-time living where permitted",
   },
@@ -842,12 +843,12 @@ export const FAQS = [
   {
     question: "Is The Beachmaker a timeshare?",
     answer:
-      "No. The Beachmaker is recorded fee-simple condominium real estate in Florida—not a timeshare or points club. Each buyer receives a deed to a specific Residence. Resort Residences on floors four through seven include up to ninety personal-use days yearly under the declaration, with hotel operations outside those stays.",
+      "No. The Beachmaker is recorded condominium real estate in Florida—not a timeshare or points club. Each buyer receives a deed to a specific Residence. Resort Residences on floors four through seven include up to ninety personal-use days yearly under the declaration, with hotel operations outside those stays.",
   },
   {
     question: "How do ninety personal-use days differ from Private Penthouse Residences?",
     answer:
-      "Resort Residences allow up to ninety owner personal-use days per year; continuous full-time occupancy is not permitted for that tier. Each Private Penthouse Residence—Units 801 through 810—permits unlimited personal use and full-time living where the declaration allows. Both tiers hold fee-simple title; use rights differ.",
+      "Resort Residences allow up to ninety owner personal-use days per year; continuous full-time occupancy is not permitted for that tier. Each Private Penthouse Residence—Units 801 through 810—permits unlimited personal use and full-time living where the declaration allows. Both tiers are deeded ownership; use rights differ.",
   },
   {
     question: "How does Autograph Collection management work for owners?",
@@ -877,17 +878,17 @@ export const FAQS = [
   {
     question: "What is the Founders Club?",
     answer:
-      "Founders Club is an early-owner program offering first selection among available Residences, an included luxury furniture package for qualifying purchases, and full resort amenity access during the initial sales period. Privileges are contractual and do not alter fee-simple ownership or association assessments defined in the offering.",
+      "Founders Club is an early-owner program offering first selection among available Residences, an included luxury furniture package for qualifying purchases, and full resort amenity access during the initial sales period. Privileges are contractual and do not alter deeded ownership or association assessments defined in the offering.",
   },
   {
     question: "What are Private Penthouse Residences?",
     answer:
-      "Private Penthouse Residences are Units 801–810—ten fee-simple homes with approximately 2,180–2,986 interior square feet, balconies up to 1,474 square feet, Wolf, Cove, Kohler, and Electrolux finishes, and three Design Poole interior schemes. Owners enjoy unlimited personal use and full resort amenity access per governing documents.",
+      "Private Penthouse Residences are Units 801–810—ten deeded homes with approximately 2,180–2,986 interior square feet, balconies up to 1,474 square feet, Wolf, Cove, Kohler, and Electrolux finishes, and three Design Poole interior schemes. Owners enjoy unlimited personal use and full resort amenity access per governing documents.",
   },
   {
     question: "What is the path to purchase?",
     answer:
-      "Buyers typically select a Residence or Private Penthouse, place a refundable reservation while reviewing §718.503 disclosure materials, submit a purchase deposit (and Founders confirmation if applicable), close with recorded fee-simple title, then use the home within their tier's personal-use rights. Pricing and timing are confirmed with sales.",
+      "Buyers typically select a Residence or Private Penthouse, place a refundable reservation while reviewing §718.503 disclosure materials, submit a purchase deposit (and Founders confirmation if applicable), close with recorded title, then use the home within their tier's personal-use rights. Pricing and timing are confirmed with sales.",
   },
 ] as const;
 

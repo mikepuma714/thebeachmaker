@@ -16,7 +16,7 @@ export function SectionHeading({
     <div className="max-w-3xl">
       <p
         className={`text-[11px] uppercase tracking-[0.24em] ${
-          dark ? "text-champagne" : "text-bronze"
+          dark ? "text-ivory/75" : "text-ink-soft"
         }`}
       >
         {eyebrow}
@@ -28,13 +28,17 @@ export function SectionHeading({
       >
         {title}
         {italic ? (
-          <span className={`mt-1 block italic ${dark ? "text-goldsands" : "text-bronze"}`}>
+          <span className={`mt-1 block italic ${dark ? "text-ivory/90" : "text-ink-soft"}`}>
             {italic}
           </span>
         ) : null}
       </h2>
       {body ? (
-        <p className={`mt-5 text-base leading-7 md:text-[1.05rem] ${dark ? "text-ivory/80" : "text-ink-soft"}`}>
+        <p
+          className={`mt-5 text-base leading-7 md:text-[1.05rem] md:leading-8 ${
+            dark ? "text-ivory/85" : "text-[#1D252D]/85"
+          }`}
+        >
           {body}
         </p>
       ) : null}

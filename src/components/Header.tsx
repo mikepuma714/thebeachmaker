@@ -9,12 +9,44 @@ import { TextWithUsModal } from "@/components/TextWithUsModal";
 import { TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 import { NAV } from "@/lib/site";
 
+const MENU_PREVIEWS: Record<string, { src: string; alt: string }> = {
+  "/#ownership": {
+    src: "/images/exterior-front-arrival.webp",
+    alt: "Arrival at The Beachmaker",
+  },
+  "/#residences": {
+    src: "/images/suite-king-living-area.webp",
+    alt: "Resort Residence living area",
+  },
+  "/#penthouses": {
+    src: "/images/suite-king-bedroom.webp",
+    alt: "Private Residence bedroom",
+  },
+  "/#floor-plans": {
+    src: "/images/floorplans/floorplan-king-suite-a.webp",
+    alt: "Residence floor plan",
+  },
+  "/#amenities": {
+    src: "/images/exterior-gulf-side-pool-deck.webp",
+    alt: "Pool amenities",
+  },
+  "/#area": {
+    src: "/images/beach-sunset.webp",
+    alt: "Madeira Beach sunset",
+  },
+  "/insights": {
+    src: "/images/exterior-gulf-side-sunset-hero.webp",
+    alt: "Gulf-side sunset",
+  },
+};
+
 export function Header() {
   const pathname = usePathname();
   const { openInquiry } = useInquiry();
   const [scrolledPast, setScrolledPast] = useState(false);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [textOpen, setTextOpen] = useState(false);
+  const [hoverPreview, setHoverPreview] = useState<string | null>(null);
   const menuOpen = menuFor === pathname;
   const isHome = pathname === "/";
 
@@ -39,8 +71,16 @@ export function Header() {
     };
   }, [isHome]);
 
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
   const solid = !isHome || scrolledPast;
   const light = !solid && !menuOpen;
+  const preview = hoverPreview ? MENU_PREVIEWS[hoverPreview] : null;
 
   return (
     <>
@@ -57,7 +97,7 @@ export function Header() {
         >
           Skip to content
         </a>
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 md:px-8 lg:pr-24 xl:pr-28">
           <Link href="/" className="flex items-center gap-3" aria-label="The Beachmaker home">
             <Image
               src={light ? "/images/brand/emblem-gold.svg" : "/images/brand/emblem-dark.svg"}
@@ -92,7 +132,6 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Mobile: instant native SMS to Mike — no modal. */}
             <a
               href={TEXT_INSTANT_SMS_HREF}
               data-text-with-us
@@ -105,7 +144,6 @@ export function Header() {
             >
               Text With Us
             </a>
-            {/* Desktop: Scan-to-text QR modal (no web form). */}
             <button
               type="button"
               onClick={() => setTextOpen(true)}
@@ -119,10 +157,11 @@ export function Header() {
             >
               Text With Us
             </button>
+            {/* Always-visible Inquire */}
             <button
               type="button"
               onClick={() => openInquiry()}
-              className={`hidden px-4 py-2 text-[11px] uppercase tracking-[0.18em] sm:inline-flex ${
+              className={`inline-flex px-4 py-2 text-[11px] uppercase tracking-[0.18em] ${
                 light
                   ? "border border-ivory/70 text-ivory hover:bg-ivory hover:text-ink"
                   : "cta-ink"
@@ -134,7 +173,7 @@ export function Header() {
               type="button"
               className="inline-flex h-10 w-10 items-center justify-center xl:hidden"
               aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
+              aria-controls="site-menu"
               onClick={() => setMenuFor((value) => (value === pathname ? null : pathname))}
             >
               <span className="sr-only">Menu</span>
@@ -145,48 +184,88 @@ export function Header() {
             </button>
           </div>
         </div>
+      </header>
 
-        {menuOpen ? (
-          <div
-            id="mobile-nav"
-            className="max-h-[min(70vh,520px)] overflow-y-auto overscroll-contain border-t border-ink/10 bg-linen px-5 py-5 text-ink xl:hidden"
-            data-lenis-prevent
-            data-lenis-prevent-wheel
-            data-lenis-prevent-touch
-          >
-            <nav className="flex flex-col gap-4" aria-label="Mobile">
+      {/* Clip-path wipe menu */}
+      <div
+        id="site-menu"
+        className={`fixed inset-0 z-[60] xl:hidden ${menuOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+        aria-hidden={!menuOpen}
+      >
+        <div
+          className="absolute inset-0 bg-linen text-ink transition-[clip-path] duration-500 ease-out"
+          style={{
+            clipPath: menuOpen ? "inset(0 0 0 0)" : "inset(0 0 100% 0)",
+          }}
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
+        >
+          <div className="mx-auto flex h-full max-w-7xl flex-col px-5 pb-10 pt-24 md:px-8 md:flex-row md:items-stretch md:gap-10">
+            <nav className="flex flex-1 flex-col justify-center gap-5" aria-label="Site menu">
               {NAV.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-sm uppercase tracking-[0.16em]"
+                  className="font-serif text-3xl text-ink transition hover:text-[#1D252D] md:text-4xl"
+                  onMouseEnter={() => setHoverPreview(item.href)}
+                  onFocus={() => setHoverPreview(item.href)}
                   onClick={() => setMenuFor(null)}
                 >
                   {item.label}
                 </Link>
               ))}
-              <a
-                href={TEXT_INSTANT_SMS_HREF}
-                data-text-with-us-mobile-menu
-                onClick={() => setMenuFor(null)}
-                className="mt-2 border border-[#94795D] px-4 py-3 text-center text-xs uppercase tracking-[0.18em] text-[#1D252D]"
-              >
-                Text With Us
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuFor(null);
-                  openInquiry();
-                }}
-                className="cta-ink px-4 py-3 text-xs uppercase tracking-[0.18em]"
-              >
-                Inquire
-              </button>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href={TEXT_INSTANT_SMS_HREF}
+                  data-text-with-us-mobile-menu
+                  onClick={() => setMenuFor(null)}
+                  className="border border-[#94795D] px-4 py-3 text-center text-xs uppercase tracking-[0.18em] text-[#1D252D]"
+                >
+                  Text With Us
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuFor(null);
+                    openInquiry();
+                  }}
+                  className="cta-ink px-4 py-3 text-xs uppercase tracking-[0.18em]"
+                >
+                  Inquire
+                </button>
+              </div>
             </nav>
+            <div className="relative mt-8 hidden min-h-[220px] flex-1 overflow-hidden md:mt-0 md:block">
+              {preview ? (
+                <Image
+                  src={preview.src}
+                  alt={preview.alt}
+                  fill
+                  sizes="40vw"
+                  className="object-cover transition-opacity duration-300"
+                />
+              ) : (
+                <Image
+                  src="/images/exterior-gulf-side-sunset-hero.webp"
+                  alt=""
+                  fill
+                  sizes="40vw"
+                  className="object-cover opacity-80"
+                />
+              )}
+            </div>
           </div>
-        ) : null}
-      </header>
+          <button
+            type="button"
+            className="absolute right-5 top-6 text-xs uppercase tracking-[0.18em] text-ink md:right-8"
+            onClick={() => setMenuFor(null)}
+          >
+            Close
+          </button>
+        </div>
+      </div>
+
       <TextWithUsModal open={textOpen} onClose={() => setTextOpen(false)} />
     </>
   );

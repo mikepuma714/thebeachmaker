@@ -7,6 +7,7 @@ import { InquiryModal } from "@/components/InquiryModal";
 import { InquiryProvider } from "@/components/InquiryProvider";
 import { JsonLd } from "@/components/JsonLd";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { SiteLoader } from "@/components/v2/SiteLoader";
 import { ENTITY_DEFINITION, SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "The Beachmaker, Autograph Collection Residences",
     description:
-      "161 fee-simple Resort Residences with 90 personal-use days and Autograph Collection hotel management, plus 10 Private Penthouse Residences in Madeira Beach — one mile from John's Pass.",
+      "161 Resort Residences with 90 personal-use days and Autograph Collection hotel management, plus 10 Private Penthouse Residences in Madeira Beach — one mile from John's Pass.",
     url: "/",
     siteName: SITE_NAME,
     locale: "en_US",
@@ -55,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "The Beachmaker, Autograph Collection Residences",
     description:
-      "161 fee-simple Resort Residences and 10 Private Penthouse Residences in Madeira Beach, Florida.",
+      "161 Resort Residences and 10 Private Penthouse Residences in Madeira Beach, Florida.",
     images: ["/images/exterior-gulf-side-sunset-hero.webp"],
   },
   robots: {
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd data={organization} />
         <InquiryProvider>
           <SmoothScroll />
+          <SiteLoader />
           <Header />
           <main id="main">{children}</main>
           <Footer />

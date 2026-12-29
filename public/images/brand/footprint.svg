@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 96" fill="none">
+  <!-- Soft pressed-into-sand footprint -->
+  <ellipse cx="32" cy="28" rx="14" ry="18" fill="#5c4a38" opacity="0.28"/>
+  <ellipse cx="32" cy="28" rx="11" ry="14" fill="#3d3126" opacity="0.22"/>
+  <ellipse cx="18" cy="10" rx="5" ry="7" fill="#5c4a38" opacity="0.26"/>
+  <ellipse cx="26" cy="6" rx="4.5" ry="6.5" fill="#5c4a38" opacity="0.26"/>
+  <ellipse cx="35" cy="5" rx="4.5" ry="6.5" fill="#5c4a38" opacity="0.26"/>
+  <ellipse cx="43" cy="9" rx="4.2" ry="6" fill="#5c4a38" opacity="0.26"/>
+  <ellipse cx="32" cy="58" rx="10" ry="22" fill="#5c4a38" opacity="0.24"/>
+  <ellipse cx="32" cy="58" rx="7" ry="17" fill="#3d3126" opacity="0.18"/>
+</svg>
