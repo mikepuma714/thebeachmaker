@@ -28,6 +28,7 @@ Earliest owners may receive first selection of premier Residences, a luxury furn
 - /insights — Editorial insights (auto-published from content/articles/)
 - /articles — Legacy journal URL (same articles as /insights)
 - /insights/the-beachmaker-madeira-beach-condo-hotel-explained — Condo-hotel ownership explained
+- /insights/condo-hotel-rental-program-revenue-split-personal-use — Condo-hotel rental programs: revenue splits, personal use & fees
 - /founders-club → /#founders
 - /blog → /insights
 
