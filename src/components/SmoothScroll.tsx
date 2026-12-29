@@ -20,9 +20,11 @@ export function SmoothScroll() {
 
     ScrollTrigger.config({ ignoreMobileResize: true });
 
+    // La Vida–style inertia: lerp (~0.08) eases each wheel tick toward target
+    // over ~1s instead of duration snapping. wheelMultiplier softens ticks.
     const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.08,
+      wheelMultiplier: 0.8,
       touchMultiplier: 1.6,
       // Never hijack wheel/touch that originates inside overlays, drawers, or modals.
       prevent: (node) => Boolean(node.closest("[data-lenis-prevent]")),

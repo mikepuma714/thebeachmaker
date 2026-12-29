@@ -149,7 +149,13 @@ export function FeaturedExpand({
         <div className="mt-8 flex flex-col gap-4">
           {shots.slice(0, 4).map((shot) => (
             <div key={shot.src} className="relative aspect-[16/10] overflow-hidden">
-              <Image src={shot.src} alt={shot.alt} fill sizes="100vw" className="object-cover" />
+              <Image
+                src={shot.src}
+                alt={shot.alt}
+                fill
+                sizes="100vw"
+                className="object-cover object-[center_42%]"
+              />
             </div>
           ))}
         </div>
@@ -179,7 +185,7 @@ export function FeaturedExpand({
                   alt={shot.alt}
                   fill
                   sizes="200px"
-                  className="object-cover"
+                  className="object-cover object-[center_42%]"
                   priority={Math.abs(index - centerIndex) <= 1}
                 />
               </div>
@@ -198,7 +204,7 @@ export function FeaturedExpand({
             alt={centerShot.alt}
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-cover object-[center_40%] scale-[1.08]"
             priority
           />
         </div>

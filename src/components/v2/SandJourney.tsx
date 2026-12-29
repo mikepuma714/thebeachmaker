@@ -11,7 +11,7 @@ type PrintBox = { x: number; y: number; w: number; h: number };
 
 const SOURCE_W = printData.frame[0] ?? 480;
 const SOURCE_H = printData.frame[1] ?? 848;
-/** Live coords from footprints-positions.json (pressed-in dents, x ~387–450). */
+/** Array order = top → bottom (toes point DOWN). */
 const PRINTS: PrintBox[] = printData.prints.map((p) => ({
   x: p.x,
   y: p.y,
@@ -19,23 +19,38 @@ const PRINTS: PrintBox[] = printData.prints.map((p) => ({
   h: p.h,
 }));
 
+/** Matches Header inner bar height. */
+const HEADER_H = 76;
+
+/**
+ * Reveal count from section scroll progress.
+ * progress 0 = section top at header bottom; 1 = section bottom at viewport bottom.
+ * Print 1 visible by ≈0.02; last done by ≈0.9; evenly spaced top→bottom.
+ */
+function revealCountFromProgress(progress: number): number {
+  const p = Math.min(1, Math.max(0, progress));
+  if (p < 0.02) return p > 0.001 ? 1 : 0;
+  const t = Math.min(1, (p - 0.02) / 0.88); // 0..1 across [0.02, 0.9]
+  return Math.min(PRINTS.length, Math.floor(t * PRINTS.length) + 1);
+}
+
 /**
  * Path-to-Ownership shoreline strip ONLY.
- * Desktop: sticky left strip with cover-mask imprint on scroll.
- * Mobile (<lg): full-width poster block at top showing water + print trail.
+ * Desktop: sticky viewport strip under the header, clipped to this section.
+ * Mobile: full-width poster block at the section top.
  */
 export function ProcessShoreline({ children }: { children: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const stripRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const coverImgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
     const strip = stripRef.current;
-    const video = videoRef.current;
     const cover = coverRef.current;
+    const video = videoRef.current;
     if (!section || !strip || !cover) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,14 +61,11 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
     coverImg.src = "/images/brand/footprints-cover.png";
     coverImgRef.current = coverImg;
 
-    /** Same math as CSS object-fit: cover + object-position: left center. */
     function objectFitCoverLeft(cw: number, ch: number) {
       const scale = Math.max(cw / SOURCE_W, ch / SOURCE_H);
       const dw = SOURCE_W * scale;
       const dh = SOURCE_H * scale;
-      const ox = 0;
-      const oy = (ch - dh) / 2;
-      return { scale, dw, dh, ox, oy };
+      return { scale, dw, dh, ox: 0, oy: (ch - dh) / 2 };
     }
 
     function paintCover(revealCount: number) {
@@ -97,17 +109,12 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
       ctx.globalCompositeOperation = "source-over";
     }
 
-    // Mobile / reduced: desktop strip unused; mobile uses static poster block.
     if (reduced || !desktop) {
-      gsap.set(strip, { autoAlpha: 0 });
       return;
     }
 
-    gsap.set(strip, { autoAlpha: 0 });
     let revealed = 0;
-
-    const sealUntilReady = () => {
-      if (!cover) return;
+    const seal = () => {
       const cw = cover.clientWidth;
       const ch = cover.clientHeight;
       if (!cw || !ch) return;
@@ -120,59 +127,39 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
       c.fillStyle = "#c4a574";
       c.fillRect(0, 0, cw, ch);
     };
-    sealUntilReady();
+    seal();
 
-    const onCoverLoad = () => paintCover(revealed);
-    if (coverImg.complete) onCoverLoad();
-    else coverImg.onload = onCoverLoad;
+    const onLoad = () => paintCover(revealed);
+    if (coverImg.complete) onLoad();
+    else coverImg.onload = onLoad;
 
     const resize = () => {
       if (coverImg.complete) paintCover(revealed);
-      else sealUntilReady();
+      else seal();
     };
     window.addEventListener("resize", resize);
 
     const ctx = gsap.context(() => {
-      // Toggle strip visibility with enter/leave (reliable; no exit sliver into Founders)
+      // Progress: 0 when section top hits header bottom; 1 when section bottom hits viewport bottom
       ScrollTrigger.create({
         trigger: section,
-        start: "top 80%",
-        end: "bottom top",
-        onEnter: () => {
-          gsap.to(strip, { autoAlpha: 1, duration: 0.45, ease: "power2.out", overwrite: true });
-          void video?.play().catch(() => undefined);
-        },
-        onEnterBack: () => {
-          gsap.to(strip, { autoAlpha: 1, duration: 0.35, ease: "power2.out", overwrite: true });
-          void video?.play().catch(() => undefined);
-        },
-        onLeave: () => {
-          gsap.set(strip, { autoAlpha: 0 });
-          video?.pause();
-        },
-        onLeaveBack: () => {
-          gsap.set(strip, { autoAlpha: 0 });
-          video?.pause();
-        },
-      });
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
+        start: `top top+=${HEADER_H}`,
         end: "bottom bottom",
-        scrub: 0.4,
+        scrub: 0.2,
         onUpdate: (self) => {
-          const t = Math.max(0, (self.progress - 0.12) / 0.88);
-          const count = Math.min(PRINTS.length, Math.floor(t * PRINTS.length + 0.001));
+          const count = revealCountFromProgress(self.progress);
           if (count !== revealed) {
             revealed = count;
             paintCover(revealed);
           }
+          section.dataset.shorelineProgress = self.progress.toFixed(3);
+          section.dataset.shorelinePrints = String(revealed);
         },
         onRefresh: (self) => {
-          const t = Math.max(0, (self.progress - 0.12) / 0.88);
-          revealed = Math.min(PRINTS.length, Math.floor(t * PRINTS.length + 0.001));
+          revealed = revealCountFromProgress(self.progress);
           paintCover(revealed);
+          section.dataset.shorelineProgress = self.progress.toFixed(3);
+          section.dataset.shorelinePrints = String(revealed);
         },
       });
     }, section);
@@ -184,9 +171,10 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
           else video?.pause();
         }
       },
-      { threshold: 0.05 },
+      { threshold: 0.02 },
     );
     io.observe(section);
+    void video?.play().catch(() => undefined);
 
     return () => {
       io.disconnect();
@@ -201,38 +189,55 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
     <section
       ref={sectionRef}
       id="path-to-ownership"
-      className="process-shoreline relative scroll-mt-24 bg-linen-deep/60"
+      className="process-shoreline relative scroll-mt-[76px] bg-linen-deep/60"
       data-process-shoreline
+      /* Clip descendants so the strip cannot paint over Founders.
+         overflow:clip + clip-path — sticky still works (clip does not create a scrollport). */
+      style={{ overflow: "clip", clipPath: "inset(0)" }}
     >
-      {/* Desktop: fixed left strip while Path is on-screen (no sticky/overflow traps) */}
+      {/*
+        Desktop strip: absolute from the SECTION TOP (no offset/margin).
+        Inner sticky fills from under the header to the viewport bottom and
+        stays pinned while Path scrolls; section clip removes it at exit.
+      */}
       <aside
-        ref={stripRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-20 hidden h-[100svh] h-[100dvh] overflow-hidden opacity-0 lg:block"
-        style={{ width: stripWidth }}
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden lg:block"
+        style={{ width: stripWidth, top: 0, bottom: 0 }}
         data-shoreline-strip
       >
-        <video
-          ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover object-left"
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/images/brand/shoreline-footprints-poster.webp"
+        <div
+          ref={stripRef}
+          className="w-full overflow-hidden"
+          style={{
+            position: "sticky",
+            top: HEADER_H,
+            height: `calc(100svh - ${HEADER_H}px)`,
+            maxHeight: `calc(100dvh - ${HEADER_H}px)`,
+          }}
         >
-          <source src="/media/shoreline-footprints.webm" type="video/webm" />
-          <source src="/media/shoreline-footprints.mp4" type="video/mp4" />
-        </video>
-        <canvas
-          ref={coverRef}
-          className="absolute inset-0 h-full w-full"
-          aria-hidden="true"
-        />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-linen-deep/50 to-transparent" />
+          <video
+            ref={videoRef}
+            className="absolute inset-0 h-full w-full object-cover object-left"
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster="/images/brand/shoreline-footprints-poster.webp"
+          >
+            <source src="/media/shoreline-footprints.webm" type="video/webm" />
+            <source src="/media/shoreline-footprints.mp4" type="video/mp4" />
+          </video>
+          <canvas
+            ref={coverRef}
+            className="absolute inset-0 h-full w-full"
+            aria-hidden="true"
+          />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-linen-deep/50 to-transparent" />
+        </div>
       </aside>
 
-      {/* Mobile / tablet: full-width shoreline block — water + print trail both visible */}
+      {/* Mobile: full-width block flush to section top */}
       <div
         aria-hidden="true"
         className="relative z-10 w-full overflow-hidden lg:hidden"

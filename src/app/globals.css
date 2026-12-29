@@ -91,10 +91,14 @@ body {
     height: 400vh;
   }
 
-  /* ~220 frames + exit wipe — keep pin honest, not padded void */
-  /* Longer pin so each chapter can hold readable text */
+  /*
+   * Pin distance = height - 100vh.
+   * ~900vh stage ⇒ ~800vh pin so a 100px wheel tick advances only a few
+   * frames (La Vida–style). progress=1 lands as the next section arrives —
+   * suite frame holds full-bleed through unpin (no blank linen void).
+   */
   .hero-v2-stage {
-    height: 360vh;
+    height: 900vh;
   }
 
   .featured-expand-stage {

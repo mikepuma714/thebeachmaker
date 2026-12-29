@@ -17,6 +17,8 @@ const baskerville = Libre_Baskerville({
   style: ["normal", "italic"],
   variable: "--font-baskerville",
   display: "swap",
+  // Prevent size-adjusted fallback from painting a second ghosted glyph layer
+  adjustFontFallback: false,
 });
 
 const dmSans = DM_Sans({
