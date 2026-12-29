@@ -48,6 +48,8 @@ const GALLERY_IMAGES = [
 const PROJECTION_DISCLOSURE =
   "These are third-party projections prepared by Davidson Hospitality Group, the management company. They are not a guarantee of future results and are not representations of the developer.";
 
+const UNIT_GRID_PREVIEW = 8;
+
 type IntroPhase =
   | "typewriter"
   | "brands"
@@ -55,6 +57,8 @@ type IntroPhase =
   | "reasons"
   | "scroll-cue"
   | "done";
+
+type UnitSort = "floor" | "price";
 
 export type V3HomeProps = {
   units: V3PublicUnit[];
@@ -104,6 +108,8 @@ export function V3Home({
   const [selectedUnit, setSelectedUnit] = useState<V3PublicUnit | null>(null);
   const [lightboxUnit, setLightboxUnit] = useState<V3PublicUnit | null>(null);
   const [showUnitsList, setShowUnitsList] = useState(false);
+  const [showAllUnits, setShowAllUnits] = useState(false);
+  const [unitSort, setUnitSort] = useState<UnitSort>("floor");
   const [visibleReasonCount, setVisibleReasonCount] = useState(reducedMotion ? 3 : 0);
   const unitsListRef = useRef<HTMLDivElement>(null);
 
@@ -111,6 +117,7 @@ export function V3Home({
     setIntroPhase("done");
     setIntroSkipped(true);
     setTypewriterText("Welcome to The Beachmaker");
+    setVisibleReasonCount(3);
   }, []);
 
   useEffect(() => {
@@ -133,7 +140,6 @@ export function V3Home({
     };
   }, [introDone]);
 
-  // Typewriter + intro timeline
   useEffect(() => {
     if (introPhase === "done" || reducedMotion) return;
 
@@ -144,9 +150,9 @@ export function V3Home({
         i += 1;
         setTypewriterText(full.slice(0, i));
         if (i >= full.length) {
-          window.setTimeout(() => setIntroPhase("brands"), 400);
+          window.setTimeout(() => setIntroPhase("brands"), 500);
         } else {
-          window.setTimeout(step, 45);
+          window.setTimeout(step, 42);
         }
       };
       step();
@@ -155,11 +161,11 @@ export function V3Home({
 
     const timers: number[] = [];
     if (introPhase === "brands") {
-      timers.push(window.setTimeout(() => setIntroPhase("reasons-lead"), 2200));
+      timers.push(window.setTimeout(() => setIntroPhase("reasons-lead"), 2400));
     } else if (introPhase === "reasons-lead") {
-      timers.push(window.setTimeout(() => setIntroPhase("reasons"), 1800));
+      timers.push(window.setTimeout(() => setIntroPhase("reasons"), 1600));
     } else if (introPhase === "reasons") {
-      timers.push(window.setTimeout(() => setIntroPhase("scroll-cue"), 3200));
+      timers.push(window.setTimeout(() => setIntroPhase("scroll-cue"), 3600));
     }
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [introPhase, reducedMotion]);
@@ -167,9 +173,9 @@ export function V3Home({
   useEffect(() => {
     if (introPhase !== "reasons" || reducedMotion) return;
     const timers = [
-      window.setTimeout(() => setVisibleReasonCount(1), 200),
-      window.setTimeout(() => setVisibleReasonCount(2), 700),
-      window.setTimeout(() => setVisibleReasonCount(3), 1200),
+      window.setTimeout(() => setVisibleReasonCount(1), 180),
+      window.setTimeout(() => setVisibleReasonCount(2), 900),
+      window.setTimeout(() => setVisibleReasonCount(3), 1700),
     ];
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [introPhase, reducedMotion]);
@@ -197,13 +203,20 @@ export function V3Home({
 
   const activeRoomType = tierRoomTypes.find((r) => r.id === activeRoomTypeId) ?? null;
 
-  const unitsForRoom = useMemo(
-    () =>
-      activeRoomTypeId
-        ? units.filter((u) => u.roomTypeId === activeRoomTypeId)
-        : [],
-    [units, activeRoomTypeId],
-  );
+  const unitsForRoom = useMemo(() => {
+    if (!activeRoomTypeId) return [];
+    const list = units.filter((u) => u.roomTypeId === activeRoomTypeId);
+    const sorted = [...list];
+    if (unitSort === "price") {
+      sorted.sort((a, b) => a.price - b.price || a.floor - b.floor || a.unit.localeCompare(b.unit));
+    } else {
+      sorted.sort((a, b) => a.floor - b.floor || a.unit.localeCompare(b.unit, undefined, { numeric: true }));
+    }
+    return sorted;
+  }, [units, activeRoomTypeId, unitSort]);
+
+  const visibleUnits = showAllUnits ? unitsForRoom : unitsForRoom.slice(0, UNIT_GRID_PREVIEW);
+  const hasMoreUnits = unitsForRoom.length > UNIT_GRID_PREVIEW;
 
   const depositPrice = useMemo(() => {
     if (selectedUnit) return selectedUnit.price;
@@ -229,27 +242,49 @@ export function V3Home({
     setSelectedTierId(tierId);
     setSelectedRoomTypeId(null);
     setShowUnitsList(false);
+    setShowAllUnits(false);
     window.setTimeout(() => scrollToId("available"), 80);
   };
 
   const handleShowRooms = () => {
     setShowUnitsList(true);
+    setShowAllUnits(false);
     window.setTimeout(() => {
       unitsListRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 50);
   };
 
+  const openUnitPlan = (u: V3PublicUnit) => {
+    setSelectedUnit(u);
+    setLightboxUnit(u);
+  };
+
   return (
     <div className="bg-linen text-ink">
-      {/* Sticky top */}
       <header className="fixed inset-x-0 top-0 z-[60] border-b border-white/10 bg-bathysmal text-ivory">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 md:h-[3.25rem] md:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 md:h-[3.5rem] md:px-6">
           <button
             type="button"
             onClick={() => scrollToId(introDone ? "why" : "intro")}
-            className="font-serif text-lg tracking-tight md:text-xl"
+            className="flex min-w-0 items-center gap-2 sm:gap-3"
+            aria-label="The Beachmaker home"
           >
-            Beachmaker
+            <Image
+              src="/images/brand/emblem-gold.svg"
+              alt=""
+              width={36}
+              height={42}
+              unoptimized
+              className="h-7 w-auto shrink-0 sm:h-9"
+            />
+            <span className="min-w-0 text-left">
+              <span className="block whitespace-nowrap font-serif text-[11px] tracking-[0.1em] sm:text-[15px] sm:tracking-[0.14em]">
+                THE BEACHMAKER
+              </span>
+              <span className="mt-0.5 hidden text-[9px] uppercase tracking-[0.22em] text-ivory/70 sm:block">
+                Madeira Beach
+              </span>
+            </span>
           </button>
           <div className="flex items-center gap-2 md:gap-4">
             {SHOW_INVENTORY_COUNTS ? (
@@ -297,36 +332,46 @@ export function V3Home({
         </nav>
       </header>
 
-      {/* Intro */}
       {!introDone ? (
         <section
           id="intro"
-          className="fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center justify-center bg-bathysmal px-6 text-center text-ivory"
+          className="fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center justify-center bg-bathysmal px-5 pt-28 text-center text-ivory sm:px-8 sm:pt-24"
+          data-intro-phase={introPhase}
         >
           <button
             type="button"
             onClick={finishIntro}
-            className="absolute right-4 top-28 text-[10px] uppercase tracking-[0.2em] text-ivory/60 hover:text-ivory sm:top-16 md:right-8"
+            className="absolute right-4 top-[7.25rem] z-[65] text-[11px] uppercase tracking-[0.22em] text-ivory/55 hover:text-ivory sm:right-8 sm:top-20"
           >
             Skip
           </button>
 
-          <div className="flex max-h-[calc(100dvh-8rem)] w-full max-w-lg flex-col items-center gap-6 overflow-y-auto py-4">
-            <h1 className="font-serif text-3xl leading-tight sm:text-4xl md:text-5xl">
-              {typewriterText}
-              {introPhase === "typewriter" ? (
-                <span className="motion-safe:animate-pulse" aria-hidden>
-                  |
-                </span>
-              ) : null}
-            </h1>
+          <div
+            className={`flex w-full max-w-4xl flex-col items-center justify-center overflow-y-auto py-4 ${
+              introPhase === "reasons" || introPhase === "scroll-cue"
+                ? "gap-5 sm:gap-6"
+                : "gap-8 sm:gap-10"
+            }`}
+          >
+            {introPhase === "typewriter" || introPhase === "brands" ? (
+              <h1 className="max-w-[16ch] font-serif text-[2.5rem] leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[5.75rem]">
+                {typewriterText}
+                {introPhase === "typewriter" ? (
+                  <span
+                    className="ml-1 inline-block w-[0.08em] bg-ivory align-baseline motion-safe:animate-pulse"
+                    style={{ height: "0.85em" }}
+                    aria-hidden
+                  />
+                ) : null}
+              </h1>
+            ) : null}
 
-            {introPhase !== "typewriter" ? (
-              <div className="space-y-3 motion-safe:animate-[fadeIn_0.8s_ease-out]">
-                <p className="text-sm uppercase tracking-[0.22em] text-ivory/80 md:text-base">
+            {introPhase === "brands" ? (
+              <div className="space-y-3 motion-safe:animate-[fadeIn_0.9s_ease-out]">
+                <p className="text-xs uppercase tracking-[0.28em] text-ivory/75 sm:text-sm md:text-base">
                   Autograph Collection Hotel
                 </p>
-                <p className="text-sm uppercase tracking-[0.22em] text-ivory/80 md:text-base">
+                <p className="text-xs uppercase tracking-[0.28em] text-ivory/75 sm:text-sm md:text-base">
                   Marriott Branded Residences
                 </p>
               </div>
@@ -335,68 +380,79 @@ export function V3Home({
             {introPhase === "reasons-lead" ||
             introPhase === "reasons" ||
             introPhase === "scroll-cue" ? (
-              <p className="max-w-md font-serif text-2xl motion-safe:animate-[fadeIn_0.6s_ease-out] md:text-3xl">
+              <p className="max-w-2xl font-serif text-[1.75rem] leading-snug motion-safe:animate-[fadeIn_0.7s_ease-out] sm:text-4xl md:text-5xl">
                 Here are 3 reasons to buy a residence.
               </p>
             ) : null}
 
             {introPhase === "reasons" || introPhase === "scroll-cue" ? (
-              <ul className="mx-auto w-full max-w-lg space-y-5 text-left text-sm leading-relaxed md:text-base">
+              <ol className="mx-auto w-full max-w-2xl space-y-5 text-left sm:space-y-7">
                 {REASONS.map((reason, i) => {
                   const visible =
                     introPhase === "scroll-cue" || visibleReasonCount > i || reducedMotion;
                   return (
                     <li
                       key={reason}
-                      className={`transition-all duration-500 motion-reduce:opacity-100 ${
-                        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                      className={`flex gap-4 sm:gap-5 ${
+                        visible
+                          ? "motion-safe:animate-[dropIn_0.55s_ease-out] motion-reduce:opacity-100"
+                          : "invisible opacity-0"
                       }`}
                     >
-                      {reason}
+                      <span className="shrink-0 font-serif text-4xl leading-none text-goldsands sm:text-5xl md:text-6xl">
+                        {i + 1}
+                      </span>
+                      <p className="pt-1 text-base leading-relaxed text-ivory/90 sm:pt-2 sm:text-lg md:text-xl">
+                        {reason}
+                      </p>
                     </li>
                   );
                 })}
-              </ul>
+              </ol>
+            ) : null}
+
+            {introPhase === "scroll-cue" ? (
+              <div className="mt-1 flex flex-col items-center gap-5 motion-safe:animate-[fadeIn_0.7s_ease-out]">
+                <p className="max-w-md text-base text-ivory/85 sm:text-lg">
+                  Now that should be enough. But if you need more, scroll down.
+                </p>
+                <a
+                  href="#why"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    finishIntro();
+                    scrollToId("why");
+                  }}
+                  className="flex flex-col items-center gap-2 text-ivory/45 motion-safe:animate-bounce"
+                  aria-label="Scroll to content"
+                >
+                  <span className="h-9 w-px bg-ivory/40" />
+                </a>
+              </div>
             ) : null}
           </div>
-          {introPhase === "scroll-cue" ? (
-            <p className="mx-auto mt-8 max-w-sm text-sm text-ivory/85 motion-safe:animate-[fadeIn_0.6s_ease-out]">
-              Now that should be enough. But if you need more, scroll down.
-            </p>
-          ) : null}
-
-          {introPhase === "scroll-cue" ? (
-            <a
-              href="#why"
-              onClick={(e) => {
-                e.preventDefault();
-                finishIntro();
-                scrollToId("why");
-              }}
-              className="mt-12 flex flex-col items-center gap-2 text-ivory/50 motion-safe:animate-bounce"
-              aria-label="Scroll to content"
-            >
-              <span className="h-8 w-px bg-ivory/40" />
-            </a>
-          ) : null}
         </section>
       ) : null}
 
       <div className={introDone ? "pb-20 md:pb-0" : "invisible h-0 overflow-hidden"}>
-        {/* Why */}
-        <section id="why" className="scroll-mt-28 sm:scroll-mt-16 border-b border-ink/10 px-5 pb-16 pt-24 md:px-8 md:pt-28">
+        <section
+          id="why"
+          className="scroll-mt-28 border-b border-ink/10 bg-bathysmal px-5 pb-16 pt-24 text-ivory sm:scroll-mt-20 md:px-8 md:pt-28 md:pb-20"
+        >
           <div className="mx-auto max-w-3xl">
-            <h2 className="font-serif text-3xl text-ink md:text-4xl">Three reasons to own</h2>
-            <ul className="mt-8 space-y-5 text-sm leading-relaxed text-ink-soft md:text-base">
-              {REASONS.map((r) => (
-                <li key={r}>{r}</li>
+            <h2 className="font-serif text-4xl md:text-5xl">Three reasons to own</h2>
+            <ol className="mt-10 space-y-8">
+              {REASONS.map((r, i) => (
+                <li key={r} className="flex gap-5">
+                  <span className="font-serif text-3xl text-goldsands md:text-4xl">{i + 1}</span>
+                  <p className="pt-1 text-base leading-relaxed text-ivory/85 md:text-lg">{r}</p>
+                </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </section>
 
-        {/* Price */}
-        <section id="price" className="scroll-mt-28 sm:scroll-mt-16 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
+        <section id="price" className="scroll-mt-28 bg-bathysmal px-5 py-16 text-ivory sm:scroll-mt-20 md:px-8 md:py-20">
           <div className="mx-auto max-w-6xl">
             <h2 className="max-w-2xl font-serif text-3xl leading-snug md:text-4xl">
               The reasons to buy are simple. So is the pricing.
@@ -419,10 +475,7 @@ export function V3Home({
                   <p className="mt-4 font-serif text-3xl tabular-nums md:text-4xl">{tier.priceLabel}</p>
                   <p className="mt-3 font-serif text-xl md:text-2xl">{tier.title}</p>
                   {SHOW_INVENTORY_COUNTS ? (
-                    <p
-                      className="mt-4 text-sm text-ivory/80"
-                      data-tier-available-count
-                    >
+                    <p className="mt-4 text-sm text-ivory/80" data-tier-available-count>
                       {tier.availableCount} available
                     </p>
                   ) : null}
@@ -432,8 +485,7 @@ export function V3Home({
           </div>
         </section>
 
-        {/* Available */}
-        <section id="available" className="scroll-mt-28 sm:scroll-mt-16 px-5 py-16 md:px-8 md:py-20">
+        <section id="available" className="scroll-mt-28 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20">
           <div className="mx-auto max-w-6xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">What&apos;s available</h2>
             <p className="mt-3 max-w-xl text-sm text-ink-soft">
@@ -455,6 +507,7 @@ export function V3Home({
                   onClick={() => {
                     setSelectedRoomTypeId(rt.id);
                     setShowUnitsList(false);
+                    setShowAllUnits(false);
                     setSelectedUnit(null);
                   }}
                   className={`min-h-11 border px-4 py-2 text-[11px] uppercase tracking-[0.14em] ${
@@ -481,12 +534,12 @@ export function V3Home({
                 </div>
                 <div>
                   {activeRoomType.floorplan ? (
-                    <div className="relative mb-6 aspect-[4/3] bg-bathysmal/5">
+                    <div className="relative mb-6 aspect-[4/3] overflow-hidden bg-linen-deep">
                       <Image
                         src={activeRoomType.floorplan}
                         alt=""
                         fill
-                        className="object-contain p-2"
+                        className="object-contain p-3 mix-blend-multiply"
                         sizes="(min-width: 1024px) 40vw, 100vw"
                       />
                     </div>
@@ -511,41 +564,96 @@ export function V3Home({
               </div>
             ) : null}
 
-            {showUnitsList && unitsForRoom.length > 0 ? (
-              <div ref={unitsListRef} className="mt-14 scroll-mt-24">
-                <ul className="divide-y divide-ink/10 border border-ink/10">
-                  {unitsForRoom.map((u) => (
-                    <li key={u.unit} className="flex flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between md:px-6">
-                      <div>
-                        <p className="font-serif text-xl text-ink">Residence {u.unit}</p>
-                        <p className="mt-1 text-sm text-ink-soft">
-                          Floor {u.floor} · {u.totalSqft.toLocaleString()} SF total · {u.priceLabel}
-                        </p>
+            {showUnitsList && unitsForRoom.length > 0 && activeRoomType ? (
+              <div ref={unitsListRef} className="mt-14 scroll-mt-28" data-unit-grid>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <h3 className="font-serif text-2xl text-ink">{activeRoomType.shortName} residences</h3>
+                    <p className="mt-1 text-sm text-ink-soft">
+                      Select a unit to see it on the building plan.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort units">
+                    <span className="text-[10px] uppercase tracking-[0.16em] text-ink-soft">Sort</span>
+                    <button
+                      type="button"
+                      onClick={() => setUnitSort("floor")}
+                      className={`min-h-10 border px-3 text-[11px] uppercase tracking-[0.12em] ${
+                        unitSort === "floor" ? "border-ink bg-ink text-ivory" : "border-ink/20"
+                      }`}
+                    >
+                      Floor
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUnitSort("price")}
+                      className={`min-h-10 border px-3 text-[11px] uppercase tracking-[0.12em] ${
+                        unitSort === "price" ? "border-ink bg-ink text-ivory" : "border-ink/20"
+                      }`}
+                    >
+                      Price
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {visibleUnits.map((u) => (
+                    <article
+                      key={u.unit}
+                      className="flex flex-col overflow-hidden border border-ink/15 bg-linen"
+                      data-unit-card={u.unit}
+                    >
+                      <div className="relative aspect-[5/3] bg-linen-deep">
+                        <Image
+                          src={activeRoomType.floorplan ?? activeRoomType.heroImage}
+                          alt=""
+                          fill
+                          className={
+                            activeRoomType.floorplan
+                              ? "object-contain p-2 mix-blend-multiply"
+                              : "object-cover"
+                          }
+                          sizes="(min-width: 1280px) 20vw, (min-width: 640px) 40vw, 100vw"
+                        />
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-1 flex-col p-4">
+                        <p className="font-serif text-xl text-ink">Residence {u.unit}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-soft">
+                          Floor {u.floor} · {u.totalSqft.toLocaleString()} SF
+                          {u.sleeps != null ? ` · Sleeps ${u.sleeps}` : ""}
+                        </p>
+                        <p className="mt-2 font-medium tabular-nums text-ink">{u.priceLabel}</p>
                         <button
                           type="button"
-                          onClick={() => {
-                            setSelectedUnit(u);
-                            setLightboxUnit(u);
-                          }}
-                          className="min-h-11 border border-ink/25 px-4 py-2 text-[11px] uppercase tracking-[0.14em] hover:bg-ink/5"
+                          onClick={() => openUnitPlan(u)}
+                          className="mt-4 min-h-10 border border-ink/25 px-3 text-[10px] uppercase tracking-[0.14em] hover:bg-ink hover:text-ivory"
                         >
                           See on building plan
                         </button>
                       </div>
-                    </li>
+                    </article>
                   ))}
-                </ul>
+                </div>
+
+                {hasMoreUnits && !showAllUnits ? (
+                  <div className="mt-8 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllUnits(true)}
+                      className="min-h-11 border border-ink px-6 text-xs uppercase tracking-[0.16em] hover:bg-ink hover:text-ivory"
+                    >
+                      Show all {unitsForRoom.length} {activeRoomType.shortName}
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>
         </section>
 
-        {/* How to buy */}
         <section
           id="how-to-buy"
-          className="scroll-mt-28 sm:scroll-mt-16 border-t border-ink/10 bg-linen-deep/40 px-5 py-16 md:px-8 md:py-20"
+          className="scroll-mt-28 border-t border-ink/10 bg-linen-deep/40 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20"
         >
           <div className="mx-auto max-w-3xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">How buying works</h2>
@@ -555,7 +663,7 @@ export function V3Home({
                 : `Illustrative deposit schedule at the ${selectedTierId} list price.`}
             </p>
             {deposit ? (
-              <dl className="mt-10 space-y-6 border border-ink/15 bg-linen p-6 md:p-8">
+              <dl className="mt-10 space-y-6 border border-ink/15 bg-linen p-6 md:p-8" data-buying-math>
                 <div className="flex justify-between gap-4 border-b border-ink/10 pb-4">
                   <dt className="text-sm text-ink-soft">Due at signing</dt>
                   <dd className="font-medium tabular-nums text-ink">
@@ -563,9 +671,7 @@ export function V3Home({
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 border-b border-ink/10 pb-4">
-                  <dt className="text-sm text-ink-soft">
-                    Top-up to 20% after 15-day review
-                  </dt>
+                  <dt className="text-sm text-ink-soft">Top-up to 20% after 15-day review</dt>
                   <dd className="font-medium tabular-nums text-ink">
                     {formatUsdClient(deposit.additionalAfter15DayReview)}
                   </dd>
@@ -585,7 +691,7 @@ export function V3Home({
               </dl>
             ) : null}
 
-            <div className="mt-16">
+            <div className="mt-16" data-projections>
               <h3 className="font-serif text-2xl text-ink">Third-party projections</h3>
               <p className="mt-3 text-sm text-ink-soft">
                 Review prepared materials from the hotel management company — not promises of returns.
@@ -613,16 +719,15 @@ export function V3Home({
           </div>
         </section>
 
-        {/* Look inside */}
-        <section id="look-inside" className="scroll-mt-28 sm:scroll-mt-16 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
+        <section id="look-inside" className="scroll-mt-28 bg-bathysmal px-5 py-16 text-ivory sm:scroll-mt-20 md:px-8 md:py-20">
           <div className="mx-auto max-w-7xl">
             <h2 className="font-serif text-4xl md:text-5xl">Oh, and it&apos;s pretty.</h2>
-            <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-gallery>
               {GALLERY_IMAGES.map((src, i) => (
                 <div
                   key={src}
                   className={`relative overflow-hidden bg-bathysmal-mid ${
-                    i === 0 ? "sm:col-span-2 sm:row-span-2 min-h-[240px]" : "aspect-[4/3]"
+                    i === 0 ? "min-h-[240px] sm:col-span-2 sm:row-span-2" : "aspect-[4/3]"
                   }`}
                 >
                   <Image
@@ -646,8 +751,7 @@ export function V3Home({
           </div>
         </section>
 
-        {/* Comparison */}
-        <section id="comparison" className="scroll-mt-28 sm:scroll-mt-16 px-5 py-16 md:px-8 md:py-20">
+        <section id="comparison" className="scroll-mt-28 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20">
           <div className="mx-auto max-w-5xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">Condo-hotel vs. timeshare</h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
@@ -677,7 +781,6 @@ export function V3Home({
           </div>
         </section>
 
-        {/* Close */}
         <section className="border-t border-ink/10 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="font-serif text-3xl md:text-4xl">Talk with us</h2>
@@ -700,7 +803,7 @@ export function V3Home({
               </button>
             </div>
           </div>
-          <footer className="mx-auto mt-16 max-w-4xl space-y-4 border-t border-white/15 pt-10 text-[10px] leading-relaxed tracking-[0.04em] text-ivory/75 uppercase">
+          <footer className="mx-auto mt-16 max-w-4xl space-y-4 border-t border-white/15 pt-10 text-[10px] uppercase leading-relaxed tracking-[0.04em] text-ivory/75">
             {disclosureParagraphs.map((p) => (
               <p key={p.slice(0, 48)}>{p}</p>
             ))}
@@ -708,33 +811,28 @@ export function V3Home({
         </section>
       </div>
 
-      {/* Mobile bottom bar */}
       {introDone ? (
-      <div className="fixed inset-x-0 bottom-0 z-[55] border-t border-ink/15 bg-linen/95 p-3 backdrop-blur md:hidden">
-        <div className="mx-auto flex max-w-lg gap-2">
-          <a
-            href={TEXT_INSTANT_SMS_HREF}
-            className="flex min-h-11 flex-1 items-center justify-center border border-ink text-xs uppercase tracking-[0.14em]"
-          >
-            Text Mike
-          </a>
-          <button
-            type="button"
-            onClick={() => openInquiry()}
-            className="flex min-h-11 flex-1 items-center justify-center bg-ink text-xs uppercase tracking-[0.14em] text-ivory"
-          >
-            Reserve
-          </button>
+        <div className="fixed inset-x-0 bottom-0 z-[55] border-t border-ink/15 bg-linen/95 p-3 backdrop-blur md:hidden">
+          <div className="mx-auto flex max-w-lg gap-2">
+            <a
+              href={TEXT_INSTANT_SMS_HREF}
+              className="flex min-h-11 flex-1 items-center justify-center border border-ink text-xs uppercase tracking-[0.14em]"
+            >
+              Text Mike
+            </a>
+            <button
+              type="button"
+              onClick={() => openInquiry()}
+              className="flex min-h-11 flex-1 items-center justify-center bg-ink text-xs uppercase tracking-[0.14em] text-ivory"
+            >
+              Reserve
+            </button>
+          </div>
         </div>
-      </div>
       ) : null}
 
       {lightboxUnit ? (
-        <BuildingPlanLightbox
-          unit={lightboxUnit.unit}
-          floor={lightboxUnit.floor}
-          onClose={() => setLightboxUnit(null)}
-        />
+        <BuildingPlanLightbox unit={lightboxUnit} onClose={() => setLightboxUnit(null)} />
       ) : null}
     </div>
   );
