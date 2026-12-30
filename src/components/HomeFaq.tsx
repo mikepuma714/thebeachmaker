@@ -9,7 +9,8 @@ type HomeFaqProps = {
 
 export function HomeFaq({ projectionUrls }: HomeFaqProps) {
   const baseId = useId();
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  /** Allow multiple open panels so related answers (e.g. Autograph + construction) can be read together. */
+  const [openIndexes, setOpenIndexes] = useState<Set<number>>(() => new Set([0]));
 
   return (
     <section
@@ -25,7 +26,7 @@ export function HomeFaq({ projectionUrls }: HomeFaqProps) {
 
         <div className="mt-10 divide-y divide-ink/12 border-y border-ink/12">
           {HOME_FAQS.map((item, index) => {
-            const isOpen = openIndex === index;
+            const isOpen = openIndexes.has(index);
             const panelId = `${baseId}-panel-${index}`;
             const buttonId = `${baseId}-button-${index}`;
             const isProjections = item.question === "Can I see projections?";
@@ -38,7 +39,14 @@ export function HomeFaq({ projectionUrls }: HomeFaqProps) {
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    onClick={() =>
+                      setOpenIndexes((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(index)) next.delete(index);
+                        else next.add(index);
+                        return next;
+                      })
+                    }
                     className="flex min-h-14 w-full items-center justify-between gap-6 py-5 text-left"
                   >
                     <span className="font-serif text-lg leading-snug text-ink md:text-xl">

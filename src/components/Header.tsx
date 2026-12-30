@@ -107,26 +107,16 @@ export function Header() {
         >
           Skip to content
         </a>
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
-          <Link href="/" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-3" aria-label="The Beachmaker home">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-5 md:px-8">
+          <Link href="/" className="flex min-w-0 shrink items-center" aria-label="The Beachmaker home">
             <Image
-              src={light ? "/images/brand/emblem-gold.svg" : "/images/brand/emblem-dark.svg"}
-              alt=""
-              width={36}
-              height={42}
-              unoptimized
-              className="h-7 w-auto shrink-0 sm:h-10"
+              src={light ? "/images/brand/logo-lockup-light.png" : "/images/brand/logo-lockup-dark.png"}
+              alt="The Beachmaker — Madeira Beach · Autograph Collection Hotels · Marriott-Branded Residences"
+              width={678}
+              height={480}
+              priority
+              className="h-[44px] w-auto object-contain object-left sm:h-[56px] md:h-[62px]"
             />
-            <span className="block min-w-0">
-              <span className="block whitespace-nowrap font-serif text-[10px] tracking-[0.06em] sm:text-[15px] sm:tracking-[0.14em]">
-                THE BEACHMAKER
-              </span>
-              <span
-                className={`mt-0.5 hidden text-[10px] uppercase tracking-[0.22em] sm:block ${light ? "text-ivory/75" : "text-ink-soft"}`}
-              >
-                Madeira Beach
-              </span>
-            </span>
           </Link>
 
           <nav className="hidden items-center gap-5 xl:flex" aria-label="Primary">

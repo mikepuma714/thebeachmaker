@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BuildingPlanLightbox } from "@/components/availability/BuildingPlanLightbox";
 import { SectionHeading } from "@/components/SectionHeading";
 import { EXPLORE_TIER_EVENT, type ExploreTierDetail } from "@/lib/explore-tier";
+import { penthouseUnitFloorplan } from "@/lib/penthouse-plans";
 import type {
   PublicUnit,
   RoomTypeId,
@@ -12,6 +13,11 @@ import type {
   TierId,
   TierSummary,
 } from "@/lib/availability/types";
+
+function unitFloorplanSrc(unit: PublicUnit, roomTypes: RoomTypeSummary[]): string | null {
+  if (unit.tierId === "penthouse") return penthouseUnitFloorplan(unit.unit);
+  return roomTypes.find((rt) => rt.id === unit.roomTypeId)?.floorplan ?? null;
+}
 
 type UnitSort = "floor" | "sqft" | "price";
 
@@ -233,7 +239,7 @@ export function AvailabilityExplorer({
                       {activeRoomType.shortName}
                     </h3>
                     <p className="mt-1 text-sm text-ink-soft">
-                      Select a unit to see it on the building plan, deposit math, and projections.
+                      Select a unit to view it on the building plan, deposit math, and projections.
                     </p>
                   </div>
                   <div
@@ -285,11 +291,15 @@ export function AvailabilityExplorer({
                           style={{ background: "#E7E0D0" }}
                         >
                           <Image
-                            src={activeRoomType.floorplan ?? activeRoomType.heroImage}
+                            src={
+                              u.tierId === "penthouse"
+                                ? penthouseUnitFloorplan(u.unit)
+                                : (activeRoomType.floorplan ?? activeRoomType.heroImage)
+                            }
                             alt=""
                             fill
                             className={
-                              activeRoomType.floorplan
+                              u.tierId === "penthouse" || activeRoomType.floorplan
                                 ? "object-contain p-3 mix-blend-multiply"
                                 : "object-cover"
                             }
@@ -308,7 +318,7 @@ export function AvailabilityExplorer({
                             onClick={() => setLightboxUnit(u)}
                             className="mt-4 min-h-10 border border-ink/25 px-3 text-[10px] uppercase tracking-[0.14em] hover:bg-ink hover:text-ivory"
                           >
-                            See On Building Plan
+                            View On Building Plan
                           </button>
                         </div>
                       </article>
@@ -328,9 +338,7 @@ export function AvailabilityExplorer({
       {lightboxUnit ? (
         <BuildingPlanLightbox
           unit={lightboxUnit}
-          floorplanSrc={
-            roomTypes.find((rt) => rt.id === lightboxUnit.roomTypeId)?.floorplan ?? null
-          }
+          floorplanSrc={unitFloorplanSrc(lightboxUnit, roomTypes)}
           projectionUrls={projectionUrls}
           onClose={() => setLightboxUnit(null)}
         />

@@ -44,33 +44,37 @@ const ROOM_END = 0.995;
 const OVERLAY_MAX = 0.68;
 
 const REASONS = [
-  "This is effortless ownership. You own it. The hotel expertly manages it.",
-  "Millions of annual area visitors, steps from an award-winning beach, two resort pools and breathtaking event space drive demand.",
-  "There are only 161 hotel residences and 10 private residences available.",
+  "Effortless ownership. You own it. Fully furnished, fully managed.",
+  "Millions of annual visitors, an award-winning beach, two resort pools, and breathtaking event venues drive demand.",
+  "Only 161 hotel residences, with no resort of this caliber nearby—built to stay in high demand.",
 ] as const;
 
 const PRICING_CARDS: {
   id: TierId;
   eyebrow: string;
   price: string;
+  downNote: string;
   title: string;
 }[] = [
   {
     id: "standard",
     eyebrow: "KING, DOUBLE QUEEN, AND CABANA",
     price: "$837,583",
+    downNote: "Only 20% down ($167,517) to reserve until 2028 closing",
     title: "King & Double Queen Suites",
   },
   {
     id: "premium",
     eyebrow: "VILLAS, FAMILY, ENTERTAINMENT, HOSPITALITY, EXECUTIVE",
     price: "$1,898,593",
+    downNote: "Only 20% down ($379,719) to reserve until 2028 closing",
     title: "Premium Suites",
   },
   {
     id: "penthouse",
     eyebrow: "INDIVIDUAL PENTHOUSE PRICING",
     price: "$3,270,000 – $4,339,500",
+    downNote: "Only 20% down ($654,000 – $867,900) to reserve until 2028 closing",
     title: "Private Penthouses",
   },
 ];
@@ -557,6 +561,14 @@ export function HeroCanvas() {
           data-hero-veil={veil.toFixed(2)}
         />
 
+        {/* Top nav scrim over bright suite ceiling — keeps light logo + white nav readable */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[28%] bg-gradient-to-b from-[#1D252D]/65 via-[#1D252D]/25 to-transparent transition-opacity duration-500"
+          style={{ opacity: pricingOpacity }}
+          aria-hidden
+          data-hero-top-scrim
+        />
+
         {/* Subtle bottom scrim when suite pricing is up */}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[55%] bg-gradient-to-t from-[#1D252D]/80 via-[#1D252D]/35 to-transparent transition-opacity duration-500"
@@ -655,7 +667,7 @@ export function HeroCanvas() {
 
         {/* Suite landing — pricing cards (Mike mockup, crisp outline boxes) */}
         <div
-          className="absolute inset-0 z-30 flex flex-col justify-end px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[max(6.5rem,env(safe-area-inset-top)+5.25rem)] md:px-10 md:pb-10 md:pt-28 lg:px-12"
+          className="absolute inset-0 z-30 flex flex-col sm:justify-end px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[max(5.75rem,env(safe-area-inset-top)+4.75rem)] md:px-10 md:pb-10 md:pt-28 lg:px-12"
           style={{
             opacity: pricingOpacity,
             pointerEvents: pricingOpacity > 0.4 ? "auto" : "none",
@@ -663,34 +675,38 @@ export function HeroCanvas() {
           aria-hidden={pricingOpacity < 0.05}
           data-suite-pricing
         >
-          <h2 className="max-w-xl font-serif text-[1.45rem] leading-snug text-ivory sm:text-3xl md:text-4xl lg:text-[2.75rem]">
+          {/* Mobile: heading under header. Desktop (sm+): justify-end packs headline + cards at bottom. */}
+          <h2 className="max-w-xl shrink-0 font-serif text-[1.35rem] leading-snug text-ivory sm:text-3xl md:text-4xl lg:text-[2.75rem]">
             The reasons to buy are simple.
             <span className="mt-1 block">So is the pricing.</span>
           </h2>
 
           <div
-            className="mt-4 grid grid-cols-1 gap-2.5 sm:mt-8 sm:grid-cols-3 sm:gap-4"
+            className="mt-3 grid min-h-0 flex-1 grid-cols-1 content-end gap-2 overflow-y-auto sm:mt-8 sm:flex-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible"
             data-pricing-cards
           >
             {PRICING_CARDS.map((card) => (
               <article
                 key={card.id}
-                className="flex flex-col rounded-sm border border-white/40 bg-[#1D252D]/68 p-3.5 backdrop-blur-md sm:p-5 md:p-6"
+                className="flex flex-col rounded-sm border border-white/40 bg-[#1D252D]/68 p-3 backdrop-blur-md sm:p-5 md:p-6"
                 data-pricing-card={card.id}
               >
-                <p className="text-[9px] uppercase tracking-[0.14em] text-ivory/70 sm:text-[10px] sm:tracking-[0.16em]">
+                <p className="text-[8px] uppercase tracking-[0.12em] text-ivory/70 sm:text-[10px] sm:tracking-[0.16em]">
                   {card.eyebrow}
                 </p>
-                <p className="mt-2 font-serif text-xl tabular-nums text-ivory sm:mt-3 sm:text-3xl md:text-[2rem]">
+                <p className="mt-1.5 font-serif text-lg tabular-nums text-ivory sm:mt-3 sm:text-3xl md:text-[2rem]">
                   {card.price}
                 </p>
-                <p className="mt-1.5 font-serif text-[0.95rem] leading-snug text-ivory sm:mt-2 sm:text-lg md:text-xl">
+                <p className="mt-1 text-[10px] leading-snug text-ivory/85 sm:mt-2 sm:text-[12px] md:text-[13px]">
+                  {card.downNote}
+                </p>
+                <p className="mt-1.5 font-serif text-sm leading-snug text-ivory sm:mt-2.5 sm:text-lg md:text-xl">
                   {card.title}
                 </p>
                 <button
                   type="button"
                   onClick={() => exploreTier(card.id)}
-                  className="mt-4 inline-flex min-h-10 w-full items-center justify-center border border-ivory/50 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-ivory transition-colors hover:border-ivory hover:bg-ivory/10 sm:mt-5 sm:min-h-11 sm:py-2.5 sm:text-[11px] sm:tracking-[0.16em]"
+                  className="mt-2.5 inline-flex min-h-9 w-full items-center justify-center border border-ivory/50 px-3 py-1.5 text-[9px] uppercase tracking-[0.12em] text-ivory transition-colors hover:border-ivory hover:bg-ivory/10 sm:mt-5 sm:min-h-11 sm:py-2.5 sm:text-[11px] sm:tracking-[0.16em]"
                   data-explore-available={card.id}
                 >
                   Explore What&apos;s Available
@@ -703,7 +719,7 @@ export function HeroCanvas() {
             <button
               type="button"
               onClick={skipToContent}
-              className="mt-4 self-start text-[10px] uppercase tracking-[0.18em] text-ivory/65 underline-offset-4 hover:text-ivory hover:underline sm:mt-5"
+              className="mt-3 shrink-0 self-start text-[10px] uppercase tracking-[0.18em] text-ivory/65 underline-offset-4 hover:text-ivory hover:underline sm:mt-5"
             >
               Skip intro
             </button>

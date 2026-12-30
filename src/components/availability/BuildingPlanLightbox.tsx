@@ -10,6 +10,10 @@ import {
   type UnitSide,
 } from "@/data/unitLocations";
 import type { PublicUnit } from "@/lib/availability/types";
+import {
+  PROJECTION_DISCLOSURE,
+  PROJECTION_UNIT_SPECIFIC_NOTE,
+} from "@/lib/projections";
 
 type Props = {
   unit: PublicUnit;
@@ -17,9 +21,6 @@ type Props = {
   projectionUrls: { suites: string; kingQueen: string };
   onClose: () => void;
 };
-
-const PROJECTION_DISCLOSURE =
-  "These are third-party projections provided by Davidson Hospitality Group (the management company). They are not a guarantee of future results and are not representations of the developer.";
 
 /** Vertical window of each source elevation, in image coordinates (0–1). */
 const ELEVATION_CROP: Record<UnitSide, { top: number; bottom: number }> = {
@@ -339,6 +340,9 @@ export function BuildingPlanLightbox({ unit, floorplanSrc, projectionUrls, onClo
               </a>
               <p className="mt-4 max-w-2xl text-[11px] leading-relaxed text-ivory/65">
                 {PROJECTION_DISCLOSURE}
+              </p>
+              <p className="mt-3 max-w-2xl text-[11px] leading-relaxed text-ivory/65">
+                {PROJECTION_UNIT_SPECIFIC_NOTE}
               </p>
             </div>
           </div>

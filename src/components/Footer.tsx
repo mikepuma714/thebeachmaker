@@ -23,10 +23,14 @@ export function Footer() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-24 lg:pr-28">
-        <p className="font-serif text-[clamp(2.75rem,12vw,8rem)] leading-[0.9] tracking-tight text-ivory/95">
-          Beachmaker
-        </p>
-        <p className="mt-4 max-w-xl font-serif text-xl italic text-ivory/90 md:text-2xl">
+        <Image
+          src="/images/brand/logo-lockup-gold.png"
+          alt="The Beachmaker — Madeira Beach"
+          width={678}
+          height={480}
+          className="h-20 w-auto object-contain object-left md:h-28"
+        />
+        <p className="mt-6 max-w-xl font-serif text-xl italic text-ivory/90 md:text-2xl">
           The glamour of your everyday
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-4">

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { BuildingPlanLightbox } from "@/components/availability/BuildingPlanLightbox";
 import { Lightbox, type LightboxImage } from "@/components/Lightbox";
+import { penthouseUnitFloorplan } from "@/lib/penthouse-plans";
 import { PENTHOUSE_HIGHLIGHTS, PENTHOUSE_UNITS, SCHEMES } from "@/lib/site";
 import type { PublicUnit } from "@/lib/availability/types";
 
@@ -138,7 +139,7 @@ export function PenthouseShowcase({ penthouseUnits = [], projectionUrls }: Props
                           className="min-h-9 border border-ink/25 px-3 text-[10px] uppercase tracking-[0.14em] hover:bg-ink hover:text-ivory"
                           data-penthouse-plan={unit.unit}
                         >
-                          See On Building Plan
+                          View On Building Plan
                         </button>
                       ) : (
                         <span className="text-[11px] uppercase tracking-[0.12em] text-ink-soft/70">—</span>
@@ -179,7 +180,7 @@ export function PenthouseShowcase({ penthouseUnits = [], projectionUrls }: Props
       {planUnit && projectionUrls ? (
         <BuildingPlanLightbox
           unit={planUnit}
-          floorplanSrc="/images/penthouse-unit-type-diagram.png"
+          floorplanSrc={penthouseUnitFloorplan(planUnit.unit)}
           projectionUrls={projectionUrls}
           onClose={() => setPlanUnit(null)}
         />
