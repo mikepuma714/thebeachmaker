@@ -155,7 +155,7 @@ export function AvailabilityExplorer({
             eyebrow="Availability"
             title="What's available"
             italic={tierLabel(activeTier)}
-            body="Switch tiers and room types here — no need to scroll back to pricing. Floor plans sit on linen; unit cards open the building plan, deposit schedule, and Davidson projections."
+            body="Switch tiers and room types here, then select any Residence to view its building placement, floor plan, deposit schedule, and projections."
           />
 
           <div
@@ -270,8 +270,8 @@ export function AvailabilityExplorer({
               </div>
 
               <div data-unit-grid>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="min-w-0">
                     <h3 className="font-serif text-2xl text-ink md:text-3xl">
                       {activeRoomType.shortName}
                     </h3>
@@ -279,8 +279,14 @@ export function AvailabilityExplorer({
                       Select a unit to see it on the building plan, deposit math, and projections.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort units">
-                    <span className="text-[10px] uppercase tracking-[0.16em] text-ink-soft">Sort</span>
+                  <div
+                    className="flex shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap"
+                    role="group"
+                    aria-label="Sort units"
+                  >
+                    <span className="shrink-0 text-[10px] uppercase tracking-[0.16em] text-ink-soft">
+                      Sort
+                    </span>
                     {(
                       [
                         ["floor", "Floor"],
@@ -292,7 +298,7 @@ export function AvailabilityExplorer({
                         key={id}
                         type="button"
                         onClick={() => setUnitSort(id)}
-                        className={`min-h-10 border px-3 text-[11px] uppercase tracking-[0.12em] ${
+                        className={`min-h-10 shrink-0 whitespace-nowrap border px-3 text-[11px] uppercase tracking-[0.12em] ${
                           unitSort === id
                             ? "border-ink bg-ink text-ivory"
                             : "border-ink/20 text-ink hover:border-bronze"
