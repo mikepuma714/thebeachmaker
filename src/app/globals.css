@@ -227,6 +227,11 @@ body {
     --frame-h: var(--scroller-h, 100dvh);
   }
 
+  /* The fixed scroller is its own stacking context, so keep the launcher under its overlays. */
+  html[data-page-locked] [data-concierge-open] {
+    visibility: hidden;
+  }
+
   .site-footer-end {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }

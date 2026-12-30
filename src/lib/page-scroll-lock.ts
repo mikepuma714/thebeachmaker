@@ -17,6 +17,7 @@ export function lockPageScroll() {
   if (lockCount === 0 && lockedScroller) {
     previousOverflow = lockedScroller.style.overflow;
     lockedScroller.style.overflow = "hidden";
+    document.documentElement.dataset.pageLocked = "true";
   } else if (lockCount === 0) {
     lockedScrollY = window.scrollY;
     previousOverflow = document.body.style.overflow;
@@ -35,6 +36,7 @@ export function lockPageScroll() {
     lockCount = Math.max(0, lockCount - 1);
     if (lockCount === 0 && lockedScroller) {
       lockedScroller.style.overflow = previousOverflow;
+      delete document.documentElement.dataset.pageLocked;
       lockedScroller = null;
     } else if (lockCount === 0) {
       document.body.style.overflow = previousOverflow;

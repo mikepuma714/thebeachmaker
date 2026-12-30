@@ -66,6 +66,31 @@ export function syncScrollerHeight() {
   };
 }
 
+/** Browsers send scrolling keys to the document until the box has focus. */
+export function forwardScrollKeys() {
+  const onKey = (event: KeyboardEvent) => {
+    const scroller = getPageScroller();
+    if (!scroller || event.defaultPrevented || event.target !== document.body) return;
+    if (getComputedStyle(scroller).overflowY === "hidden") return;
+    const page = scroller.clientHeight * 0.85;
+    const steps: Record<string, number> = {
+      ArrowDown: 40,
+      ArrowUp: -40,
+      PageDown: page,
+      PageUp: -page,
+      " ": event.shiftKey ? -page : page,
+      Home: -scroller.scrollHeight,
+      End: scroller.scrollHeight,
+    };
+    const delta = steps[event.key];
+    if (delta === undefined) return;
+    event.preventDefault();
+    scroller.scrollBy({ top: delta, behavior: "smooth" });
+  };
+  window.addEventListener("keydown", onKey);
+  return () => window.removeEventListener("keydown", onKey);
+}
+
 /** Changes when the viewport crosses between sticky and desktop modes, so scenes can rebuild. */
 export function useStickyScrollMode() {
   const [mode, setMode] = useState(0);

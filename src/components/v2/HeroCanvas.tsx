@@ -332,6 +332,24 @@ export function HeroCanvas() {
     };
   }, [finishIntro]);
 
+  /* Deep links and menu jumps land mid-page, so they must not stay locked in the intro. */
+  useEffect(() => {
+    const scroller = getPageScroller();
+    if (introDone || !scroller) return;
+    const check = () => {
+      const hash = window.location.hash;
+      if (scroller.scrollTop > 0 || (hash && hash !== "#intro" && hash !== "#main")) finishIntro();
+    };
+    const frame = window.requestAnimationFrame(check);
+    scroller.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("hashchange", check);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      scroller.removeEventListener("scroll", check);
+      window.removeEventListener("hashchange", check);
+    };
+  }, [introDone, finishIntro]);
+
   /* Intro lock until scroll-cue — Lenis stop only when present (desktop). */
   useEffect(() => {
     const lenis = window.__beachmakerLenis;
@@ -758,7 +776,7 @@ export function HeroCanvas() {
           ref={pricingRef}
           className={
             compactPricing
-              ? "absolute inset-0 z-30 flex flex-col justify-end px-3 pb-[calc(4.25rem+env(safe-area-inset-bottom))] pt-[max(4.25rem,env(safe-area-inset-top)+3.5rem)]"
+              ? "absolute inset-0 z-30 flex flex-col justify-end px-3 pb-[calc(4.25rem+env(safe-area-inset-bottom))] pt-[max(5.5rem,env(safe-area-inset-top)+4.5rem)]"
               : "absolute inset-0 z-30 flex flex-col justify-end px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[max(5.75rem,env(safe-area-inset-top)+4.75rem)] md:px-10 md:pb-10 md:pt-28 lg:px-12"
           }
           style={{ opacity: 0, pointerEvents: "none" }}

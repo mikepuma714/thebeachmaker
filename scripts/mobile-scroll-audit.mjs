@@ -27,13 +27,14 @@ async function skipIntro(page) {
   }
   await page.evaluate(() => {
     document.body.style.overflow = "";
+    document.getElementById("page-scroll").style.overflow = "";
     document.documentElement.classList.remove("lenis-stopped");
   });
 }
 
 async function assertNoHorizontalOverflow(page) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
+    scrollWidth: document.getElementById("page-scroll").scrollWidth,
     innerWidth: window.innerWidth,
   }));
   assert(
@@ -46,7 +47,7 @@ async function scrubToSuitePricing(page) {
   await skipIntro(page);
   // Drive native scroll through the mobile hero pin until suite pricing is opaque
   for (let i = 0; i < 28; i += 1) {
-    await page.evaluate(() => window.scrollBy(0, Math.round(window.innerHeight * 0.22)));
+    await page.evaluate(() => document.getElementById("page-scroll").scrollBy(0, Math.round(window.innerHeight * 0.22)));
     await page.waitForTimeout(80);
     const opacity = await page.evaluate(() => {
       const el = document.querySelector("[data-suite-pricing]");
@@ -131,12 +132,12 @@ async function stepScrollAudit(page) {
 
   // Sample rest of page for horizontal overflow
   const maxY = await page.evaluate(() => {
-    const se = document.scrollingElement || document.documentElement;
+    const se = document.getElementById("page-scroll");
     return Math.max(0, se.scrollHeight - window.innerHeight);
   });
   const step = Math.max(240, Math.floor(maxY / 50));
   for (let y = 0; y <= maxY; y += step) {
-    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.evaluate((top) => document.getElementById("page-scroll").scrollTo(0, top), y);
     await page.waitForTimeout(25);
     await assertNoHorizontalOverflow(page);
   }
@@ -196,7 +197,7 @@ async function main() {
     await p.evaluate(() => {
       const el = document.getElementById("renderings");
       if (!el) return;
-      window.scrollTo(0, el.offsetTop + 8);
+      document.getElementById("page-scroll").scrollTo(0, el.offsetTop + 8);
     });
     await p.waitForTimeout(500);
   });
@@ -206,7 +207,7 @@ async function main() {
     await p.evaluate(() => {
       const el = document.querySelector(".detail-gallery-stage");
       if (!el) return;
-      window.scrollTo(0, el.offsetTop - 8);
+      document.getElementById("page-scroll").scrollTo(0, el.offsetTop - 8);
     });
     await p.waitForTimeout(900);
   });
@@ -217,7 +218,7 @@ async function main() {
     await p.evaluate(() => {
       const el = document.getElementById("amenities");
       if (!el) return;
-      window.scrollTo(0, el.offsetTop + 24);
+      document.getElementById("page-scroll").scrollTo(0, el.offsetTop + 24);
     });
     await p.waitForTimeout(500);
   });

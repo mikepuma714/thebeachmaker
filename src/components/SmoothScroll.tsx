@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { syncScrollerHeight } from "@/lib/sticky-scroll";
+import { forwardScrollKeys, syncScrollerHeight } from "@/lib/sticky-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,6 +20,7 @@ declare global {
  */
 export function SmoothScroll() {
   useEffect(() => syncScrollerHeight(), []);
+  useEffect(() => forwardScrollKeys(), []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
