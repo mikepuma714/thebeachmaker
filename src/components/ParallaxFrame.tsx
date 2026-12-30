@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { usesStickyScroll } from "@/lib/sticky-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,11 +34,7 @@ export function ParallaxFrame({
     if (!frame || !media) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return;
-
-    // Skip counter-scroll parallax on touch — yPercent scrub fights iOS compositor.
-    const touchLike = window.matchMedia("(hover: none) and (pointer: coarse)");
-    if (touchLike.matches) return;
+    if (motion.matches || usesStickyScroll()) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(

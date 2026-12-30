@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { RevealLine, RevealText } from "@/components/v2/RevealText";
-import { touchScrollTriggerVars } from "@/lib/scroll-root";
+import { trackStickyProgress, useStickyScrollMode, usesStickyScroll } from "@/lib/sticky-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,6 +44,8 @@ export function DetailGallery() {
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
+  const mode = useStickyScrollMode();
+
   useEffect(() => {
     const stage = stageRef.current;
     const pin = pinRef.current;
@@ -51,6 +53,27 @@ export function DetailGallery() {
     if (!stage || !pin || !track) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!window.matchMedia("(min-width: 1024px)").matches) return;
+
+    if (usesStickyScroll()) {
+      // Large touch screens (landscape tablets).
+      let travel = 0;
+      const size = () => {
+        travel = Math.max(80, track.scrollHeight - pin.offsetHeight);
+        stage.style.height = `${pin.offsetHeight + travel + 24}px`;
+      };
+      size();
+      const observer = new ResizeObserver(size);
+      observer.observe(pin);
+      const stop = trackStickyProgress(stage, pin, (p) => {
+        track.style.transform = `translate3d(0, ${-travel * p}px, 0)`;
+      });
+      return () => {
+        stop();
+        observer.disconnect();
+        stage.style.height = "";
+        track.style.transform = "";
+      };
+    }
 
     const ctx = gsap.context(() => {
       const travel = () => Math.max(80, track.scrollHeight - window.innerHeight);
@@ -66,18 +89,16 @@ export function DetailGallery() {
             start: "top top",
             end: () => `+=${travel() + 24}`,
             pin: pin,
-            scrub: true,
+            scrub: 0.35,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            ...touchScrollTriggerVars(),
-            pinType: "fixed",
           },
         },
       );
     }, stage);
 
     return () => ctx.revert();
-  }, []);
+  }, [mode]);
 
   return (
     <section
@@ -106,7 +127,7 @@ export function DetailGallery() {
         </div>
       </div>
 
-      <div ref={pinRef} className="relative hidden h-[100svh] overflow-x-clip overflow-y-hidden lg:block">
+      <div ref={pinRef} className="detail-gallery-pin relative hidden h-[100svh] overflow-x-clip overflow-y-hidden lg:block">
         {/* Copy sits in a solid panel beside imagery — never overlaid on photos */}
         <div className="absolute left-0 top-0 z-20 flex h-full w-[min(38vw,420px)] items-center bg-bathysmal/95 px-10">
           <div className="max-w-md">

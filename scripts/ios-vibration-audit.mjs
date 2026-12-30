@@ -1,183 +1,212 @@
 /**
- * iOS Safari vibration audit — WebKit + Chromium at 390×700 (iPhone device).
- * Measures pinned-element Y stability across incremental scrolls while pinned.
+ * Sticky-scene stability audit for WebKit and Chromium at 390×700.
  *
- * Usage: node scripts/ios-vibration-audit.mjs [baseUrl]
+ * For each pinned scene it scrolls 20 steps down and 20 steps back up. The frame's
+ * Y position is read synchronously after every scroll change (before any scroll
+ * handler or animation frame can correct it) and again on the next frames.
+ *
+ * Usage: node scripts/ios-vibration-audit.mjs [baseUrl] [outDir]
  */
 import { chromium, webkit, devices } from "playwright";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const BASE = process.argv[2] || "http://127.0.0.1:3000";
-const OUT = "/cursor/stores/self/artifacts/unified-r5";
+const OUT = process.argv[3] || path.join(os.tmpdir(), "ios-vibration-audit");
 fs.mkdirSync(OUT, { recursive: true });
 
-const IPHONE = {
-  ...devices["iPhone 14"],
-  viewport: { width: 390, height: 700 },
-};
+const DEVICE = { ...devices["iPhone 14"], viewport: { width: 390, height: 700 }, deviceScaleFactor: 2 };
 
-async function skipIntro(page) {
-  await page.waitForSelector("#intro, #page-scroll", { timeout: 60_000 });
-  await page.waitForTimeout(800);
-  const skip = page.getByRole("button", { name: /^Skip$/i }).first();
-  if (await skip.isVisible().catch(() => false)) {
-    await skip.click({ force: true });
-    await page.waitForTimeout(500);
-  }
-  await page.evaluate(() => {
-    document.body.style.overflow = "";
-    document.documentElement.classList.remove("lenis-stopped");
-  });
-  // Wait for SmoothScroll touch mode
-  await page.waitForFunction(
-    () => document.documentElement.classList.contains("is-touch-scroll"),
-    null,
-    { timeout: 10_000 },
-  ).catch(() => null);
-}
+const SCENES = [
+  { name: "hero", track: "#intro", frame: ".hero-v2-pin", shot: 0.75 },
+  { name: "pretty", track: "#renderings", frame: ".featured-expand-pin", shot: 0.2 },
+  { name: "amenities", track: ".amenity-wipe-stage", frame: ".amenity-wipe-pin", shot: 0.02 },
+];
 
-async function scrollTo(page, y) {
-  await page.evaluate((top) => {
-    const scroller = document.getElementById("page-scroll");
-    if (scroller && document.documentElement.classList.contains("is-touch-scroll")) {
-      scroller.scrollTop = top;
-    } else {
-      window.scrollTo(0, top);
-    }
-  }, y);
-}
-
-async function scrollBy(page, dy) {
-  await page.evaluate((delta) => {
-    const scroller = document.getElementById("page-scroll");
-    if (scroller && document.documentElement.classList.contains("is-touch-scroll")) {
-      scroller.scrollBy(0, delta);
-    } else {
-      window.scrollBy(0, delta);
-    }
-  }, dy);
-}
-
-async function measurePinStability(page, selector, steps = 20, stepPx = 28) {
-  const samples = [];
-  for (let i = 0; i < steps; i += 1) {
-    await scrollBy(page, stepPx);
-    await page.waitForTimeout(40);
-    const y = await page.evaluate((sel) => {
-      const el = document.querySelector(sel);
-      return el ? el.getBoundingClientRect().top : null;
-    }, selector);
-    samples.push(y);
-  }
-  const deltas = [];
-  for (let i = 1; i < samples.length; i += 1) {
-    if (samples[i] == null || samples[i - 1] == null) continue;
-    deltas.push(Math.abs(samples[i] - samples[i - 1]));
-  }
-  const maxDelta = deltas.length ? Math.max(...deltas) : null;
-  const meanDelta = deltas.length ? deltas.reduce((a, b) => a + b, 0) / deltas.length : null;
-  // Pinned element should hold viewport Y (~0). Allow ≤1.5px subpixel noise.
-  return { samples, deltas, maxDelta, meanDelta, stable: maxDelta != null && maxDelta <= 1.5 };
-}
-
-async function auditEngine(browserType, name) {
-  const browser = await browserType.launch({ headless: true });
-  const ctx = await browser.newContext(IPHONE);
-  const page = await ctx.newPage();
+async function open(page) {
   await page.goto(BASE + "/", { waitUntil: "networkidle", timeout: 120_000 });
-  await skipIntro(page);
-  await page.waitForTimeout(600);
+  await page.getByRole("button", { name: /^Skip$/i }).first().click();
+  await page.waitForSelector(".hero-v2-stage--mobile-journey");
+  await page.waitForSelector(".amenity-wipe-stage");
+  await page.waitForTimeout(500);
+}
 
-  const mode = await page.evaluate(() => ({
-    touchScroll: document.documentElement.classList.contains("is-touch-scroll"),
-    hasPageScroll: Boolean(document.getElementById("page-scroll")),
-    pageScrollClientH: document.getElementById("page-scroll")?.clientHeight ?? null,
-    vh: window.innerHeight,
+async function goTo(page, scene, progress) {
+  await page.evaluate(
+    ({ track, frame, progress }) => {
+      const t = document.querySelector(track);
+      const f = document.querySelector(frame);
+      const top = t.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, Math.round(top + (t.offsetHeight - f.offsetHeight) * progress));
+    },
+    { ...scene, progress },
+  );
+  await page.waitForTimeout(700);
+}
+
+function measure(page, scene) {
+  return page.evaluate(async ({ track, frame }) => {
+    const t = document.querySelector(track);
+    const f = document.querySelector(frame);
+    const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    const start = Math.ceil(t.getBoundingClientRect().top + window.scrollY);
+    const travel = t.offsetHeight - f.offsetHeight;
+    const step = Math.floor((travel - 40) / 20);
+
+    window.scrollTo(0, start + 20);
+    await nextFrame();
+    await nextFrame();
+
+    const samples = [];
+    const read = () => samples.push(f.getBoundingClientRect().top);
+    for (const dir of [1, -1]) {
+      for (let i = 0; i < 20; i += 1) {
+        window.scrollBy(0, dir * step);
+        read(); // same task: only compositor-managed positioning is already correct here
+        await nextFrame();
+        read();
+        await nextFrame();
+        read();
+      }
+    }
+    const deltas = samples.slice(1).map((y, i) => y - samples[i]);
+    let reversals = 0;
+    let sign = 0;
+    for (const d of deltas) {
+      if (d === 0) continue;
+      if (sign && Math.sign(d) !== sign) reversals += 1;
+      sign = Math.sign(d);
+    }
+
+    const transitions = [f, ...f.querySelectorAll("*")]
+      .filter((el) => !el.closest("button"))
+      .map((el) => getComputedStyle(el))
+      .filter((cs) => cs.transitionDuration.split(",").some((d) => parseFloat(d) > 0))
+      .map((cs) => `${cs.transitionProperty} ${cs.transitionDuration}`);
+
+    return {
+      position: getComputedStyle(f).position,
+      frameTransform: getComputedStyle(f).transform,
+      frameHeight: f.offsetHeight,
+      travel,
+      samples: samples.length,
+      maxOffset: Math.max(...samples.map(Math.abs)),
+      maxDeltaY: Math.max(...deltas.map(Math.abs)),
+      reversals,
+      transitions,
+    };
+  }, scene);
+}
+
+async function audit(type, engine) {
+  const browser = await type.launch({ headless: true });
+  const ctx = await browser.newContext(DEVICE);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await open(page);
+
+  const env = await page.evaluate(() => ({
+    coarse: matchMedia("(pointer: coarse)").matches,
+    lenis: Boolean(window.__beachmakerLenis),
+    gsapPins: document.querySelectorAll(".pin-spacer").length,
   }));
 
-  // Enter hero pin range (introDone + scrub track)
-  const introTop = await page.evaluate(() => document.getElementById("intro")?.offsetTop ?? 0);
-  await scrollTo(page, introTop + 120);
-  await page.waitForTimeout(500);
+  const scenes = {};
+  for (const scene of SCENES) {
+    await goTo(page, scene, 0.05);
+    scenes[scene.name] = await measure(page, scene);
+    await goTo(page, scene, scene.shot);
+    await page.screenshot({ path: `${OUT}/${engine}_${scene.name}.png` });
+  }
 
-  // Confirm pin is active (top ~0)
-  const pinTop = await page.evaluate(() => document.querySelector(".hero-v2-pin")?.getBoundingClientRect().top);
-  const hero = await measurePinStability(page, ".hero-v2-pin", 24, 24);
-  await page.screenshot({ path: `${OUT}/${name}_hero_pin.png`, fullPage: false });
-
-  // Pretty
-  const prettyTop = await page.evaluate(() => document.getElementById("renderings")?.offsetTop ?? 0);
-  await scrollTo(page, prettyTop + 60);
-  await page.waitForTimeout(400);
-  const pretty = await measurePinStability(page, ".featured-expand-stage > div", 16, 28);
-  await page.screenshot({ path: `${OUT}/${name}_pretty.png`, fullPage: false });
-
-  // Amenities
-  const amenTop = await page.evaluate(() => document.getElementById("amenities")?.offsetTop ?? 0);
-  await scrollTo(page, amenTop + 80);
-  await page.waitForTimeout(400);
-  const amenities = await measurePinStability(page, ".amenity-wipe-pin", 16, 28);
-  await page.screenshot({ path: `${OUT}/${name}_amenities.png`, fullPage: false });
-
-  // Demand
-  const demandTop = await page.evaluate(
-    () => document.querySelector(".detail-gallery-stage")?.offsetTop ?? 0,
-  );
-  await scrollTo(page, Math.max(0, demandTop - 8));
-  await page.waitForTimeout(700);
-  await page.screenshot({ path: `${OUT}/${name}_demand.png`, fullPage: false });
-
-  const transitionFight = await page.evaluate(() => {
-    const els = [
-      ...document.querySelectorAll(
-        "#intro [data-hero-veil], #intro [data-hero-top-scrim], #intro [data-suite-pricing]",
-      ),
-    ];
-    return els.map((el) => {
-      const cs = getComputedStyle(el);
-      const dur = cs.transitionDuration.split(",").map((d) => d.trim());
-      const props = cs.transitionProperty.split(",").map((p) => p.trim());
-      const active = props.some(
-        (p, i) => p !== "none" && dur[i] && dur[i] !== "0s" && !dur[i].startsWith("0s"),
-      );
-      return { tag: el.tagName, transition: cs.transitionProperty, duration: cs.transitionDuration, active };
-    });
+  await goTo(page, SCENES[1], 1);
+  const prettyEnd = await page.evaluate(() => {
+    const titles = [...document.querySelectorAll("[data-featured-titles] > span")];
+    const area = document.querySelector(".featured-expand-area").getBoundingClientRect();
+    const band = document.querySelector("[data-featured-titles]").getBoundingClientRect();
+    return {
+      headingVisible: titles.every((el) => {
+        const r = el.getBoundingClientRect();
+        return getComputedStyle(el).opacity === "1" && r.top >= 76 && r.bottom <= area.top + 1;
+      }),
+      bandBottom: band.bottom,
+      clip: getComputedStyle(document.querySelector("[data-featured-expand]")).clipPath,
+    };
   });
+  await page.screenshot({ path: `${OUT}/${engine}_pretty_expanded.png` });
+
+  const frameTops = [];
+  for (const p of [0.02, 0.2, 0.4, 0.6, 0.8, 0.98]) {
+    await goTo(page, SCENES[2], p);
+    frameTops.push(
+      await page.evaluate(() => ({
+        label: document.querySelector("[data-amenity-label]").textContent,
+        top: document.querySelector("[data-amenity-frame]").getBoundingClientRect().top,
+      })),
+    );
+  }
+
+  await page.evaluate(() => {
+    const el = document.querySelector(".detail-gallery-stage");
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY);
+  });
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: `${OUT}/${engine}_demand.png` });
+
+  // Real input where the engine supports it.
+  let input = "programmatic";
+  if (engine === "chromium") {
+    await goTo(page, SCENES[0], 0.1);
+    const cdp = await ctx.newCDPSession(page);
+    await page.evaluate(() => {
+      window.__tops = [];
+      const f = document.querySelector(".hero-v2-pin");
+      const tick = () => {
+        window.__tops.push([window.scrollY, f.getBoundingClientRect().top]);
+        if (!window.__stop) requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    await cdp.send("Input.synthesizeScrollGesture", {
+      x: 200, y: 500, yDistance: -400, gestureSourceType: "touch", speed: 600,
+    });
+    const tops = await page.evaluate(() => ((window.__stop = true), window.__tops));
+    input = {
+      type: "touch",
+      frames: tops.length,
+      scrolled: tops.at(-1)[0] - tops[0][0],
+      maxOffset: Math.max(...tops.map(([, y]) => Math.abs(y))),
+    };
+  }
 
   await browser.close();
-  return {
-    engine: name,
-    mode,
-    pinTopBeforeMeasure: pinTop,
-    hero: { maxDelta: hero.maxDelta, meanDelta: hero.meanDelta, stable: hero.stable, samplesHead: hero.samples.slice(0, 5) },
-    pretty: { maxDelta: pretty.maxDelta, meanDelta: pretty.meanDelta, stable: pretty.stable },
-    amenities: { maxDelta: amenities.maxDelta, meanDelta: amenities.meanDelta, stable: amenities.stable },
-    transitionFight,
-    noTransitionFight: transitionFight.every((t) => !t.active),
-  };
+  return { engine, env, scenes, prettyEnd, amenityFrames: frameTops, input, errors };
 }
 
-const results = [];
-results.push(await auditEngine(chromium, "chromium"));
-try {
-  results.push(await auditEngine(webkit, "webkit"));
-} catch (err) {
-  results.push({ engine: "webkit", error: String(err) });
-}
-
+const results = [await audit(webkit, "webkit"), await audit(chromium, "chromium")];
 fs.writeFileSync(`${OUT}/stability-report.json`, JSON.stringify(results, null, 2));
 console.log(JSON.stringify(results, null, 2));
 
-const failed = results.filter(
-  (r) =>
-    r.error ||
-    !r.mode?.touchScroll ||
-    !r.hero?.stable ||
-    r.noTransitionFight === false,
-);
-if (failed.length) {
-  console.error("\nFAIL — vibration risks remain");
-  process.exitCode = 1;
-} else {
-  console.log("\nPASS — touch-scroll on, hero pin Y stable (Δ≤1.5px), no transition fight");
+const failures = [];
+for (const r of results) {
+  const check = (ok, msg) => ok || failures.push(`${r.engine}: ${msg}`);
+  check(!r.env.lenis && r.env.gsapPins === 0, "unexpected Lenis or GSAP pin");
+  check(r.errors.length === 0, r.errors.join("; "));
+  for (const [name, s] of Object.entries(r.scenes)) {
+    check(s.position === "sticky" && s.frameTransform === "none", `${name} not sticky`);
+    check(s.travel > 300, `${name} track too short`);
+    check(s.maxDeltaY === 0 && s.reversals === 0 && s.maxOffset < 1, `${name} moved`);
+    check(s.transitions.length === 0, `${name} has transitions`);
+  }
+  check(r.prettyEnd.headingVisible, "pretty heading hidden");
+  check(new Set(r.amenityFrames.map((f) => f.label)).size === 6, "amenity slides skipped");
+  check(new Set(r.amenityFrames.map((f) => f.top)).size === 1, "amenity frame resized");
+  if (typeof r.input === "object") check(r.input.scrolled > 100 && r.input.maxOffset < 1, "touch gesture");
 }
+if (failures.length) {
+  console.error("FAIL\n" + failures.join("\n"));
+  process.exit(1);
+}
+console.log("PASS");

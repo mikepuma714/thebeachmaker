@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { touchScrollTriggerVars } from "@/lib/scroll-root";
+import { trackStickyProgress, useStickyScrollMode, usesStickyScroll } from "@/lib/sticky-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -59,6 +59,7 @@ export function FeaturedExpand({
   const leftRef = useRef<HTMLSpanElement>(null);
   const rightRef = useRef<HTMLSpanElement>(null);
   const [reduced, setReduced] = useState(false);
+  const mode = useStickyScrollMode();
 
   const centerIndex = Math.floor(shots.length / 2);
   const centerShot = shots[centerIndex] ?? shots[0];
@@ -80,6 +81,72 @@ export function FeaturedExpand({
     const leftEl = leftRef.current;
     const rightEl = rightRef.current;
     if (!stage || !pin || !column || !expand || !leftEl || !rightEl) return;
+
+    if (usesStickyScroll()) {
+      const area = expand.parentElement;
+      if (!area) return;
+      const cards = gsap.utils.toArray<HTMLElement>("[data-featured-card]", column);
+      const neighbors = cards.filter((_, i) => i !== centerIndex);
+      const cardW = 168;
+      const cardH = 112;
+      const gap = 12;
+      const stride = cardH + gap;
+      // The column scrolls up until its centre slot lines up with the expanding frame.
+      const endY = -(centerIndex * stride) - cardH / 2;
+      const media = expand.querySelector("img");
+
+      let stop = () => {};
+      const ctx = gsap.context(() => {
+        gsap.set(cards, { width: cardW, height: cardH });
+        gsap.set(neighbors, { opacity: 0.6 });
+        gsap.set(cards[centerIndex], { opacity: 0 });
+        gsap.set(column, { gap });
+
+        // Reveal with clip-path so the expansion never triggers layout.
+        const cardClip = () => {
+          const x = Math.max(0, (area.clientWidth - cardW) / 2);
+          const y = Math.max(0, (area.clientHeight - cardH) / 2);
+          return `inset(${y}px ${x}px ${y}px ${x}px)`;
+        };
+        const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+        tl.fromTo(column, { y: endY + stride * 2 }, { y: endY, duration: 0.4 }, 0);
+        tl.fromTo(expand, { y: stride * 2 }, { y: 0, duration: 0.4 }, 0);
+        tl.fromTo(
+          expand,
+          { clipPath: cardClip },
+          { clipPath: "inset(0px 0px 0px 0px)", ease: "power1.inOut", duration: 0.55 },
+          0.4,
+        );
+        if (media) {
+          const cardScale = () =>
+            Math.min(1, Math.max(cardW / area.clientWidth, cardH / area.clientHeight) * 1.1);
+          tl.fromTo(media, { scale: cardScale }, { scale: 1, ease: "power1.inOut", duration: 0.55 }, 0.4);
+        }
+        tl.fromTo(neighbors, { opacity: 0.6 }, { opacity: 0, duration: 0.3 }, 0.45);
+        tl.to({}, { duration: 0.05 }, 0.95);
+
+        let size = `${area.clientWidth}x${area.clientHeight}`;
+        const observer = new ResizeObserver(() => {
+          const next = `${area.clientWidth}x${area.clientHeight}`;
+          if (next === size) return;
+          size = next;
+          const at = tl.progress();
+          // Re-read the measured values, then redraw at the current position.
+          tl.invalidate().progress(at === 0 ? 1 : 0, true).progress(at, true);
+        });
+        observer.observe(area);
+        const untrack = trackStickyProgress(stage, pin, (p) => tl.progress(p));
+        stop = () => {
+          observer.disconnect();
+          untrack();
+        };
+      }, stage);
+
+      return () => {
+        stop();
+        ctx.revert();
+      };
+    }
 
     const desktop = window.matchMedia("(min-width: 1024px)").matches;
     const cardW = desktop ? 200 : 148;
@@ -117,12 +184,10 @@ export function FeaturedExpand({
           start: "top top",
           end: desktop ? "+=130%" : "+=95%",
           pin: pin,
-          // La Vida: fixed + scrub true on #page-scroll. Never lag scrub / window scroller.
-          scrub: true,
+          pinType: "fixed",
+          scrub: desktop ? 0.4 : 0.35,
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          ...touchScrollTriggerVars(),
-          pinType: "fixed",
         },
       });
 
@@ -136,9 +201,8 @@ export function FeaturedExpand({
       tl.to(
         expand,
         {
-          // Use pin box (100svh), never live window.innerHeight (iOS URL-bar jitter).
-          width: () => pin.clientWidth || window.innerWidth,
-          height: () => pin.clientHeight || window.innerHeight,
+          width: () => window.innerWidth,
+          height: () => window.innerHeight,
           ease: "power1.inOut",
           duration: 0.55,
         },
@@ -149,7 +213,7 @@ export function FeaturedExpand({
     }, stage);
 
     return () => ctx.revert();
-  }, [centerIndex, shots.length, reduced]);
+  }, [centerIndex, shots.length, reduced, mode]);
 
   if (reduced) {
     return (
@@ -187,7 +251,7 @@ export function FeaturedExpand({
     >
       <div
         ref={pinRef}
-        className="relative flex min-h-[100svh] flex-col overflow-x-clip overflow-y-hidden lg:items-center lg:justify-center"
+        className="featured-expand-pin relative flex min-h-[100svh] flex-col overflow-x-clip overflow-y-hidden lg:items-center lg:justify-center"
       >
         {/* Mobile: solid heading band ABOVE the renderings — never overlaid on photos */}
         <div
@@ -208,8 +272,8 @@ export function FeaturedExpand({
           </span>
         </div>
 
-        <div className="relative min-h-0 flex-1 lg:absolute lg:inset-0 lg:flex-none">
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-x-clip">
+        <div className="featured-expand-area relative min-h-0 flex-1 lg:absolute lg:inset-0 lg:flex-none">
+          <div className="featured-expand-track pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-x-clip">
             <div
               ref={columnRef}
               className="flex flex-col items-center will-change-transform"
@@ -239,7 +303,7 @@ export function FeaturedExpand({
 
           <div
             ref={expandRef}
-            className="pointer-events-none absolute z-20 overflow-x-clip bg-bathysmal-mid will-change-transform"
+            className="featured-expand-focus pointer-events-none absolute z-20 overflow-x-clip bg-bathysmal-mid will-change-transform"
             style={{ width: 200, height: 140 }}
             data-featured-expand
           >

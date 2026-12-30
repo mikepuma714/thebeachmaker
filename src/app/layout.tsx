@@ -89,9 +89,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd data={organization} />
         <InquiryProvider>
           <SmoothScroll />
-          {/* La Vida–style scroll root: on touch, SmoothScroll enables is-touch-scroll
-              so this box becomes the ScrollTrigger scroller with pinType:fixed. */}
-          <div id="page-scroll" className="page-scroll">
+          {/* Full-viewport scroller on phones and touch screens; pass-through on desktop. */}
+          <div id="page-scroll">
             <SiteLoader />
             <Header />
             <main id="main">{children}</main>

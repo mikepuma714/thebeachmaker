@@ -94,7 +94,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="relative z-10 border-t border-white/15 bg-[#1D252D]/95">
+      <div className="site-footer-end relative z-10 border-t border-white/15 bg-[#1D252D]/95">
         <div className="mx-auto max-w-7xl space-y-4 px-5 py-8 md:px-8">
           <p className="text-[11px] uppercase tracking-[0.2em] text-ivory/70">Florida disclosure</p>
           <ComplianceNotice tone="footer" />

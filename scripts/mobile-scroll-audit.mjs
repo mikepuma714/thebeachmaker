@@ -2,14 +2,15 @@
  * Mobile cinematic scroll audit — 390×700 (iOS Safari chrome height) + desktop 1440×900.
  * Expects La Vida–style pin/scrub driven by native scroll (no Lenis on mobile).
  *
- * Usage: node scripts/mobile-scroll-audit.mjs [baseUrl]
+ * Usage: node scripts/mobile-scroll-audit.mjs [baseUrl] [outDir]
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const BASE = process.argv[2] || "http://127.0.0.1:3000";
-const OUT = "/cursor/stores/self/artifacts/unified-r4";
+const OUT = process.argv[3] || path.join(os.tmpdir(), "mobile-scroll-audit");
 const MOBILE = { width: 390, height: 700 };
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -113,13 +114,15 @@ async function stepScrollAudit(page) {
       className: intro?.className ?? "",
       height: intro?.getBoundingClientRect().height ?? 0,
       hasMobileJourney: intro?.classList.contains("hero-v2-stage--mobile-journey") ?? false,
-      pinSpacers: document.querySelectorAll(".pin-spacer").length,
+      stickyPins: [...document.querySelectorAll(".hero-v2-pin, .featured-expand-pin, .amenity-wipe-pin")].filter(
+        (el) => getComputedStyle(el).position === "sticky",
+      ).length,
       mobileFlowFlat: Boolean(document.querySelector("[data-mobile-suite-flow]")),
     };
   });
   assert(hero.hasMobileJourney, "Mobile cinematic journey class missing");
   assert(!hero.mobileFlowFlat, "Flattened mobile suite flow should be removed");
-  assert(hero.pinSpacers >= 1, `Expected GSAP pin on mobile, got ${hero.pinSpacers}`);
+  assert(hero.stickyPins === 3, `Expected 3 sticky pins on mobile, got ${hero.stickyPins}`);
   assert(hero.height >= 900 && hero.height <= 2800, `Hero track height odd: ${hero.height}`);
 
   await scrubToSuitePricing(page);
@@ -166,7 +169,7 @@ async function main() {
 
   console.log("Running 390×700 cinematic scroll audit…");
   const { maxY, hero } = await stepScrollAudit(page);
-  console.log(`Audit OK (maxY≈${maxY}, heroH=${hero.height}, pins=${hero.pinSpacers})`);
+  console.log(`Audit OK (maxY≈${maxY}, heroH=${hero.height}, pins=${hero.stickyPins})`);
 
   await captureMobile(page, "mob_01_hero_reasons.png", async (p) => {
     await p.goto(BASE + "/", { waitUntil: "networkidle", timeout: 120_000 });

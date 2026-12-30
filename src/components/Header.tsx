@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useInquiry } from "@/components/InquiryProvider";
 import { TextWithUsModal } from "@/components/TextWithUsModal";
 import { lockPageScroll } from "@/lib/page-scroll-lock";
+import { getScrollY, getViewportHeight, onPageScroll } from "@/lib/sticky-scroll";
 import { TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 import { NAV } from "@/lib/site";
 
@@ -57,34 +58,50 @@ export function Header() {
 
   useEffect(() => {
     if (!isHome) return;
+    let past: boolean | null = null;
+    // Small toolbar-driven height changes must not move the threshold.
+    let viewport = getViewportHeight();
+    const update = (next: boolean) => {
+      if (next === past) return;
+      past = next;
+      setScrolledPast(next);
+    };
     const onScroll = () => {
       const intro = document.getElementById("intro");
-      const scroller = document.getElementById("page-scroll");
-      const y = scroller && document.documentElement.classList.contains("is-touch-scroll")
-        ? scroller.scrollTop
-        : window.scrollY;
+      const slack = past ? 32 : 0;
       if (!intro) {
-        setScrolledPast(y > 40);
+        update(getScrollY() > 40 - slack);
         return;
       }
       // Stay translucent over the pinned dark hero (suite pricing included).
       // Switch to solid linen only once we've nearly left #intro.
-      // Threshold only — never setState on continuous progress (avoids iOS vibration).
       const exitFlag = document.documentElement.dataset.heroExit === "1";
-      const threshold = intro.offsetTop + intro.offsetHeight - window.innerHeight * 0.12;
-      const next = exitFlag || y > threshold;
-      setScrolledPast((prev) => (prev === next ? prev : next));
+      const progress = Number(document.documentElement.dataset.heroProgress || 0);
+      const holding = past === true && progress > 0.88;
+      const threshold = intro.offsetTop + intro.offsetHeight - viewport * 0.12 - slack;
+      update(exitFlag || holding || getScrollY() > threshold);
+    };
+    let pending = 0;
+    // Runs after the hero has written this frame's progress.
+    const schedule = () => {
+      if (pending) return;
+      pending = window.requestAnimationFrame(() => {
+        pending = 0;
+        onScroll();
+      });
+    };
+    const onResize = () => {
+      if (Math.abs(getViewportHeight() - viewport) > 160) viewport = getViewportHeight();
+      onScroll();
     };
     const frame = window.requestAnimationFrame(onScroll);
-    const scroller = document.getElementById("page-scroll");
-    window.addEventListener("scroll", onScroll, { passive: true });
-    scroller?.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const unlisten = onPageScroll(schedule);
+    window.addEventListener("resize", onResize);
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      scroller?.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(pending);
+      unlisten();
+      window.removeEventListener("resize", onResize);
     };
   }, [isHome]);
 
@@ -102,7 +119,7 @@ export function Header() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
           light
-            ? "bg-transparent text-ivory"
+            ? "border-b border-transparent bg-transparent text-ivory"
             : "border-b border-ink/10 bg-linen/95 text-ink backdrop-blur"
         }`}
       >
