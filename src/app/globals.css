@@ -72,6 +72,11 @@
   --foreground: #141b22;
 }
 
+html {
+  /* clip (not hidden) — preserves sticky and avoids iOS nested scroll traps */
+  overflow-x: clip;
+}
+
 html.lenis,
 html.lenis body {
   height: auto;
@@ -109,6 +114,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  overflow-x: clip;
   /* Clearance for the compact mobile Concierge icon / desktop pill. */
   padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }
@@ -158,25 +164,30 @@ body {
 
 .intro-stage,
 .hero-v2-stage {
+  /* svh only — never dvh, so iOS Safari address-bar collapse can't jump layout mid-swipe */
   height: 100svh;
-  height: 100dvh;
 }
 
-/* Mobile/tablet: short exterior → suite pricing journey after the timed intro. */
+/* Mobile/tablet cinematic journey — well-paced (not a dead-scroll trap). */
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   .hero-v2-stage.hero-v2-stage--mobile-journey {
-    height: 220vh;
+    /* ~100svh pin + ~100vh scrub track — responsive swipes into suite pricing */
+    height: 200vh;
+  }
+
+  .featured-expand-stage {
+    min-height: 100svh;
   }
 }
 
-/* Pin/scrub distance is desktop-only for the frame-scrub path. */
+/* Desktop frame-scrub path. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .intro-stage {
     height: 400vh;
   }
 
   /*
-   * Pin distance = height - 100vh.
+   * Pin distance = height - 100svh.
    * Tightened vs the old 900vh so suite pricing settles and the next scroll
    * exits into #available — no multi-flick frozen hold on the last frame.
    */
@@ -198,6 +209,12 @@ body {
 .intro-pin,
 .hero-v2-pin {
   width: 100%;
+}
+
+.hero-v2-pin {
+  /* Prefer svh; avoid dvh so sticky pin height stays stable on iOS */
+  height: 100svh;
+  min-height: 100svh;
 }
 
 @keyframes fadeUp {

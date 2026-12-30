@@ -14,6 +14,7 @@ import {
   PROJECTION_DISCLOSURE,
   PROJECTION_UNIT_SPECIFIC_NOTE,
 } from "@/lib/projections";
+import { lockPageScroll } from "@/lib/page-scroll-lock";
 
 type Props = {
   unit: PublicUnit;
@@ -192,10 +193,10 @@ export function BuildingPlanLightbox({ unit, floorplanSrc, projectionUrls, onClo
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
+      unlock();
       window.removeEventListener("keydown", onKey);
     };
   }, [onClose]);
@@ -209,7 +210,7 @@ export function BuildingPlanLightbox({ unit, floorplanSrc, projectionUrls, onClo
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden bg-bathysmal text-ivory shadow-2xl"
+        className="relative flex max-h-[94svh] w-full max-w-5xl flex-col overflow-x-clip overflow-y-hidden bg-bathysmal text-ivory shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         data-lightbox-panel
       >

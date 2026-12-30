@@ -22,8 +22,6 @@ const ROOM_COUNT = 172;
 const roomHi = (i: number) => `/images/hero-room/hi/frame-${String(i + 1).padStart(3, "0")}.webp`;
 const roomLo = (i: number) => `/images/hero-room/lo/frame-${String(i + 1).padStart(3, "0")}.webp`;
 
-/** Crossfade the last pan frame into the first balcony frame. */
-const DISSOLVE_FRAMES = 7;
 /** Room index of source frame 108 (~4.5s): the bedroom is on screen. */
 const BEDROOM_INDEX = 86;
 /** Hold a settled bedroom frame (pricing readable) — skip the long post-arrival scrub. */
@@ -101,10 +99,6 @@ function clamp01(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
-/**
- * Exterior pan → balcony dissolve → bedroom → settled suite.
- * After suite settle, camera holds — next scroll exits the pin.
- */
 function cameraFromProgress(progress: number): Camera {
   const p = clamp01(progress);
   if (p <= PAN_END) {
@@ -139,7 +133,6 @@ function cameraFromProgress(progress: number): Camera {
   };
 }
 
-/** Dark Bathysmal veil — full during intro reasons, clears as the pan begins. */
 function overlayFromProgress(progress: number, introDone: boolean, introOverlay: number) {
   if (!introDone) return introOverlay;
   const p = clamp01(progress);
@@ -147,13 +140,17 @@ function overlayFromProgress(progress: number, introDone: boolean, introOverlay:
   return 0;
 }
 
-/** Suite pricing opacity once the bedroom is the frame. */
-function suitePricingOpacity(progress: number) {
-  const camera = cameraFromProgress(progress);
-  if (camera.mix < 1 || camera.roomFrame < BEDROOM_INDEX) return 0;
-  const into = camera.roomFrame - BEDROOM_INDEX;
-  if (into < 8) return into / 8;
-  return 1;
+function suitePricingOpacity(progress: number, canvasPath: boolean) {
+  if (canvasPath) {
+    const camera = cameraFromProgress(progress);
+    if (camera.mix < 1 || camera.roomFrame < BEDROOM_INDEX) return 0;
+    const into = camera.roomFrame - BEDROOM_INDEX;
+    if (into < 8) return into / 8;
+    return 1;
+  }
+  // Mobile image-swap journey: suite lands after the mid-point
+  if (progress < 0.42) return 0;
+  return clamp01((progress - 0.42) / 0.18);
 }
 
 function drawCover(
@@ -183,20 +180,95 @@ function drawCover(
   ctx.drawImage(image, dx, dy, drawWidth, drawHeight);
 }
 
+function PricingCards({ compact }: { compact?: boolean }) {
+  return (
+    <div
+      className={
+        compact
+          ? "mt-1.5 grid min-h-0 flex-1 grid-cols-1 content-end gap-1"
+          : "mt-3 grid min-h-0 flex-1 grid-cols-1 content-end gap-2 sm:mt-8 sm:flex-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible"
+      }
+      data-pricing-cards
+    >
+      {PRICING_CARDS.map((card) => (
+        <article
+          key={card.id}
+          className={
+            compact
+              ? "flex flex-col rounded-sm border border-white/40 bg-[#1D252D]/72 px-2.5 py-1.5 backdrop-blur-md"
+              : "flex flex-col rounded-sm border border-white/40 bg-[#1D252D]/68 p-3 backdrop-blur-md sm:p-5 md:p-6"
+          }
+          data-pricing-card={card.id}
+        >
+          <p
+            className={
+              compact
+                ? "truncate text-[7px] uppercase tracking-[0.1em] text-ivory/70"
+                : "text-[8px] uppercase tracking-[0.12em] text-ivory/70 sm:text-[10px] sm:tracking-[0.16em]"
+            }
+          >
+            {card.eyebrow}
+          </p>
+          <p
+            className={
+              compact
+                ? "mt-0.5 font-serif text-[15px] leading-none tabular-nums text-ivory"
+                : "mt-1.5 font-serif text-lg tabular-nums text-ivory sm:mt-3 sm:text-3xl md:text-[2rem]"
+            }
+          >
+            {card.price}
+          </p>
+          <p
+            className={
+              compact
+                ? "mt-0.5 text-[9px] leading-tight text-ivory/85"
+                : "mt-1 text-[10px] leading-snug text-ivory/85 sm:mt-2 sm:text-[12px] md:text-[13px]"
+            }
+          >
+            {card.downNote}
+          </p>
+          <p
+            className={
+              compact
+                ? "mt-0.5 font-serif text-[12px] leading-tight text-ivory"
+                : "mt-1.5 font-serif text-sm leading-snug text-ivory sm:mt-2.5 sm:text-lg md:text-xl"
+            }
+          >
+            {card.title}
+          </p>
+          <button
+            type="button"
+            onClick={() => exploreTier(card.id)}
+            className={
+              compact
+                ? "mt-1 inline-flex min-h-7 w-full items-center justify-center border border-ivory/50 px-2 py-1 text-[8px] uppercase tracking-[0.1em] text-ivory"
+                : "mt-2.5 inline-flex min-h-9 w-full items-center justify-center border border-ivory/50 px-3 py-1.5 text-[9px] uppercase tracking-[0.12em] text-ivory transition-colors hover:border-ivory hover:bg-ivory/10 sm:mt-5 sm:min-h-11 sm:py-2.5 sm:text-[11px] sm:tracking-[0.16em]"
+            }
+            data-explore-available={card.id}
+          >
+            Explore What&apos;s Available
+          </button>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export function HeroCanvas() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [scrub, setScrub] = useState(false);
+  /** Desktop canvas frame-scrub path */
+  const [canvasPath, setCanvasPath] = useState(false);
   const [framesReady, setFramesReady] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [mobileSuite, setMobileSuite] = useState(false);
 
   const [introPhase, setIntroPhase] = useState<IntroPhase>("typewriter");
   const [typewriterText, setTypewriterText] = useState("");
   const [introSkipped, setIntroSkipped] = useState(false);
   const [visibleReasonCount, setVisibleReasonCount] = useState(0);
   const [introOverlay, setIntroOverlay] = useState(0);
-  const [mobileSuite, setMobileSuite] = useState(false);
 
   const reducedMotionRef = useRef(false);
   const introDone = introSkipped || introPhase === "done";
@@ -212,24 +284,25 @@ export function HeroCanvas() {
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const desktop = window.matchMedia("(min-width: 1024px)");
-    const fine = window.matchMedia("(pointer: fine)");
+    const coarse = window.matchMedia("(pointer: coarse)");
     const update = () => {
       reducedMotionRef.current = motion.matches;
-      setScrub(desktop.matches && fine.matches && !motion.matches);
+      // Canvas scrub on desktop width; mobile/coarse uses image-swap journey (still pinned).
+      setCanvasPath(desktop.matches && !coarse.matches && !motion.matches);
       if (motion.matches) finishIntro();
     };
     update();
     motion.addEventListener("change", update);
     desktop.addEventListener("change", update);
-    fine.addEventListener("change", update);
+    coarse.addEventListener("change", update);
     return () => {
       motion.removeEventListener("change", update);
       desktop.removeEventListener("change", update);
-      fine.removeEventListener("change", update);
+      coarse.removeEventListener("change", update);
     };
   }, [finishIntro]);
 
-  /* Intro lock until scroll-cue completes — stop Lenis too (overflow alone is not enough). */
+  /* Intro lock until scroll-cue — Lenis stop only when present (desktop). */
   useEffect(() => {
     const lenis = window.__beachmakerLenis;
     if (introDone) {
@@ -248,13 +321,11 @@ export function HeroCanvas() {
     };
   }, [introDone]);
 
-  /* Timed intro: bright open → overlay fades in with typewriter → 3 reasons. */
   useEffect(() => {
     if (introPhase === "done" || reducedMotionRef.current) return;
 
     const full = "Welcome to The Beachmaker";
     if (introPhase === "typewriter") {
-      // Soft overlay rise as type begins — building stays visible
       const overlayTween = { v: 0 };
       gsap.to(overlayTween, {
         v: OVERLAY_MAX,
@@ -306,6 +377,7 @@ export function HeroCanvas() {
 
   useEffect(() => {
     if (introDone || introPhase !== "scroll-cue") return;
+    // Passive only — never preventDefault (native iOS momentum)
     const onScrollIntent = () => finishIntro();
     window.addEventListener("wheel", onScrollIntent, { passive: true });
     window.addEventListener("touchmove", onScrollIntent, { passive: true });
@@ -315,10 +387,10 @@ export function HeroCanvas() {
     };
   }, [introDone, introPhase, finishIntro]);
 
-  /* Desktop scrub canvas. */
+  /* Desktop canvas scrub */
   useEffect(() => {
-    if (!scrub || !introDone) {
-      if (!scrub) setFramesReady(false);
+    if (!canvasPath || !introDone) {
+      if (!canvasPath) setFramesReady(false);
       return;
     }
     const section = sectionRef.current;
@@ -398,6 +470,7 @@ export function HeroCanvas() {
     resize();
     window.addEventListener("resize", resize);
     document.documentElement.dataset.heroProgress = "0";
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
@@ -414,7 +487,7 @@ export function HeroCanvas() {
           paint(cameraFromProgress(p));
           setProgress(p);
           document.documentElement.dataset.heroProgress = p.toFixed(3);
-          if (p > ROOM_END - 0.02) document.documentElement.dataset.heroExit = "1";
+          if (p >= 0.995) document.documentElement.dataset.heroExit = "1";
           else delete document.documentElement.dataset.heroExit;
         },
       });
@@ -454,14 +527,16 @@ export function HeroCanvas() {
       ctx.revert();
       setFramesReady(false);
     };
-  }, [scrub, introDone]);
+  }, [canvasPath, introDone]);
 
-  /* Mobile: short scroll stage — exterior → bedroom pricing, then exit. */
+  /* Mobile/tablet: cinematic pin driven by native scroll (no Lenis, no touch hijack). */
   useEffect(() => {
-    if (scrub || !introDone) return;
+    if (canvasPath || !introDone || reducedMotionRef.current) return;
     const section = sectionRef.current;
     const pin = pinRef.current;
     if (!section || !pin) return;
+
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
@@ -469,15 +544,17 @@ export function HeroCanvas() {
         start: "top top",
         end: "bottom bottom",
         pin: pin,
-        pinType: "fixed",
-        scrub: 0.6,
+        // transform pin is friendlier with iOS address-bar + native momentum
+        pinType: "transform",
+        scrub: 0.45,
         anticipatePin: 1,
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
           const p = self.progress;
           setProgress(p);
           setMobileSuite(p > 0.42);
           document.documentElement.dataset.heroProgress = p.toFixed(3);
-          if (p > 0.85) document.documentElement.dataset.heroExit = "1";
+          if (p > 0.92) document.documentElement.dataset.heroExit = "1";
           else delete document.documentElement.dataset.heroExit;
         },
       });
@@ -489,7 +566,7 @@ export function HeroCanvas() {
       delete document.documentElement.dataset.heroProgress;
       delete document.documentElement.dataset.heroExit;
     };
-  }, [scrub, introDone]);
+  }, [canvasPath, introDone]);
 
   function skipIntro() {
     finishIntro();
@@ -513,27 +590,26 @@ export function HeroCanvas() {
     !introDone &&
     (introPhase === "reasons-lead" || introPhase === "reasons" || introPhase === "scroll-cue");
   const showWelcome = !introDone && (introPhase === "typewriter" || introPhase === "brands");
-  const pricingOpacity = scrub
-    ? suitePricingOpacity(progress)
-    : mobileSuite
-      ? clamp01((progress - 0.42) / 0.2)
-      : 0;
-  const reasonsStillVisible = !introDone || (introDone && progress < 0.06 && !mobileSuite);
+  const pricingOpacity = suitePricingOpacity(progress, canvasPath);
+  const reasonsStillVisible =
+    !introDone || (introDone && progress < 0.06 && !mobileSuite && pricingOpacity < 0.05);
+  const compactPricing = !canvasPath;
 
   return (
     <section
       ref={sectionRef}
       id="intro"
-      className={`hero-v2-stage relative bg-bathysmal ${!scrub && introDone ? "hero-v2-stage--mobile-journey" : ""}`}
+      className={`hero-v2-stage relative overflow-x-clip bg-bathysmal ${
+        !canvasPath && introDone ? "hero-v2-stage--mobile-journey" : ""
+      }`}
     >
       <div
         ref={pinRef}
-        className="hero-v2-pin relative min-h-[100svh] min-h-[100dvh] h-[100dvh] overflow-hidden bg-bathysmal"
+        className="hero-v2-pin relative overflow-x-clip overflow-y-hidden bg-bathysmal"
       >
-        {/* Opening / fallback poster — bright exterior at load */}
         <Image
           src={
-            !scrub && mobileSuite
+            !canvasPath && mobileSuite
               ? "/images/suite-king-bedroom.webp"
               : "/images/hero-poster.webp"
           }
@@ -542,10 +618,10 @@ export function HeroCanvas() {
           priority
           sizes="100vw"
           className={`object-cover transition-opacity duration-500 ${
-            scrub && framesReady ? "opacity-0" : "opacity-100"
-          } ${!scrub && mobileSuite ? "object-[50%_45%]" : "object-[42%_35%]"}`}
+            canvasPath && framesReady ? "opacity-0" : "opacity-100"
+          } ${!canvasPath && mobileSuite ? "object-[50%_45%]" : "object-[42%_35%]"}`}
         />
-        {scrub ? (
+        {canvasPath ? (
           <canvas
             ref={canvasRef}
             className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${framesReady ? "opacity-100" : "opacity-0"}`}
@@ -553,7 +629,6 @@ export function HeroCanvas() {
           />
         ) : null}
 
-        {/* Dark translucent Bathysmal veil — fades in with intro type, clears on pan */}
         <div
           className="pointer-events-none absolute inset-0 z-[1] transition-opacity duration-300"
           style={{ background: `rgba(29, 37, 45, ${veil})` }}
@@ -561,7 +636,6 @@ export function HeroCanvas() {
           data-hero-veil={veil.toFixed(2)}
         />
 
-        {/* Top nav scrim over bright suite ceiling — keeps light logo + white nav readable */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[28%] bg-gradient-to-b from-[#1D252D]/65 via-[#1D252D]/25 to-transparent transition-opacity duration-500"
           style={{ opacity: pricingOpacity }}
@@ -569,14 +643,12 @@ export function HeroCanvas() {
           data-hero-top-scrim
         />
 
-        {/* Subtle bottom scrim when suite pricing is up */}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[55%] bg-gradient-to-t from-[#1D252D]/80 via-[#1D252D]/35 to-transparent transition-opacity duration-500"
           style={{ opacity: pricingOpacity }}
           aria-hidden
         />
 
-        {/* Intro copy — centered 3 reasons matching Mike's mockup */}
         {reasonsStillVisible && (showWelcome || showReasons) ? (
           <div
             className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 pt-24 pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-center text-ivory sm:px-8 md:pt-20"
@@ -629,7 +701,9 @@ export function HeroCanvas() {
                 <ol className="mx-auto w-full max-w-2xl space-y-5 text-left sm:space-y-7">
                   {REASONS.map((reason, i) => {
                     const visible =
-                      introPhase === "scroll-cue" || visibleReasonCount > i || reducedMotionRef.current;
+                      introPhase === "scroll-cue" ||
+                      visibleReasonCount > i ||
+                      reducedMotionRef.current;
                     return (
                       <li
                         key={reason}
@@ -665,9 +739,13 @@ export function HeroCanvas() {
           </div>
         ) : null}
 
-        {/* Suite landing — pricing cards (Mike mockup, crisp outline boxes) */}
+        {/* Suite pricing — compact on mobile so all 3 cards fit inside 100svh sticky frame */}
         <div
-          className="absolute inset-0 z-30 flex flex-col sm:justify-end px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[max(5.75rem,env(safe-area-inset-top)+4.75rem)] md:px-10 md:pb-10 md:pt-28 lg:px-12"
+          className={
+            compactPricing
+              ? "absolute inset-0 z-30 flex flex-col justify-end px-3 pb-[calc(4.25rem+env(safe-area-inset-bottom))] pt-[max(4.25rem,env(safe-area-inset-top)+3.5rem)]"
+              : "absolute inset-0 z-30 flex flex-col justify-end px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[max(5.75rem,env(safe-area-inset-top)+4.75rem)] md:px-10 md:pb-10 md:pt-28 lg:px-12"
+          }
           style={{
             opacity: pricingOpacity,
             pointerEvents: pricingOpacity > 0.4 ? "auto" : "none",
@@ -675,51 +753,28 @@ export function HeroCanvas() {
           aria-hidden={pricingOpacity < 0.05}
           data-suite-pricing
         >
-          {/* Mobile: heading under header. Desktop (sm+): justify-end packs headline + cards at bottom. */}
-          <h2 className="max-w-xl shrink-0 font-serif text-[1.35rem] leading-snug text-ivory sm:text-3xl md:text-4xl lg:text-[2.75rem]">
+          <h2
+            className={
+              compactPricing
+                ? "max-w-xl shrink-0 font-serif text-[1.15rem] leading-snug text-ivory"
+                : "max-w-xl shrink-0 font-serif text-[1.35rem] leading-snug text-ivory sm:text-3xl md:text-4xl lg:text-[2.75rem]"
+            }
+          >
             The reasons to buy are simple.
-            <span className="mt-1 block">So is the pricing.</span>
+            <span className="mt-0.5 block">So is the pricing.</span>
           </h2>
 
-          <div
-            className="mt-3 grid min-h-0 flex-1 grid-cols-1 content-end gap-2 overflow-y-auto sm:mt-8 sm:flex-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible"
-            data-pricing-cards
-          >
-            {PRICING_CARDS.map((card) => (
-              <article
-                key={card.id}
-                className="flex flex-col rounded-sm border border-white/40 bg-[#1D252D]/68 p-3 backdrop-blur-md sm:p-5 md:p-6"
-                data-pricing-card={card.id}
-              >
-                <p className="text-[8px] uppercase tracking-[0.12em] text-ivory/70 sm:text-[10px] sm:tracking-[0.16em]">
-                  {card.eyebrow}
-                </p>
-                <p className="mt-1.5 font-serif text-lg tabular-nums text-ivory sm:mt-3 sm:text-3xl md:text-[2rem]">
-                  {card.price}
-                </p>
-                <p className="mt-1 text-[10px] leading-snug text-ivory/85 sm:mt-2 sm:text-[12px] md:text-[13px]">
-                  {card.downNote}
-                </p>
-                <p className="mt-1.5 font-serif text-sm leading-snug text-ivory sm:mt-2.5 sm:text-lg md:text-xl">
-                  {card.title}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => exploreTier(card.id)}
-                  className="mt-2.5 inline-flex min-h-9 w-full items-center justify-center border border-ivory/50 px-3 py-1.5 text-[9px] uppercase tracking-[0.12em] text-ivory transition-colors hover:border-ivory hover:bg-ivory/10 sm:mt-5 sm:min-h-11 sm:py-2.5 sm:text-[11px] sm:tracking-[0.16em]"
-                  data-explore-available={card.id}
-                >
-                  Explore What&apos;s Available
-                </button>
-              </article>
-            ))}
-          </div>
+          <PricingCards compact={compactPricing} />
 
-          {scrub || introDone ? (
+          {introDone ? (
             <button
               type="button"
               onClick={skipToContent}
-              className="mt-3 shrink-0 self-start text-[10px] uppercase tracking-[0.18em] text-ivory/65 underline-offset-4 hover:text-ivory hover:underline sm:mt-5"
+              className={
+                compactPricing
+                  ? "mt-1.5 shrink-0 self-start text-[9px] uppercase tracking-[0.16em] text-ivory/65 underline-offset-4"
+                  : "mt-3 shrink-0 self-start text-[10px] uppercase tracking-[0.18em] text-ivory/65 underline-offset-4 hover:text-ivory hover:underline sm:mt-5"
+              }
             >
               Skip intro
             </button>

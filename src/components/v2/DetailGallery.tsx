@@ -79,10 +79,10 @@ export function DetailGallery() {
   return (
     <section
       ref={stageRef}
-      className="detail-gallery-stage relative bg-bathysmal text-ivory"
+      className="detail-gallery-stage relative scroll-mt-[5.75rem] bg-bathysmal text-ivory lg:scroll-mt-24"
       style={{ minHeight: "100svh" }}
     >
-      <div className="lg:hidden px-5 py-16 md:px-8">
+      <div className="lg:hidden px-5 pb-16 pt-24 md:px-8">
         <RevealText as="h2" className="font-serif text-4xl leading-tight">
           <RevealLine>Demand, driven</RevealLine>
           <RevealLine className="italic text-ivory/90">by design.</RevealLine>
@@ -94,19 +94,16 @@ export function DetailGallery() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
+        <div className="mt-8 flex flex-col gap-4">
           {SHOTS.map((shot) => (
-            <figure
-              key={shot.src}
-              className="relative aspect-[16/10] w-[85%] shrink-0 snap-center overflow-hidden"
-            >
-              <Image src={shot.src} alt={shot.alt} fill sizes="85vw" className="object-cover" />
+            <figure key={shot.src} className="relative aspect-[16/10] w-full overflow-x-clip">
+              <Image src={shot.src} alt={shot.alt} fill sizes="100vw" className="object-cover" />
             </figure>
           ))}
         </div>
       </div>
 
-      <div ref={pinRef} className="relative hidden h-[100svh] h-[100dvh] overflow-hidden lg:block">
+      <div ref={pinRef} className="relative hidden h-[100svh] overflow-x-clip overflow-y-hidden lg:block">
         {/* Copy sits in a solid panel beside imagery — never overlaid on photos */}
         <div className="absolute left-0 top-0 z-20 flex h-full w-[min(38vw,420px)] items-center bg-bathysmal/95 px-10">
           <div className="max-w-md">

@@ -112,7 +112,10 @@ export function AvailabilityExplorer({
 
   return (
     <>
-      <section id="available" className="scroll-mt-24 bg-linen px-5 py-16 md:px-8 md:py-20">
+      <section
+        id="available"
+        className="scroll-mt-[5.75rem] bg-linen px-5 py-16 md:scroll-mt-24 md:px-8 md:py-20"
+      >
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="Availability"

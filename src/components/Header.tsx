@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useInquiry } from "@/components/InquiryProvider";
 import { TextWithUsModal } from "@/components/TextWithUsModal";
+import { lockPageScroll } from "@/lib/page-scroll-lock";
 import { TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 import { NAV } from "@/lib/site";
 
@@ -57,19 +58,16 @@ export function Header() {
   useEffect(() => {
     if (!isHome) return;
     const onScroll = () => {
-      // Force solid/legible header during hero exit beat
-      if (document.documentElement.dataset.heroExit === "1") {
-        setScrolledPast(true);
-        return;
-      }
       const intro = document.getElementById("intro");
       if (!intro) {
         setScrolledPast(window.scrollY > 40);
         return;
       }
-      // Switch to solid before pin ends so ivory-on-linen never happens
-      const threshold = intro.offsetTop + intro.offsetHeight - window.innerHeight * 0.55;
-      setScrolledPast(window.scrollY > threshold);
+      // Stay translucent over the pinned dark hero (suite pricing included).
+      // Switch to solid linen only once we've nearly left #intro.
+      const exitFlag = document.documentElement.dataset.heroExit === "1";
+      const threshold = intro.offsetTop + intro.offsetHeight - window.innerHeight * 0.12;
+      setScrolledPast(exitFlag || window.scrollY > threshold);
     };
     const frame = window.requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -82,10 +80,8 @@ export function Header() {
   }, [isHome]);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (!menuOpen) return;
+    return lockPageScroll();
   }, [menuOpen]);
 
   const solid = !isHome || scrolledPast;

@@ -1,10 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { RevealLine, RevealText } from "@/components/v2/RevealText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,10 +46,6 @@ type FeaturedExpandProps = {
   right?: string;
 };
 
-const CARD_W = 200;
-const CARD_H = 140;
-const GAP = 18;
-
 export function FeaturedExpand({
   shots = DEFAULT_SHOTS,
   left = "Oh, and it's",
@@ -62,11 +57,21 @@ export function FeaturedExpand({
   const expandRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<HTMLSpanElement>(null);
   const rightRef = useRef<HTMLSpanElement>(null);
+  const [reduced, setReduced] = useState(false);
 
   const centerIndex = Math.floor(shots.length / 2);
   const centerShot = shots[centerIndex] ?? shots[0];
 
   useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(motion.matches);
+    sync();
+    motion.addEventListener("change", sync);
+    return () => motion.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (reduced) return;
     const stage = stageRef.current;
     const pin = pinRef.current;
     const column = columnRef.current;
@@ -75,20 +80,26 @@ export function FeaturedExpand({
     const rightEl = rightRef.current;
     if (!stage || !pin || !column || !expand || !leftEl || !rightEl) return;
 
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const motionOk = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!desktop.matches || !motionOk) return;
+    const desktop = window.matchMedia("(min-width: 1024px)").matches;
+    const cardW = desktop ? 200 : 148;
+    const cardH = desktop ? 140 : 100;
+    const gap = desktop ? 18 : 12;
 
     const cards = gsap.utils.toArray<HTMLElement>("[data-featured-card]", column);
+    cards.forEach((card) => {
+      gsap.set(card, { width: cardW, height: cardH });
+    });
     const neighbors = cards.filter((_, i) => i !== centerIndex);
-    const stride = CARD_H + GAP;
+    const stride = cardH + gap;
+
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     const ctx = gsap.context(() => {
       gsap.set(neighbors, { opacity: 0.52, scale: 0.96 });
       gsap.set(cards[centerIndex], { opacity: 0 });
       gsap.set(expand, {
-        width: CARD_W,
-        height: CARD_H,
+        width: cardW,
+        height: cardH,
         top: "50%",
         left: "50%",
         xPercent: -50,
@@ -96,23 +107,23 @@ export function FeaturedExpand({
         borderRadius: 0,
       });
 
-      const initialY = -(centerIndex * stride) + window.innerHeight / 2 - CARD_H / 2;
-      gsap.set(column, { y: initialY });
+      const initialY = -(centerIndex * stride) + window.innerHeight / 2 - cardH / 2;
+      gsap.set(column, { y: initialY, gap });
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: stage,
           start: "top top",
-          end: "+=130%",
+          end: desktop ? "+=130%" : "+=95%",
           pin: pin,
-          scrub: 0.4,
+          pinType: desktop ? "fixed" : "transform",
+          scrub: desktop ? 0.4 : 0.35,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       });
 
       tl.to(column, { y: initialY - stride * 1.85, ease: "none", duration: 0.48 }, 0);
-      // Kill flanking copy before/as expand starts — never leave text on the full-bleed image
       tl.to(
         [leftEl, rightEl],
         { autoAlpha: 0, ease: "power1.out", duration: 0.18 },
@@ -133,22 +144,21 @@ export function FeaturedExpand({
     }, stage);
 
     return () => ctx.revert();
-  }, [centerIndex, shots.length]);
+  }, [centerIndex, shots.length, reduced]);
 
-  return (
-    <section
-      ref={stageRef}
-      id="renderings"
-      className="featured-expand-stage relative scroll-mt-24 bg-bathysmal text-ivory"
-    >
-      <div className="lg:hidden px-5 py-16 md:px-8">
-        <RevealText as="h2" className="font-serif text-4xl leading-tight">
-          <RevealLine>{left}</RevealLine>
-          <RevealLine className="italic text-ivory/90">{right}</RevealLine>
-        </RevealText>
+  if (reduced) {
+    return (
+      <section
+        id="renderings"
+        className="relative scroll-mt-[5.75rem] bg-bathysmal px-5 py-16 text-ivory md:scroll-mt-24 md:px-8"
+      >
+        <h2 className="font-serif text-4xl leading-tight">
+          {left}{" "}
+          <span className="italic text-ivory/90">{right}</span>
+        </h2>
         <div className="mt-8 flex flex-col gap-4">
           {shots.slice(0, 4).map((shot) => (
-            <div key={shot.src} className="relative aspect-[16/10] overflow-hidden">
+            <div key={shot.src} className="relative aspect-[16/10] overflow-x-clip">
               <Image
                 src={shot.src}
                 alt={shot.alt}
@@ -159,17 +169,26 @@ export function FeaturedExpand({
             </div>
           ))}
         </div>
-      </div>
+      </section>
+    );
+  }
 
+  return (
+    <section
+      ref={stageRef}
+      id="renderings"
+      className="featured-expand-stage relative scroll-mt-[5.75rem] bg-bathysmal text-ivory md:scroll-mt-24"
+      data-featured-cinematic
+    >
       <div
         ref={pinRef}
-        className="relative hidden min-h-[100svh] items-center justify-center overflow-hidden lg:flex"
+        className="relative flex min-h-[100svh] items-center justify-center overflow-x-clip overflow-y-hidden"
       >
-        <div className="pointer-events-none absolute inset-0 z-10 flex justify-center overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 z-10 flex justify-center overflow-x-clip">
           <div
             ref={columnRef}
             className="flex flex-col items-center will-change-transform"
-            style={{ gap: GAP }}
+            style={{ gap: 18 }}
             data-featured-column
           >
             {shots.map((shot, index) => (
@@ -177,8 +196,8 @@ export function FeaturedExpand({
                 key={shot.src}
                 data-featured-card
                 data-featured-center={index === centerIndex ? "true" : "false"}
-                className="relative shrink-0 overflow-hidden bg-bathysmal-mid"
-                style={{ width: CARD_W, height: CARD_H }}
+                className="relative shrink-0 overflow-x-clip bg-bathysmal-mid"
+                style={{ width: 200, height: 140 }}
               >
                 <Image
                   src={shot.src}
@@ -195,8 +214,8 @@ export function FeaturedExpand({
 
         <div
           ref={expandRef}
-          className="pointer-events-none absolute z-20 overflow-hidden bg-bathysmal-mid will-change-transform"
-          style={{ width: CARD_W, height: CARD_H }}
+          className="pointer-events-none absolute z-20 overflow-x-clip bg-bathysmal-mid will-change-transform"
+          style={{ width: 200, height: 140 }}
           data-featured-expand
         >
           <Image
@@ -210,18 +229,18 @@ export function FeaturedExpand({
         </div>
 
         <div
-          className="pointer-events-none relative z-30 flex w-full items-center justify-center gap-[240px] px-8 xl:gap-[280px]"
+          className="pointer-events-none relative z-30 flex w-full flex-col items-center justify-center gap-2 px-6 sm:flex-row sm:gap-[200px] lg:gap-[240px] xl:gap-[280px]"
           data-featured-titles
         >
           <span
             ref={leftRef}
-            className="shrink-0 font-serif text-6xl tracking-tight text-ivory xl:text-7xl"
+            className="shrink-0 text-center font-serif text-4xl tracking-tight text-ivory sm:text-5xl lg:text-6xl xl:text-7xl"
           >
             {left}
           </span>
           <span
             ref={rightRef}
-            className="shrink-0 font-serif text-6xl italic tracking-tight text-ivory xl:text-7xl"
+            className="shrink-0 text-center font-serif text-4xl italic tracking-tight text-ivory sm:text-5xl lg:text-6xl xl:text-7xl"
           >
             {right}
           </span>

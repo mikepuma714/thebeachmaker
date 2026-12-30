@@ -19,27 +19,18 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const [reduced, setReduced] = useState(true);
-  const [desktop, setDesktop] = useState(false);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const wide = window.matchMedia("(min-width: 768px)");
-    const sync = () => {
-      setReduced(motion.matches);
-      setDesktop(wide.matches);
-    };
+    const sync = () => setReduced(motion.matches);
     sync();
     motion.addEventListener("change", sync);
-    wide.addEventListener("change", sync);
-    return () => {
-      motion.removeEventListener("change", sync);
-      wide.removeEventListener("change", sync);
-    };
+    return () => motion.removeEventListener("change", sync);
   }, []);
 
   useEffect(() => {
-    if (reduced || !desktop) return;
+    if (reduced) return;
     const root = rootRef.current;
     const pin = pinRef.current;
     if (!root || !pin) return;
@@ -49,6 +40,10 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
     const panels = gsap.utils.toArray<HTMLElement>(".amenity-wipe-panel", root);
     const medias = gsap.utils.toArray<HTMLElement>(".amenity-wipe-media", root);
     if (!panels.length) return;
+
+    const desktop = window.matchMedia("(min-width: 768px)").matches;
+    // Mobile: slightly tighter track so swipes feel fluid
+    const perSlide = desktop ? 32 : 26;
 
     const ctx = gsap.context(() => {
       panels.forEach((panel, index) => {
@@ -65,9 +60,9 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          // Tighter pin — avoid multi-thousand-px dark empty scroll
-          end: () => `+=${Math.max(SLIDE_COUNT, 1) * 32}%`,
+          end: () => `+=${Math.max(SLIDE_COUNT, 1) * perSlide}%`,
           pin: pin,
+          pinType: desktop ? "fixed" : "transform",
           scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -95,15 +90,15 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
     }, root);
 
     return () => ctx.revert();
-  }, [reduced, desktop]);
+  }, [reduced]);
 
-  if (reduced || !desktop) {
+  if (reduced) {
     return (
       <div className={className} data-amenity-mode="stack">
         <ul className="grid gap-8 sm:grid-cols-2">
           {AMENITY_SHOWCASE.map((item, index) => (
             <li key={item.title} data-amenity-slide={index} data-amenity-src={item.image.src}>
-              <div className="relative aspect-[16/10] overflow-hidden bg-bathysmal-mid">
+              <div className="relative aspect-[16/10] overflow-x-clip bg-bathysmal-mid">
                 <Image
                   src={item.image.src}
                   alt={item.image.alt}
@@ -135,23 +130,29 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
     >
       <div
         ref={pinRef}
-        className="amenity-wipe-pin relative flex min-h-[100svh] min-h-[100dvh] items-stretch overflow-hidden"
+        className="amenity-wipe-pin relative flex min-h-[100svh] flex-col items-stretch overflow-x-clip overflow-y-hidden md:flex-row"
       >
-        <aside className="relative z-20 flex w-[min(40vw,480px)] shrink-0 flex-col justify-center border-r border-ivory/10 bg-bathysmal/92 px-6 py-16 backdrop-blur-sm md:px-10">
+        {/* Mobile: text overlay on image. Desktop: side panel. */}
+        <aside className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bathysmal via-bathysmal/90 to-transparent px-5 pb-10 pt-24 md:pointer-events-auto md:relative md:inset-auto md:flex md:w-[min(40vw,480px)] md:shrink-0 md:flex-col md:justify-center md:border-r md:border-ivory/10 md:bg-bathysmal/92 md:px-10 md:py-16 md:pt-16 md:backdrop-blur-sm">
           <p className="text-[11px] uppercase tracking-[0.24em] text-champagne" data-amenity-label>
             {label}
           </p>
-          <h3 className="mt-4 font-serif text-3xl leading-tight text-ivory md:text-4xl" data-amenity-title>
+          <h3
+            className="mt-3 font-serif text-2xl leading-tight text-ivory md:mt-4 md:text-3xl lg:text-4xl"
+            data-amenity-title
+          >
             {current.title}
           </h3>
-          <p className="mt-5 max-w-sm text-sm leading-7 text-ivory/78">{current.body}</p>
+          <p className="mt-3 max-w-sm text-sm leading-6 text-ivory/78 md:mt-5 md:leading-7">
+            {current.body}
+          </p>
         </aside>
 
-        <div className="relative min-w-0 flex-1 overflow-hidden bg-bathysmal-mid" data-amenity-frame>
+        <div className="relative min-h-[100svh] min-w-0 flex-1 overflow-x-clip bg-bathysmal-mid md:min-h-0" data-amenity-frame>
           {AMENITY_SHOWCASE.map((item, index) => (
             <article
               key={item.title}
-              className="amenity-wipe-panel absolute inset-0 overflow-hidden"
+              className="amenity-wipe-panel absolute inset-0 overflow-x-clip"
               data-amenity-slide={index}
               data-amenity-src={item.image.src}
               data-amenity-alt={item.image.alt}
@@ -166,7 +167,7 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
                   src={item.image.src}
                   alt={item.image.alt}
                   fill
-                  sizes="60vw"
+                  sizes="100vw"
                   className="object-cover"
                   priority={index < 2}
                 />
