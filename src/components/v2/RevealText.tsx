@@ -39,6 +39,10 @@ export function RevealText({
       ease: "power3.out",
       stagger: 0.08,
       delay,
+      // Clear residual transform so italic descenders never sit under a mid-scroll matrix
+      onComplete: () => {
+        gsap.set(lines, { clearProps: "transform" });
+      },
       scrollTrigger: {
         trigger: el,
         start: "top 85%",
@@ -67,8 +71,9 @@ export function RevealLine({
   children: ReactNode;
 }) {
   return (
-    <span className={`block overflow-hidden ${className}`}>
-      <span data-reveal-line className="block will-change-transform">
+    // No overflow mask; padded inline-block so italic descenders (g, y) never clip
+    <span className={`block ${className}`}>
+      <span data-reveal-line className="inline-block py-[0.2em] leading-[1.4] will-change-transform">
         {children}
       </span>
     </span>

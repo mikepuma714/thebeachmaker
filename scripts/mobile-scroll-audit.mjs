@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const BASE = process.argv[2] || "http://127.0.0.1:3000";
-const OUT = "/cursor/stores/self/artifacts/unified-r3";
+const OUT = "/cursor/stores/self/artifacts/unified-r4";
 const MOBILE = { width: 390, height: 700 };
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -189,13 +189,13 @@ async function main() {
 
   await captureMobile(page, "mob_05_pretty.png", async (p) => {
     await skipIntro(p);
+    // Pin start — heading band centered above the stack, fully on-screen
     await p.evaluate(() => {
       const el = document.getElementById("renderings");
       if (!el) return;
-      const y = el.offsetTop + el.offsetHeight * 0.25;
-      window.scrollTo(0, y);
+      window.scrollTo(0, el.offsetTop + 8);
     });
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(500);
   });
 
   await captureMobile(page, "mob_06_demand.png", async (p) => {
@@ -203,19 +203,20 @@ async function main() {
     await p.evaluate(() => {
       const el = document.querySelector(".detail-gallery-stage");
       if (!el) return;
-      window.scrollTo(0, el.offsetTop - 72);
+      window.scrollTo(0, el.offsetTop - 8);
     });
+    await p.waitForTimeout(900);
   });
 
   await captureMobile(page, "mob_07_amenities.png", async (p) => {
     await skipIntro(p);
+    // Early wipe — captions sit above the photo frame (never overlaid)
     await p.evaluate(() => {
       const el = document.getElementById("amenities");
       if (!el) return;
-      const y = el.offsetTop + Math.min(el.offsetHeight * 0.2, 200);
-      window.scrollTo(0, y);
+      window.scrollTo(0, el.offsetTop + 24);
     });
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(500);
   });
 
   await mobile.close();

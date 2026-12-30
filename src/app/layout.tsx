@@ -15,6 +15,7 @@ import "./globals.css";
 const halvarStandIn = Barlow_Condensed({
   subsets: ["latin"],
   weight: ["500", "600"],
+  style: ["normal", "italic"],
   variable: "--font-halvar-standin",
   display: "swap",
   adjustFontFallback: false,

@@ -124,10 +124,11 @@ export function FeaturedExpand({
       });
 
       tl.to(column, { y: initialY - stride * 1.85, ease: "none", duration: 0.48 }, 0);
+      // Mobile: keep the heading visible longer so it never feels hidden mid-scroll
       tl.to(
         [leftEl, rightEl],
-        { autoAlpha: 0, ease: "power1.out", duration: 0.18 },
-        0.32,
+        { autoAlpha: 0, ease: "power1.out", duration: desktop ? 0.18 : 0.22 },
+        desktop ? 0.32 : 0.52,
       );
       tl.to(
         expand,
@@ -137,10 +138,10 @@ export function FeaturedExpand({
           ease: "power1.inOut",
           duration: 0.55,
         },
-        0.38,
+        desktop ? 0.38 : 0.48,
       );
-      tl.to(neighbors, { opacity: 0, scale: 0.9, ease: "none", duration: 0.32 }, 0.42);
-      tl.to(column, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.68);
+      tl.to(neighbors, { opacity: 0, scale: 0.9, ease: "none", duration: 0.32 }, desktop ? 0.42 : 0.5);
+      tl.to(column, { autoAlpha: 0, ease: "none", duration: 0.22 }, desktop ? 0.68 : 0.72);
     }, stage);
 
     return () => ctx.revert();
@@ -182,68 +183,71 @@ export function FeaturedExpand({
     >
       <div
         ref={pinRef}
-        className="relative flex min-h-[100svh] items-center justify-center overflow-x-clip overflow-y-hidden"
+        className="relative flex min-h-[100svh] flex-col overflow-x-clip overflow-y-hidden lg:items-center lg:justify-center"
       >
-        <div className="pointer-events-none absolute inset-0 z-10 flex justify-center overflow-x-clip">
-          <div
-            ref={columnRef}
-            className="flex flex-col items-center will-change-transform"
-            style={{ gap: 18 }}
-            data-featured-column
-          >
-            {shots.map((shot, index) => (
-              <div
-                key={shot.src}
-                data-featured-card
-                data-featured-center={index === centerIndex ? "true" : "false"}
-                className="relative shrink-0 overflow-x-clip bg-bathysmal-mid"
-                style={{ width: 200, height: 140 }}
-              >
-                <Image
-                  src={shot.src}
-                  alt={shot.alt}
-                  fill
-                  sizes="200px"
-                  className="object-cover object-[center_42%]"
-                  priority={Math.abs(index - centerIndex) <= 1}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
+        {/* Mobile: solid heading band ABOVE the renderings — never overlaid on photos */}
         <div
-          ref={expandRef}
-          className="pointer-events-none absolute z-20 overflow-x-clip bg-bathysmal-mid will-change-transform"
-          style={{ width: 200, height: 140 }}
-          data-featured-expand
-        >
-          <Image
-            src={centerShot.src}
-            alt={centerShot.alt}
-            fill
-            sizes="100vw"
-            className="object-cover object-[center_40%] scale-[1.08]"
-            priority
-          />
-        </div>
-
-        <div
-          className="pointer-events-none relative z-30 flex w-full flex-col items-center justify-center gap-2 px-6 sm:flex-row sm:gap-[200px] lg:gap-[240px] xl:gap-[280px]"
+          className="relative z-30 shrink-0 bg-bathysmal px-5 pb-4 pt-[max(5.25rem,env(safe-area-inset-top)+4rem)] text-center lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-1/2 lg:flex lg:w-full lg:-translate-y-1/2 lg:flex-row lg:items-center lg:justify-center lg:gap-[240px] lg:bg-transparent lg:px-8 lg:pb-0 lg:pt-0 xl:gap-[280px]"
           data-featured-titles
         >
           <span
             ref={leftRef}
-            className="shrink-0 text-center font-serif text-4xl tracking-tight text-ivory sm:text-5xl lg:text-6xl xl:text-7xl"
+            className="block font-serif text-[2rem] leading-tight tracking-tight text-ivory sm:text-5xl lg:inline lg:shrink-0 lg:text-6xl xl:text-7xl"
           >
             {left}
           </span>
           <span
             ref={rightRef}
-            className="shrink-0 text-center font-serif text-4xl italic tracking-tight text-ivory sm:text-5xl lg:text-6xl xl:text-7xl"
+            className="mt-1 block font-serif text-[2rem] leading-tight italic tracking-tight text-ivory sm:text-5xl lg:mt-0 lg:inline lg:shrink-0 lg:text-6xl xl:text-7xl"
           >
             {right}
           </span>
+        </div>
+
+        <div className="relative min-h-0 flex-1 lg:absolute lg:inset-0 lg:flex-none">
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-x-clip">
+            <div
+              ref={columnRef}
+              className="flex flex-col items-center will-change-transform"
+              style={{ gap: 18 }}
+              data-featured-column
+            >
+              {shots.map((shot, index) => (
+                <div
+                  key={shot.src}
+                  data-featured-card
+                  data-featured-center={index === centerIndex ? "true" : "false"}
+                  className="relative shrink-0 overflow-x-clip bg-bathysmal-mid"
+                  style={{ width: 200, height: 140 }}
+                >
+                  <Image
+                    src={shot.src}
+                    alt={shot.alt}
+                    fill
+                    sizes="200px"
+                    className="object-cover object-[center_42%]"
+                    priority={Math.abs(index - centerIndex) <= 1}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div
+            ref={expandRef}
+            className="pointer-events-none absolute z-20 overflow-x-clip bg-bathysmal-mid will-change-transform"
+            style={{ width: 200, height: 140 }}
+            data-featured-expand
+          >
+            <Image
+              src={centerShot.src}
+              alt={centerShot.alt}
+              fill
+              sizes="100vw"
+              className="object-cover object-[center_40%] scale-[1.08]"
+              priority
+            />
+          </div>
         </div>
       </div>
     </section>

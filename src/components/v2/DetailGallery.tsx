@@ -83,9 +83,9 @@ export function DetailGallery() {
       style={{ minHeight: "100svh" }}
     >
       <div className="lg:hidden px-5 pb-16 pt-24 md:px-8">
-        <RevealText as="h2" className="font-serif text-4xl leading-tight">
+        <RevealText as="h2" className="font-serif text-4xl leading-[1.35]">
           <RevealLine>Demand, driven</RevealLine>
-          <RevealLine className="italic text-ivory/90">by design.</RevealLine>
+          <RevealLine className="pb-2 italic leading-[1.5] text-ivory/90">by design.</RevealLine>
         </RevealText>
         <ul className="mt-6 max-w-md space-y-3 text-base leading-7 text-ivory/85">
           {DEMAND_DRIVERS.map((item) => (
@@ -107,9 +107,9 @@ export function DetailGallery() {
         {/* Copy sits in a solid panel beside imagery — never overlaid on photos */}
         <div className="absolute left-0 top-0 z-20 flex h-full w-[min(38vw,420px)] items-center bg-bathysmal/95 px-10">
           <div className="max-w-md">
-            <RevealText as="h2" className="font-serif text-5xl leading-tight">
+            <RevealText as="h2" className="font-serif text-5xl leading-[1.35]">
               <RevealLine>Demand, driven</RevealLine>
-              <RevealLine className="italic text-ivory/90">by design.</RevealLine>
+              <RevealLine className="pb-2 italic leading-[1.5] text-ivory/90">by design.</RevealLine>
             </RevealText>
             <ul className="mt-6 space-y-3 text-sm leading-6 text-ivory/85">
               {DEMAND_DRIVERS.map((item) => (

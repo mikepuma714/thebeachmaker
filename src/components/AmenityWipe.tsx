@@ -42,7 +42,6 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
     if (!panels.length) return;
 
     const desktop = window.matchMedia("(min-width: 768px)").matches;
-    // Mobile: slightly tighter track so swipes feel fluid
     const perSlide = desktop ? 32 : 26;
 
     const ctx = gsap.context(() => {
@@ -130,25 +129,28 @@ export function AmenityWipe({ className = "" }: { className?: string }) {
     >
       <div
         ref={pinRef}
-        className="amenity-wipe-pin relative flex min-h-[100svh] flex-col items-stretch overflow-x-clip overflow-y-hidden md:flex-row"
+        className="amenity-wipe-pin relative flex min-h-[100svh] flex-col overflow-x-clip overflow-y-hidden md:flex-row md:items-stretch"
       >
-        {/* Mobile: text overlay on image. Desktop: side panel. */}
-        <aside className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bathysmal via-bathysmal/90 to-transparent px-5 pb-10 pt-24 md:pointer-events-auto md:relative md:inset-auto md:flex md:w-[min(40vw,480px)] md:shrink-0 md:flex-col md:justify-center md:border-r md:border-ivory/10 md:bg-bathysmal/92 md:px-10 md:py-16 md:pt-16 md:backdrop-blur-sm">
+        {/* Copy sits ABOVE the photo on mobile / BESIDE on desktop — never overlaid on imagery */}
+        <aside className="relative z-20 shrink-0 border-b border-ivory/10 bg-bathysmal px-5 pb-5 pt-[max(5.5rem,env(safe-area-inset-top)+4.25rem)] md:flex md:w-[min(40vw,480px)] md:flex-col md:justify-center md:border-b-0 md:border-r md:border-ivory/10 md:bg-bathysmal/92 md:px-10 md:py-16 md:pt-16 md:backdrop-blur-sm">
           <p className="text-[11px] uppercase tracking-[0.24em] text-champagne" data-amenity-label>
             {label}
           </p>
           <h3
-            className="mt-3 font-serif text-2xl leading-tight text-ivory md:mt-4 md:text-3xl lg:text-4xl"
+            className="mt-2 font-serif text-2xl leading-tight text-ivory md:mt-4 md:text-3xl lg:text-4xl"
             data-amenity-title
           >
             {current.title}
           </h3>
-          <p className="mt-3 max-w-sm text-sm leading-6 text-ivory/78 md:mt-5 md:leading-7">
+          <p className="mt-2 max-w-sm text-sm leading-6 text-ivory/78 md:mt-5 md:leading-7">
             {current.body}
           </p>
         </aside>
 
-        <div className="relative min-h-[100svh] min-w-0 flex-1 overflow-x-clip bg-bathysmal-mid md:min-h-0" data-amenity-frame>
+        <div
+          className="relative min-h-0 min-w-0 flex-1 overflow-x-clip bg-bathysmal-mid"
+          data-amenity-frame
+        >
           {AMENITY_SHOWCASE.map((item, index) => (
             <article
               key={item.title}
