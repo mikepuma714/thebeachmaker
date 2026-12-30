@@ -14,6 +14,14 @@ const MENU_PREVIEWS: Record<string, { src: string; alt: string }> = {
     src: "/images/exterior-front-arrival.webp",
     alt: "Arrival at The Beachmaker",
   },
+  "/#price": {
+    src: "/images/suite-king-living-area.webp",
+    alt: "Residence pricing tiers",
+  },
+  "/#available": {
+    src: "/images/floorplans/floorplan-king-suite-a.webp",
+    alt: "Available Residences floor plan",
+  },
   "/#residences": {
     src: "/images/suite-king-living-area.webp",
     alt: "Resort Residence living area",
@@ -21,10 +29,6 @@ const MENU_PREVIEWS: Record<string, { src: string; alt: string }> = {
   "/#penthouses": {
     src: "/images/suite-king-bedroom.webp",
     alt: "Private Residence bedroom",
-  },
-  "/#floor-plans": {
-    src: "/images/floorplans/floorplan-king-suite-a.webp",
-    alt: "Residence floor plan",
   },
   "/#amenities": {
     src: "/images/exterior-gulf-side-pool-deck.webp",
