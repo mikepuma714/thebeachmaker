@@ -1,12 +1,17 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BuildingPlanLightbox } from "@/components/v3/BuildingPlanLightbox";
+import { V3Faq } from "@/components/v3/V3Faq";
+import { V3Guides } from "@/components/v3/V3Guides";
 import { V3InteractiveEmbed } from "@/components/v3/V3InteractiveEmbed";
+import { V3PhotoBreak } from "@/components/v3/V3PhotoBreak";
 import { computeDepositClient, formatUsdClient } from "@/components/v3/v3Usd";
 import { useInquiry } from "@/components/InquiryProvider";
 import { SHOW_INVENTORY_COUNTS } from "@/data/v3Flags";
+import type { Article } from "@/lib/articles";
 import { TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 import type {
   V3PublicUnit,
@@ -66,6 +71,7 @@ export type V3HomeProps = {
   residencesLeft: number;
   projectionUrls: { suites: string; kingQueen: string };
   disclosure: string;
+  articles: Article[];
 };
 
 function scrollToId(id: string) {
@@ -93,6 +99,7 @@ export function V3Home({
   residencesLeft,
   projectionUrls,
   disclosure,
+  articles,
 }: V3HomeProps) {
   const { openInquiry } = useInquiry();
   const reducedMotion = useReducedMotion();
@@ -434,6 +441,12 @@ export function V3Home({
       ) : null}
 
       <div className={introDone ? "pb-24 md:pb-0" : "invisible h-0 overflow-hidden"}>
+        <V3PhotoBreak
+          src="/images/v3/photo-break-pool-sunset.webp"
+          objectPosition="42% 48%"
+          className="mt-0"
+        />
+
         <section id="price" className="scroll-mt-28 bg-bathysmal px-5 pb-16 pt-24 text-ivory sm:scroll-mt-20 md:px-8 md:pb-20 md:pt-28">
           <div className="mx-auto max-w-6xl">
             <h2 className="max-w-2xl font-serif text-3xl leading-snug md:text-4xl">
@@ -633,6 +646,11 @@ export function V3Home({
           </div>
         </section>
 
+        <V3PhotoBreak
+          src="/images/v3/photo-break-suite-bedroom.webp"
+          objectPosition="50% 42%"
+        />
+
         <section
           id="how-to-buy"
           className="scroll-mt-28 border-t border-ink/10 bg-linen-deep/40 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20"
@@ -763,6 +781,15 @@ export function V3Home({
           </div>
         </section>
 
+        <V3PhotoBreak
+          src="/images/v3/photo-break-beach-gulf.webp"
+          objectPosition="50% 40%"
+        />
+
+        <V3Faq projectionUrls={projectionUrls} />
+
+        <V3Guides articles={articles} />
+
         <section className="border-t border-ink/10 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="font-serif text-3xl md:text-4xl">Talk with us</h2>
@@ -785,7 +812,15 @@ export function V3Home({
               </button>
             </div>
           </div>
-          <footer className="mx-auto mt-16 max-w-4xl space-y-4 border-t border-white/15 pt-10 text-[10px] uppercase leading-relaxed tracking-[0.04em] text-ivory/75">
+          <footer className="mx-auto mt-16 max-w-4xl space-y-6 border-t border-white/15 pt-10 text-[10px] uppercase leading-relaxed tracking-[0.04em] text-ivory/75">
+            <p>
+              <Link
+                href="/insights"
+                className="tracking-[0.18em] text-ivory/55 transition-colors hover:text-ivory"
+              >
+                Guides
+              </Link>
+            </p>
             {disclosureParagraphs.map((p) => (
               <p key={p.slice(0, 48)}>{p}</p>
             ))}

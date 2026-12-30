@@ -14,6 +14,7 @@ export function ParallaxFrame({
   priority = false,
   sizes = "100vw",
   intensity = 8,
+  objectPosition = "50% 50%",
   children,
 }: {
   src: string;
@@ -22,6 +23,7 @@ export function ParallaxFrame({
   priority?: boolean;
   sizes?: string;
   intensity?: number;
+  objectPosition?: string;
   children?: React.ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -59,7 +61,15 @@ export function ParallaxFrame({
   return (
     <div ref={frameRef} className={`parallax-frame relative ${className}`}>
       <div ref={mediaRef} className="parallax-media absolute inset-0">
-        <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          priority={priority}
+          sizes={sizes}
+          className="object-cover"
+          style={{ objectPosition, backgroundRepeat: "no-repeat" }}
+        />
       </div>
       {children}
     </div>

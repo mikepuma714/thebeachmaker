@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { JsonLd } from "@/components/JsonLd";
 import { V3Home } from "@/components/v3/V3Home";
+import { V3_HOME_FAQS } from "@/data/v3Faq";
+import { getArticles } from "@/lib/articles";
 import {
   getActiveResidenceCount,
   getProjectionDownloadUrls,
@@ -9,13 +11,13 @@ import {
   getV3RoomTypeSummaries,
   getV3TierSummaries,
 } from "@/lib/v3/inventory";
-import { DISCLOSURE, FAQS } from "@/lib/site";
+import { DISCLOSURE } from "@/lib/site";
 import { homepageGraphJsonLd } from "@/lib/seo";
 
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={homepageGraphJsonLd(FAQS)} />
+      <JsonLd data={homepageGraphJsonLd(V3_HOME_FAQS)} />
       <Suspense fallback={<div className="min-h-dvh bg-bathysmal" />}>
         <HomeInventory />
       </Suspense>
@@ -31,6 +33,7 @@ async function HomeInventory() {
   const residencesLeft = getActiveResidenceCount();
   const projectionUrls = getProjectionDownloadUrls();
   const disclosure = DISCLOSURE.join("\n\n");
+  const articles = await getArticles();
 
   return (
     <V3Home
@@ -40,6 +43,7 @@ async function HomeInventory() {
       residencesLeft={residencesLeft}
       projectionUrls={projectionUrls}
       disclosure={disclosure}
+      articles={articles}
     />
   );
 }
