@@ -77,6 +77,29 @@ html {
   overflow-x: clip;
 }
 
+/* Pass-through on desktop; becomes the sole scrollport on touch (La Vida is-boxed). */
+.page-scroll {
+  min-height: 100%;
+}
+
+/*
+ * Touch / coarse: lock document height and scroll inside #page-scroll so GSAP
+ * pins with pinType:fixed (no transform-pin fighting iOS async scroll → vibration).
+ */
+html.is-touch-scroll,
+html.is-touch-scroll body {
+  height: 100%;
+  overflow: hidden;
+}
+
+html.is-touch-scroll .page-scroll {
+  height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: none;
+}
+
 html.lenis,
 html.lenis body {
   height: auto;

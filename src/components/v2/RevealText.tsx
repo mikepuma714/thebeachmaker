@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { touchScrollTriggerVars } from "@/lib/scroll-root";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,6 +48,7 @@ export function RevealText({
         trigger: el,
         start: "top 85%",
         once,
+        ...touchScrollTriggerVars(),
       },
     });
 

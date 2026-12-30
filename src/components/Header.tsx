@@ -59,22 +59,31 @@ export function Header() {
     if (!isHome) return;
     const onScroll = () => {
       const intro = document.getElementById("intro");
+      const scroller = document.getElementById("page-scroll");
+      const y = scroller && document.documentElement.classList.contains("is-touch-scroll")
+        ? scroller.scrollTop
+        : window.scrollY;
       if (!intro) {
-        setScrolledPast(window.scrollY > 40);
+        setScrolledPast(y > 40);
         return;
       }
       // Stay translucent over the pinned dark hero (suite pricing included).
       // Switch to solid linen only once we've nearly left #intro.
+      // Threshold only — never setState on continuous progress (avoids iOS vibration).
       const exitFlag = document.documentElement.dataset.heroExit === "1";
       const threshold = intro.offsetTop + intro.offsetHeight - window.innerHeight * 0.12;
-      setScrolledPast(exitFlag || window.scrollY > threshold);
+      const next = exitFlag || y > threshold;
+      setScrolledPast((prev) => (prev === next ? prev : next));
     };
     const frame = window.requestAnimationFrame(onScroll);
+    const scroller = document.getElementById("page-scroll");
     window.addEventListener("scroll", onScroll, { passive: true });
+    scroller?.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      scroller?.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
   }, [isHome]);

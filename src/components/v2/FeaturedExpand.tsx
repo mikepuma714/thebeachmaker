@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { touchScrollTriggerVars } from "@/lib/scroll-root";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -116,10 +117,12 @@ export function FeaturedExpand({
           start: "top top",
           end: desktop ? "+=130%" : "+=95%",
           pin: pin,
-          pinType: desktop ? "fixed" : "transform",
-          scrub: desktop ? 0.4 : 0.35,
+          // La Vida: fixed + scrub true on #page-scroll. Never lag scrub / window scroller.
+          scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          ...touchScrollTriggerVars(),
+          pinType: "fixed",
         },
       });
 
@@ -133,8 +136,9 @@ export function FeaturedExpand({
       tl.to(
         expand,
         {
-          width: () => window.innerWidth,
-          height: () => window.innerHeight,
+          // Use pin box (100svh), never live window.innerHeight (iOS URL-bar jitter).
+          width: () => pin.clientWidth || window.innerWidth,
+          height: () => pin.clientHeight || window.innerHeight,
           ease: "power1.inOut",
           duration: 0.55,
         },

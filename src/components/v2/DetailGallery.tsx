@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { RevealLine, RevealText } from "@/components/v2/RevealText";
+import { touchScrollTriggerVars } from "@/lib/scroll-root";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -65,9 +66,11 @@ export function DetailGallery() {
             start: "top top",
             end: () => `+=${travel() + 24}`,
             pin: pin,
-            scrub: 0.35,
+            scrub: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
+            ...touchScrollTriggerVars(),
+            pinType: "fixed",
           },
         },
       );

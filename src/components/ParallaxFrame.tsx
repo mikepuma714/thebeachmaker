@@ -35,6 +35,10 @@ export function ParallaxFrame({
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
 
+    // Skip counter-scroll parallax on touch — yPercent scrub fights iOS compositor.
+    const touchLike = window.matchMedia("(hover: none) and (pointer: coarse)");
+    if (touchLike.matches) return;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
         media,

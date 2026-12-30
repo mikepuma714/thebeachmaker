@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { exploreTier } from "@/lib/explore-tier";
 import type { TierId } from "@/lib/availability/types";
+import { touchScrollTriggerVars } from "@/lib/scroll-root";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -258,28 +259,75 @@ export function HeroCanvas() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const topScrimRef = useRef<HTMLDivElement>(null);
+  const bottomScrimRef = useRef<HTMLDivElement>(null);
+  const pricingRef = useRef<HTMLDivElement>(null);
+  const reasonsLayerRef = useRef<HTMLDivElement>(null);
+  const posterRef = useRef<HTMLImageElement>(null);
+  const suiteStillRef = useRef<HTMLImageElement>(null);
+  /** Continuous scroll progress — NEVER mirrored into React state (iOS vibration). */
+  const progressRef = useRef(0);
+  const introOverlayRef = useRef(0);
+  const introDoneRef = useRef(false);
+  const canvasPathRef = useRef(false);
+
   /** Desktop canvas frame-scrub path */
   const [canvasPath, setCanvasPath] = useState(false);
   const [framesReady, setFramesReady] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [mobileSuite, setMobileSuite] = useState(false);
 
   const [introPhase, setIntroPhase] = useState<IntroPhase>("typewriter");
   const [typewriterText, setTypewriterText] = useState("");
   const [introSkipped, setIntroSkipped] = useState(false);
   const [visibleReasonCount, setVisibleReasonCount] = useState(0);
-  const [introOverlay, setIntroOverlay] = useState(0);
 
   const reducedMotionRef = useRef(false);
   const introDone = introSkipped || introPhase === "done";
+  introDoneRef.current = introDone;
+  canvasPathRef.current = canvasPath;
+
+  /** Apply scroll-driven visuals via DOM only — no setState, no CSS transitions. */
+  const applyHeroProgress = useCallback((progress: number) => {
+    progressRef.current = progress;
+    const veil = overlayFromProgress(progress, introDoneRef.current, introOverlayRef.current);
+    const pricing = suitePricingOpacity(progress, canvasPathRef.current);
+    const suite = !canvasPathRef.current && progress > 0.42;
+
+    if (veilRef.current) {
+      veilRef.current.style.background = `rgba(29, 37, 45, ${veil})`;
+      veilRef.current.dataset.heroVeil = veil.toFixed(2);
+    }
+    if (topScrimRef.current) topScrimRef.current.style.opacity = String(pricing);
+    if (bottomScrimRef.current) bottomScrimRef.current.style.opacity = String(pricing);
+    if (pricingRef.current) {
+      pricingRef.current.style.opacity = String(pricing);
+      pricingRef.current.style.pointerEvents = pricing > 0.4 ? "auto" : "none";
+      pricingRef.current.setAttribute("aria-hidden", pricing < 0.05 ? "true" : "false");
+    }
+    if (posterRef.current) posterRef.current.style.opacity = suite ? "0" : "1";
+    if (suiteStillRef.current) suiteStillRef.current.style.opacity = suite ? "1" : "0";
+    if (reasonsLayerRef.current) {
+      const hide =
+        introDoneRef.current && (progress >= 0.06 || suite || pricing >= 0.05);
+      reasonsLayerRef.current.style.opacity = hide ? "0" : "1";
+      reasonsLayerRef.current.style.pointerEvents = hide ? "none" : "auto";
+      reasonsLayerRef.current.setAttribute("aria-hidden", hide ? "true" : "false");
+    }
+
+    document.documentElement.dataset.heroProgress = progress.toFixed(3);
+    if (progress > 0.92) document.documentElement.dataset.heroExit = "1";
+    else delete document.documentElement.dataset.heroExit;
+  }, []);
 
   const finishIntro = useCallback(() => {
     setIntroPhase("done");
     setIntroSkipped(true);
     setTypewriterText("Welcome to The Beachmaker");
     setVisibleReasonCount(3);
-    setIntroOverlay(OVERLAY_MAX);
-  }, []);
+    introOverlayRef.current = OVERLAY_MAX;
+    introDoneRef.current = true;
+    applyHeroProgress(progressRef.current);
+  }, [applyHeroProgress]);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -331,7 +379,10 @@ export function HeroCanvas() {
         v: OVERLAY_MAX,
         duration: 1.8,
         ease: "power2.out",
-        onUpdate: () => setIntroOverlay(overlayTween.v),
+        onUpdate: () => {
+          introOverlayRef.current = overlayTween.v;
+          applyHeroProgress(progressRef.current);
+        },
       });
 
       let i = 0;
@@ -363,7 +414,7 @@ export function HeroCanvas() {
       timers.push(window.setTimeout(() => setIntroPhase("scroll-cue"), 3600));
     }
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [introPhase]);
+  }, [introPhase, applyHeroProgress]);
 
   useEffect(() => {
     if (introPhase !== "reasons" || reducedMotionRef.current) return;
@@ -379,11 +430,14 @@ export function HeroCanvas() {
     if (introDone || introPhase !== "scroll-cue") return;
     // Passive only — never preventDefault (native iOS momentum)
     const onScrollIntent = () => finishIntro();
+    const scroller = document.getElementById("page-scroll");
     window.addEventListener("wheel", onScrollIntent, { passive: true });
     window.addEventListener("touchmove", onScrollIntent, { passive: true });
+    scroller?.addEventListener("scroll", onScrollIntent, { passive: true });
     return () => {
       window.removeEventListener("wheel", onScrollIntent);
       window.removeEventListener("touchmove", onScrollIntent);
+      scroller?.removeEventListener("scroll", onScrollIntent);
     };
   }, [introDone, introPhase, finishIntro]);
 
@@ -478,17 +532,15 @@ export function HeroCanvas() {
         start: "top top",
         end: "bottom bottom",
         pin: pin,
-        pinType: "fixed",
-        scrub: 0.55,
+        scrub: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        ...touchScrollTriggerVars(),
+        pinType: "fixed",
         onUpdate: (self) => {
           const p = self.progress;
           paint(cameraFromProgress(p));
-          setProgress(p);
-          document.documentElement.dataset.heroProgress = p.toFixed(3);
-          if (p >= 0.995) document.documentElement.dataset.heroExit = "1";
-          else delete document.documentElement.dataset.heroExit;
+          applyHeroProgress(p);
         },
       });
     }, section);
@@ -527,7 +579,7 @@ export function HeroCanvas() {
       ctx.revert();
       setFramesReady(false);
     };
-  }, [canvasPath, introDone]);
+  }, [canvasPath, introDone, applyHeroProgress]);
 
   /* Mobile/tablet: cinematic pin driven by native scroll (no Lenis, no touch hijack). */
   useEffect(() => {
@@ -544,29 +596,25 @@ export function HeroCanvas() {
         start: "top top",
         end: "bottom bottom",
         pin: pin,
-        // transform pin is friendlier with iOS address-bar + native momentum
-        pinType: "transform",
-        scrub: 0.45,
+        scrub: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        ...touchScrollTriggerVars(),
+        pinType: "fixed",
         onUpdate: (self) => {
-          const p = self.progress;
-          setProgress(p);
-          setMobileSuite(p > 0.42);
-          document.documentElement.dataset.heroProgress = p.toFixed(3);
-          if (p > 0.92) document.documentElement.dataset.heroExit = "1";
-          else delete document.documentElement.dataset.heroExit;
+          applyHeroProgress(self.progress);
         },
       });
     }, section);
 
+    applyHeroProgress(0);
     ScrollTrigger.refresh();
     return () => {
       ctx.revert();
       delete document.documentElement.dataset.heroProgress;
       delete document.documentElement.dataset.heroExit;
     };
-  }, [canvasPath, introDone]);
+  }, [canvasPath, introDone, applyHeroProgress]);
 
   function skipIntro() {
     finishIntro();
@@ -580,19 +628,22 @@ export function HeroCanvas() {
       const targetTop = section.offsetTop + section.offsetHeight + 8;
       const lenis = window.__beachmakerLenis;
       if (lenis) lenis.scrollTo(targetTop, { immediate: false });
-      else window.scrollTo({ top: targetTop, behavior: "smooth" });
+      else {
+        const scroller = document.getElementById("page-scroll");
+        if (scroller && document.documentElement.classList.contains("is-touch-scroll")) {
+          scroller.scrollTo({ top: targetTop, behavior: "smooth" });
+        } else {
+          window.scrollTo({ top: targetTop, behavior: "smooth" });
+        }
+      }
       document.getElementById("after-intro")?.focus({ preventScroll: true });
     }, 60);
   }
 
-  const veil = overlayFromProgress(progress, introDone, introOverlay);
   const showReasons =
     !introDone &&
     (introPhase === "reasons-lead" || introPhase === "reasons" || introPhase === "scroll-cue");
   const showWelcome = !introDone && (introPhase === "typewriter" || introPhase === "brands");
-  const pricingOpacity = suitePricingOpacity(progress, canvasPath);
-  const reasonsStillVisible =
-    !introDone || (introDone && progress < 0.06 && !mobileSuite && pricingOpacity < 0.05);
   const compactPricing = !canvasPath;
 
   return (
@@ -607,50 +658,63 @@ export function HeroCanvas() {
         ref={pinRef}
         className="hero-v2-pin relative overflow-x-clip overflow-y-hidden bg-bathysmal"
       >
+        {/* Dual stills — opacity toggled via DOM refs (never React setState / CSS transition). */}
         <Image
-          src={
-            !canvasPath && mobileSuite
-              ? "/images/suite-king-bedroom.webp"
-              : "/images/hero-poster.webp"
-          }
+          ref={posterRef}
+          src="/images/hero-poster.webp"
           alt="Golden-hour Gulf-side view of The Beachmaker at sunset"
           fill
           priority
           sizes="100vw"
-          className={`object-cover transition-opacity duration-500 ${
+          className={`object-cover object-[42%_35%] ${
             canvasPath && framesReady ? "opacity-0" : "opacity-100"
-          } ${!canvasPath && mobileSuite ? "object-[50%_45%]" : "object-[42%_35%]"}`}
+          }`}
         />
+        {!canvasPath ? (
+          <Image
+            ref={suiteStillRef}
+            src="/images/suite-king-bedroom.webp"
+            alt="King Residence bedroom"
+            fill
+            sizes="100vw"
+            className="object-cover object-[50%_45%] opacity-0"
+            aria-hidden
+          />
+        ) : null}
         {canvasPath ? (
           <canvas
             ref={canvasRef}
-            className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${framesReady ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-0 h-full w-full ${framesReady ? "opacity-100" : "opacity-0"}`}
             aria-hidden="true"
           />
         ) : null}
 
         <div
-          className="pointer-events-none absolute inset-0 z-[1] transition-opacity duration-300"
-          style={{ background: `rgba(29, 37, 45, ${veil})` }}
+          ref={veilRef}
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{ background: `rgba(29, 37, 45, ${OVERLAY_MAX})` }}
           aria-hidden
-          data-hero-veil={veil.toFixed(2)}
+          data-hero-veil
         />
 
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[28%] bg-gradient-to-b from-[#1D252D]/65 via-[#1D252D]/25 to-transparent transition-opacity duration-500"
-          style={{ opacity: pricingOpacity }}
+          ref={topScrimRef}
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[28%] bg-gradient-to-b from-[#1D252D]/65 via-[#1D252D]/25 to-transparent"
+          style={{ opacity: 0 }}
           aria-hidden
           data-hero-top-scrim
         />
 
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[55%] bg-gradient-to-t from-[#1D252D]/80 via-[#1D252D]/35 to-transparent transition-opacity duration-500"
-          style={{ opacity: pricingOpacity }}
+          ref={bottomScrimRef}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[55%] bg-gradient-to-t from-[#1D252D]/80 via-[#1D252D]/35 to-transparent"
+          style={{ opacity: 0 }}
           aria-hidden
         />
 
-        {reasonsStillVisible && (showWelcome || showReasons) ? (
+        {showWelcome || showReasons ? (
           <div
+            ref={reasonsLayerRef}
             className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 pt-24 pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-center text-ivory sm:px-8 md:pt-20"
             data-intro-phase={introPhase}
           >
@@ -741,16 +805,14 @@ export function HeroCanvas() {
 
         {/* Suite pricing — compact on mobile so all 3 cards fit inside 100svh sticky frame */}
         <div
+          ref={pricingRef}
           className={
             compactPricing
               ? "absolute inset-0 z-30 flex flex-col justify-end px-3 pb-[calc(4.25rem+env(safe-area-inset-bottom))] pt-[max(4.25rem,env(safe-area-inset-top)+3.5rem)]"
               : "absolute inset-0 z-30 flex flex-col justify-end px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[max(5.75rem,env(safe-area-inset-top)+4.75rem)] md:px-10 md:pb-10 md:pt-28 lg:px-12"
           }
-          style={{
-            opacity: pricingOpacity,
-            pointerEvents: pricingOpacity > 0.4 ? "auto" : "none",
-          }}
-          aria-hidden={pricingOpacity < 0.05}
+          style={{ opacity: 0, pointerEvents: "none" }}
+          aria-hidden
           data-suite-pricing
         >
           <h2
