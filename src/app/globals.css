@@ -5,8 +5,8 @@
   --color-linen-deep: #ece5d8;
   --color-parchment: #f2ece1;
   --color-parchment-deep: #eae3d5;
-  --color-bathysmal: #111820;
-  --color-bathysmal-mid: #19222b;
+  --color-bathysmal: #1d252d;
+  --color-bathysmal-mid: #263039;
   --color-ink: #141b22;
   --color-ink-soft: #2e3740;
   --color-goldsands: #cfaf87;
@@ -85,6 +85,41 @@ html.lenis.lenis-stopped {
   overflow: hidden;
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes markerPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0.7;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.55);
+    opacity: 0;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -94,19 +129,43 @@ body {
 }
 
 @media (max-width: 767px) {
-  /* Keep flowing text from sitting under the circular Concierge FAB. */
+  /* Full-bleed photo breaks must not inherit the text safe-area inset.
+     [data-v3-gutter] elements keep their own symmetric horizontal padding. */
   main,
   #after-intro,
-  section,
-  article {
-    padding-right: 0.25rem;
+  article:not([data-v3-gutter]),
+  section:not([data-photo-break], [data-v3-gutter]) {
+    padding-right: 0;
   }
 
+  /* Keep headings, cards, and guide copy clear of the circular Concierge FAB. */
+  h1,
+  h2,
+  h3,
+  [data-v3-heading] {
+    padding-right: 4rem;
+  }
+
+  #price .grid,
+  [data-v3-guides] ul {
+    padding-right: 4.25rem;
+  }
+
+  #price .grid > *,
+  [data-v3-guides] li > a,
   [data-buyer-guides] li > a,
   [data-amenity-mode="stack"] li,
   #founders .grid > div,
-  #interactive table td:last-child {
-    padding-right: 3.25rem;
+  #interactive table td:last-child,
+  [data-v3-faq] button,
+  [data-v3-faq] [role="region"] {
+    padding-right: 1.25rem;
+  }
+
+  /* Avoid a horizontal linen gutter from parallax / full-bleed media. */
+  html,
+  body {
+    overflow-x: hidden;
   }
 }
 
@@ -289,6 +348,12 @@ body {
 .parallax-media {
   will-change: transform;
   transform: translate3d(0, 0, 0) scale(1.12);
+}
+
+@media (max-width: 767px) {
+  .parallax-image-mobile {
+    object-position: var(--parallax-object-mobile) !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -212,7 +212,7 @@ export function ConciergeChat() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-[70] flex h-12 w-12 items-center justify-center rounded-full border border-[#94795D] bg-[#1D252D] text-[#E7E0D0] shadow-none md:bottom-8 md:right-8 md:h-auto md:w-auto md:rounded-none md:px-4 md:py-3 md:text-[11px] md:uppercase md:tracking-[0.18em]"
+        className="fixed bottom-[max(var(--concierge-bottom,1rem),env(safe-area-inset-bottom))] right-3 z-[70] flex h-12 w-12 items-center justify-center rounded-full border border-[#94795D] bg-[#1D252D] text-[#E7E0D0] shadow-none md:bottom-8 md:right-8 md:h-auto md:w-auto md:rounded-none md:px-4 md:py-3 md:text-[11px] md:uppercase md:tracking-[0.18em]"
         data-concierge-open
         aria-label="Open Beachmaker Concierge"
       >
