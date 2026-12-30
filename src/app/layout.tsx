@@ -31,7 +31,7 @@ const ridleyStandIn = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "The Beachmaker, Autograph Collection Residences | Madeira Beach",
+    default: "The Beachmaker, Marriott Branded Residences | Madeira Beach",
     template: "%s | The Beachmaker",
   },
   description: ENTITY_DEFINITION,
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "The Beachmaker, Autograph Collection Residences",
+    title: "The Beachmaker, Marriott Branded Residences",
     description:
       "161 Resort Residences with 90 personal-use days and expertly managed, effortless ownership, plus 10 Private Penthouse Residences in Madeira Beach — one mile from John's Pass.",
     url: "/",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Beachmaker, Autograph Collection Residences",
+    title: "The Beachmaker, Marriott Branded Residences",
     description:
       "161 Resort Residences and 10 Private Penthouse Residences in Madeira Beach, Florida.",
     images: ["/images/exterior-gulf-side-sunset-hero.webp"],

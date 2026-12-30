@@ -1,4 +1,4 @@
-export const SITE_NAME = "The Beachmaker, Autograph Collection Residences";
+export const SITE_NAME = "The Beachmaker, Marriott Branded Residences";
 export const SITE_SHORT = "The Beachmaker";
 export const TAGLINE = "The glamour of your everyday";
 export const BRAND_ESSENCE = "Laid back luxury.";
@@ -9,13 +9,13 @@ export function siteUrl() {
 }
 
 export const NAV = [
-  { href: "/#ownership", label: "Ownership" },
-  { href: "/#price", label: "Pricing" },
   { href: "/#available", label: "Available" },
-  { href: "/#residences", label: "Residences" },
+  { href: "/#how-to-buy", label: "How to buy" },
+  { href: "/#ownership", label: "Ownership" },
   { href: "/#penthouses", label: "Penthouses" },
   { href: "/#amenities", label: "Amenities" },
-  { href: "/#area", label: "Area" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/#guides", label: "Guides" },
   { href: "/insights", label: "Insights" },
 ] as const;
 
@@ -28,7 +28,7 @@ export const INTERESTS = [
 export type Interest = (typeof INTERESTS)[number];
 
 export const ENTITY_DEFINITION =
-  "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration — expertly managed, effortless ownership outside those stays; plus 10 Private Penthouse Residences (Units 801–810) with deeded title, unlimited personal use / full-time living permitted, and 30-day rental eligibility, sharing full resort amenity access.";
+  "The Beachmaker, Marriott Branded Residences is a preconstruction condominium in Madeira Beach, Florida, approximately one mile from John's Pass. The offering includes 161 Resort Residences on floors 4–7, each with recorded title and up to 90 days of owner personal use per year under the declaration — expertly managed, effortless ownership outside those stays; plus 10 Private Penthouse Residences (Units 801–810) with deeded title, unlimited personal use / full-time living permitted, and 30-day rental eligibility, sharing full resort amenity access.";
 
 /** Occupancy-driver callouts — replaces the old numeric STAT_STRIP. No invented figures. */
 export const STAT_STRIP = [

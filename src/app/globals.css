@@ -85,6 +85,26 @@ html.lenis.lenis-stopped {
   overflow: hidden;
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -142,7 +162,14 @@ body {
   height: 100dvh;
 }
 
-/* Pin/scrub distance is desktop-only — mobile/tablet stay a single static viewport. */
+/* Mobile/tablet: short exterior → suite pricing journey after the timed intro. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .hero-v2-stage.hero-v2-stage--mobile-journey {
+    height: 220vh;
+  }
+}
+
+/* Pin/scrub distance is desktop-only for the frame-scrub path. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .intro-stage {
     height: 400vh;
@@ -150,12 +177,12 @@ body {
 
   /*
    * Pin distance = height - 100vh.
-   * ~900vh stage ⇒ ~800vh pin so a 100px wheel tick advances only a few
-   * frames (La Vida–style). progress=1 lands as the next section arrives —
-   * suite frame holds full-bleed through unpin (no blank linen void).
+   * Tightened vs the old 900vh so suite pricing settles and the next scroll
+   * exits into #available — no multi-flick frozen hold on the last frame.
    */
   .hero-v2-stage {
-    height: 900vh;
+    /* Pin ≈ 380vh — suite pricing settles near the end so the next scroll exits to #available. */
+    height: 480vh;
   }
 
   .featured-expand-stage {

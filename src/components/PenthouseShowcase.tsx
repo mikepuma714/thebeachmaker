@@ -1,16 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { BuildingPlanLightbox } from "@/components/availability/BuildingPlanLightbox";
 import { Lightbox, type LightboxImage } from "@/components/Lightbox";
 import { PENTHOUSE_HIGHLIGHTS, PENTHOUSE_UNITS, SCHEMES } from "@/lib/site";
+import type { PublicUnit } from "@/lib/availability/types";
 
-export function PenthouseShowcase() {
+type Props = {
+  penthouseUnits?: PublicUnit[];
+  projectionUrls?: { suites: string; kingQueen: string };
+};
+
+export function PenthouseShowcase({ penthouseUnits = [], projectionUrls }: Props) {
   const [schemeId, setSchemeId] = useState<(typeof SCHEMES)[number]["id"]>("A");
   const [roomId, setRoomId] = useState<string>("living-room");
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null);
+  const [planUnit, setPlanUnit] = useState<PublicUnit | null>(null);
   const scheme = SCHEMES.find((item) => item.id === schemeId) ?? SCHEMES[0];
   const room = scheme.rooms.find((item) => item.id === roomId) ?? scheme.rooms[0];
+
+  const activeByUnit = useMemo(() => {
+    const map = new Map<string, PublicUnit>();
+    for (const unit of penthouseUnits) map.set(unit.unit, unit);
+    return map;
+  }, [penthouseUnits]);
 
   return (
     <div>
@@ -86,22 +100,53 @@ export function PenthouseShowcase() {
           <h3 className="mt-2 font-serif text-3xl text-ink">Private Penthouse Residences</h3>
           <p className="mt-3 text-sm leading-7 text-ink-soft">
             Square footages below are taken from the penthouse unit diagram and confirmed by PEACE Architecture,
-            Architect of Record. Dimensions are approximate.
+            Architect of Record. Dimensions are approximate. Active Residences open the building-plan lightbox.
           </p>
           <table className="mt-6 w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-ink/20 text-left text-[11px] uppercase tracking-[0.16em] text-ink-soft">
                 <th className="py-3 font-medium">Unit</th>
                 <th className="py-3 font-medium">Interior SF</th>
+                <th className="py-3 font-medium">Plan</th>
               </tr>
             </thead>
             <tbody>
-              {PENTHOUSE_UNITS.map((unit) => (
-                <tr key={unit.unit} className="border-b border-ink/10">
-                  <td className="py-3 text-ink">Unit {unit.unit}</td>
-                  <td className="py-3 text-ink-soft">{unit.sf} SF</td>
-                </tr>
-              ))}
+              {PENTHOUSE_UNITS.map((unit) => {
+                const active = activeByUnit.get(unit.unit);
+                return (
+                  <tr key={unit.unit} className="border-b border-ink/10">
+                    <td className="py-3 text-ink">
+                      {active && projectionUrls ? (
+                        <button
+                          type="button"
+                          onClick={() => setPlanUnit(active)}
+                          className="text-left font-medium underline-offset-4 hover:underline"
+                          data-penthouse-unit={unit.unit}
+                        >
+                          Unit {unit.unit}
+                        </button>
+                      ) : (
+                        <>Unit {unit.unit}</>
+                      )}
+                    </td>
+                    <td className="py-3 text-ink-soft">{unit.sf} SF</td>
+                    <td className="py-3">
+                      {active && projectionUrls ? (
+                        <button
+                          type="button"
+                          onClick={() => setPlanUnit(active)}
+                          className="min-h-9 border border-ink/25 px-3 text-[10px] uppercase tracking-[0.14em] hover:bg-ink hover:text-ivory"
+                          data-penthouse-plan={unit.unit}
+                        >
+                          See On Building Plan
+                        </button>
+                      ) : (
+                        <span className="text-[11px] uppercase tracking-[0.12em] text-ink-soft/70">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -118,17 +163,27 @@ export function PenthouseShowcase() {
             })
           }
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/penthouse-unit-type-diagram.png"
-            alt="Private Penthouse Residence diagram for Units 801 through 810 at The Beachmaker"
-            width={2560}
-            height={1440}
-            className="floorplan-blend h-auto w-full"
-          />
+          <span className="relative block aspect-[16/10] w-full overflow-hidden">
+            <Image
+              src="/images/penthouse-unit-type-diagram.png"
+              alt="Private Penthouse Residence diagram for Units 801 through 810"
+              fill
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="object-contain mix-blend-multiply"
+            />
+          </span>
         </button>
       </div>
-      <Lightbox image={lightbox} onClose={() => setLightbox(null)} />
+
+      {lightbox ? <Lightbox image={lightbox} onClose={() => setLightbox(null)} /> : null}
+      {planUnit && projectionUrls ? (
+        <BuildingPlanLightbox
+          unit={planUnit}
+          floorplanSrc="/images/penthouse-unit-type-diagram.png"
+          projectionUrls={projectionUrls}
+          onClose={() => setPlanUnit(null)}
+        />
+      ) : null}
     </div>
   );
 }

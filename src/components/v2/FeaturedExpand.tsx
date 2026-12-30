@@ -53,8 +53,8 @@ const GAP = 18;
 
 export function FeaturedExpand({
   shots = DEFAULT_SHOTS,
-  left = "Explore",
-  right = "the coast",
+  left = "Oh, and it's",
+  right = "pretty.",
 }: FeaturedExpandProps) {
   const stageRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);

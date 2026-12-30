@@ -4,7 +4,7 @@ export const OG_IMAGE = {
   url: "/images/exterior-gulf-side-sunset-hero.webp",
   width: 1200,
   height: 630,
-  alt: "The Beachmaker Autograph Collection Residences on the Gulf in Madeira Beach, Florida",
+  alt: "The Beachmaker Marriott Branded Residences on the Gulf in Madeira Beach, Florida",
 } as const;
 
 export type FaqItem = { question: string; answer: string };
@@ -73,7 +73,7 @@ export function homepageGraphJsonLd(faqs: readonly FaqItem[]) {
         url: base,
         logo: absoluteUrl("/images/brand/logo-full-dark.png"),
         description:
-          "Preconstruction Autograph Collection Residences in Madeira Beach, Florida — 161 Resort Residences and 10 Private Penthouse Residences.",
+          "Preconstruction Marriott Branded Residences in Madeira Beach, Florida — 161 Resort Residences and 10 Private Penthouse Residences.",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Madeira Beach",

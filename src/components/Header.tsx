@@ -10,21 +10,17 @@ import { TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 import { NAV } from "@/lib/site";
 
 const MENU_PREVIEWS: Record<string, { src: string; alt: string }> = {
-  "/#ownership": {
-    src: "/images/exterior-front-arrival.webp",
-    alt: "Arrival at The Beachmaker",
-  },
-  "/#price": {
-    src: "/images/suite-king-living-area.webp",
-    alt: "Residence pricing tiers",
-  },
   "/#available": {
     src: "/images/floorplans/floorplan-king-suite-a.webp",
     alt: "Available Residences floor plan",
   },
-  "/#residences": {
+  "/#how-to-buy": {
     src: "/images/suite-king-living-area.webp",
-    alt: "Resort Residence living area",
+    alt: "How buying works",
+  },
+  "/#ownership": {
+    src: "/images/exterior-front-arrival.webp",
+    alt: "Arrival at The Beachmaker",
   },
   "/#penthouses": {
     src: "/images/suite-king-bedroom.webp",
@@ -34,9 +30,13 @@ const MENU_PREVIEWS: Record<string, { src: string; alt: string }> = {
     src: "/images/exterior-gulf-side-pool-deck.webp",
     alt: "Pool amenities",
   },
-  "/#area": {
-    src: "/images/beach-sunset.webp",
-    alt: "Madeira Beach sunset",
+  "/#faq": {
+    src: "/images/exterior-gulf-side-sunset-hero.webp",
+    alt: "Buyer FAQ",
+  },
+  "/#guides": {
+    src: "/images/beach-dune-path.webp",
+    alt: "Buyer guides",
   },
   "/insights": {
     src: "/images/exterior-gulf-side-sunset-hero.webp",

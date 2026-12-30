@@ -29,6 +29,15 @@ const SHOTS: Shot[] = [
   },
 ];
 
+const DEMAND_DRIVERS = [
+  "Event venues filled with top events and weddings",
+  "Millions of annual area visitors",
+  "World-class shopping and dining at and around the resort",
+  "Steps from award-winning Madeira Beach",
+  "Two resort pools",
+  "Only 161 hotel residences — designed to stay busy so residences stay booked",
+] as const;
+
 export function DetailGallery() {
   const stageRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -75,13 +84,16 @@ export function DetailGallery() {
     >
       <div className="lg:hidden px-5 py-16 md:px-8">
         <RevealText as="h2" className="font-serif text-4xl leading-tight">
-          <RevealLine>Details that</RevealLine>
-          <RevealLine className="italic text-ivory/90">hold the light</RevealLine>
+          <RevealLine>Demand, driven</RevealLine>
+          <RevealLine className="italic text-ivory/90">by design.</RevealLine>
         </RevealText>
-        <p className="mt-5 max-w-md text-base leading-7 text-ivory/85">
-          Pool decks, lobbies, and Residences — the textures of Beachmaker living in Madeira
-          Beach.
-        </p>
+        <ul className="mt-6 max-w-md space-y-3 text-base leading-7 text-ivory/85">
+          {DEMAND_DRIVERS.map((item) => (
+            <li key={item} className="border-t border-white/15 pt-3 first:border-t-0 first:pt-0">
+              {item}
+            </li>
+          ))}
+        </ul>
         <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
           {SHOTS.map((shot) => (
             <figure
@@ -99,12 +111,16 @@ export function DetailGallery() {
         <div className="absolute left-0 top-0 z-20 flex h-full w-[min(38vw,420px)] items-center bg-bathysmal/95 px-10">
           <div className="max-w-md">
             <RevealText as="h2" className="font-serif text-5xl leading-tight">
-              <RevealLine>Details that</RevealLine>
-              <RevealLine className="italic text-ivory/90">hold the light</RevealLine>
+              <RevealLine>Demand, driven</RevealLine>
+              <RevealLine className="italic text-ivory/90">by design.</RevealLine>
             </RevealText>
-            <p className="mt-5 text-base leading-7 text-ivory/85">
-              Pool decks, lobbies, and Residences — textures of Beachmaker living.
-            </p>
+            <ul className="mt-6 space-y-3 text-sm leading-6 text-ivory/85">
+              {DEMAND_DRIVERS.map((item) => (
+                <li key={item} className="border-t border-white/15 pt-3 first:border-t-0 first:pt-0">
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

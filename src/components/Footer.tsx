@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { InquireButton } from "@/components/InquireButton";
+import { LeadOptInNotice } from "@/components/LeadOptInNotice";
 import { EXPLORE_LINKS } from "@/lib/seo";
-import { NAV, SITE_NAME } from "@/lib/site";
+import { TEXT_INSTANT_SMS_HREF, TEXT_PHONE_DISPLAY } from "@/lib/site-contact";
+import { NAV, SITE_SHORT } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -31,10 +33,16 @@ export function Footer() {
           <InquireButton className="cta-gold inline-flex px-6 py-3 text-xs uppercase tracking-[0.2em]">
             Inquire
           </InquireButton>
-          <p className="text-sm text-ivory/80">{SITE_NAME} · Madeira Beach, Florida</p>
+          <a
+            href={TEXT_INSTANT_SMS_HREF}
+            className="inline-flex min-h-11 items-center border border-ivory/40 px-5 text-xs uppercase tracking-[0.18em] text-ivory/90 hover:bg-white/10"
+          >
+            Text With Us · {TEXT_PHONE_DISPLAY}
+          </a>
+          <p className="text-sm text-ivory/80">{SITE_SHORT} · Madeira Beach, Florida</p>
         </div>
 
-        <div className="mt-14 grid gap-10 border-t border-white/15 pt-10 md:grid-cols-2">
+        <div className="mt-14 grid gap-10 border-t border-white/15 pt-10 md:grid-cols-3">
           <div>
             <p className="text-[11px] uppercase tracking-[0.2em] text-ivory/70">Site</p>
             <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -49,15 +57,36 @@ export function Footer() {
             </div>
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-ivory/70">Ownership Guides</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-ivory/70">Guides</p>
             <div className="mt-4 grid grid-cols-1 gap-3 text-sm">
               {EXPLORE_LINKS.map((item) => (
                 <Link key={item.href} href={item.href} className="text-ivory/85 hover:text-white">
                   {item.label}
                 </Link>
               ))}
+              <Link href="/insights" className="text-ivory/85 hover:text-white">
+                All guides
+              </Link>
             </div>
           </div>
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-ivory/70">Area</p>
+            <div className="mt-4 grid grid-cols-1 gap-3 text-sm">
+              <Link href="/area" className="text-ivory/85 hover:text-white">
+                Madeira Beach &amp; John&apos;s Pass
+              </Link>
+              <Link href="/madeira-beach-short-term-rentals" className="text-ivory/85 hover:text-white">
+                Madeira Beach &amp; STRs
+              </Link>
+              <Link href="/#guides" className="text-ivory/85 hover:text-white">
+                Buyer guides
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 max-w-2xl">
+          <LeadOptInNotice className="text-ivory/65" />
         </div>
       </div>
 

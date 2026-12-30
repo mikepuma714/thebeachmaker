@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { BuildingPlanLightbox } from "@/components/availability/BuildingPlanLightbox";
 import { SectionHeading } from "@/components/SectionHeading";
+import { EXPLORE_TIER_EVENT, type ExploreTierDetail } from "@/lib/explore-tier";
 import type {
   PublicUnit,
   RoomTypeId,
@@ -24,10 +25,6 @@ type Props = {
 
 const TIER_ORDER: TierId[] = ["standard", "premium", "penthouse"];
 
-function scrollToAvailable() {
-  document.getElementById("available")?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
 function tierLabel(tier: TierSummary | undefined): string {
   return tier?.title ?? "Residences";
 }
@@ -43,6 +40,17 @@ export function AvailabilityExplorer({
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState<RoomTypeId | null>(null);
   const [unitSort, setUnitSort] = useState<UnitSort>("floor");
   const [lightboxUnit, setLightboxUnit] = useState<PublicUnit | null>(null);
+
+  useEffect(() => {
+    const onExplore = (event: Event) => {
+      const detail = (event as CustomEvent<ExploreTierDetail>).detail;
+      if (!detail?.tierId) return;
+      setSelectedTierId(detail.tierId);
+      setSelectedRoomTypeId(null);
+    };
+    window.addEventListener(EXPLORE_TIER_EVENT, onExplore);
+    return () => window.removeEventListener(EXPLORE_TIER_EVENT, onExplore);
+  }, []);
 
   const tierById = useMemo(() => {
     const map = new Map<TierId, TierSummary>();
@@ -91,12 +99,6 @@ export function AvailabilityExplorer({
     return sorted;
   }, [units, activeRoomTypeId, unitSort]);
 
-  const exploreTier = (tierId: TierId) => {
-    setSelectedTierId(tierId);
-    setSelectedRoomTypeId(null);
-    window.setTimeout(() => scrollToAvailable(), 60);
-  };
-
   const switchTier = (tierId: TierId) => {
     setSelectedTierId(tierId);
     setSelectedRoomTypeId(null);
@@ -104,51 +106,6 @@ export function AvailabilityExplorer({
 
   return (
     <>
-      <section id="price" className="scroll-mt-24 bg-bathysmal text-ivory">
-        <div className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
-          <SectionHeading
-            tone="dark"
-            eyebrow="Pricing"
-            title="Clear tiers."
-            italic="Then explore what's available."
-            body="Three Residence collections — choose a tier, then review live available units, floor plans, and building placement below."
-          />
-
-          <div className="mt-12 grid gap-5 md:grid-cols-3 md:gap-6" data-pricing-cards>
-            {TIER_ORDER.map((id) => {
-              const tier = tierById.get(id);
-              if (!tier) return null;
-              return (
-                <article
-                  key={tier.id}
-                  className="flex min-h-[16rem] flex-col border border-white/20 bg-bathysmal-mid/40 p-6 md:min-h-[18rem] md:p-8"
-                  data-pricing-card={tier.id}
-                >
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-ivory/65">
-                    {tier.priceNote}
-                  </p>
-                  <p className="mt-5 font-serif text-3xl tabular-nums text-ivory md:text-4xl">
-                    {tier.priceLabel}
-                  </p>
-                  <h3 className="mt-4 font-serif text-xl leading-snug text-ivory md:text-2xl">
-                    {tier.title}
-                  </h3>
-                  <div className="mt-auto pt-8">
-                    <button
-                      type="button"
-                      onClick={() => exploreTier(tier.id)}
-                      className="cta-gold inline-flex min-h-11 w-full items-center justify-center px-5 py-3 text-xs uppercase tracking-[0.16em]"
-                    >
-                      Explore What&apos;s Available
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       <section id="available" className="scroll-mt-24 bg-linen px-5 py-16 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
