@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { AmenityWipe } from "@/components/AmenityWipe";
+import { AvailabilityExplorer } from "@/components/availability/AvailabilityExplorer";
 import { BuyerGuides } from "@/components/BuyerGuides";
 import { FaqList } from "@/components/FaqList";
 import { InquireButton } from "@/components/InquireButton";
 import { InquiryForm } from "@/components/InquiryForm";
-import { InteractiveExplorer } from "@/components/InteractiveExplorer";
 import { JsonLd } from "@/components/JsonLd";
 import { PenthouseShowcase } from "@/components/PenthouseShowcase";
 import { ResidencesExplorer } from "@/components/ResidencesExplorer";
@@ -14,6 +16,12 @@ import { FeaturedExpand } from "@/components/v2/FeaturedExpand";
 import { HeroCanvas } from "@/components/v2/HeroCanvas";
 import { RevealLine, RevealText } from "@/components/v2/RevealText";
 import { ProcessShoreline } from "@/components/v2/SandJourney";
+import {
+  getProjectionDownloadUrls,
+  getPublicUnits,
+  getRoomTypeSummaries,
+  getTierSummaries,
+} from "@/lib/availability/inventory";
 import { homepageGraphJsonLd } from "@/lib/seo";
 import {
   DISCLOSURE,
@@ -203,19 +211,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="interactive" className="scroll-mt-24 bg-linen px-5 py-16 md:px-8 md:py-20">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeading
-            eyebrow="Interactive Building Explorer"
-            title="Walk the elevations"
-            italic="Gulf-side and street-front"
-            body="Explore both building elevations and an at-a-glance summary of Residences, Private Penthouse Residences, and resort amenities."
-          />
-          <div className="mt-12">
-            <InteractiveExplorer />
-          </div>
-        </div>
-      </section>
+      <Suspense
+        fallback={
+          <section className="bg-bathysmal px-5 py-24 text-ivory md:px-8">
+            <div className="mx-auto max-w-7xl">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-ivory/70">Pricing</p>
+              <p className="mt-4 font-serif text-3xl">Loading availability…</p>
+            </div>
+          </section>
+        }
+      >
+        <HomeAvailability />
+      </Suspense>
 
       <section id="residences" className="scroll-mt-24 bg-linen px-5 py-16 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
@@ -342,5 +349,22 @@ export default function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+async function HomeAvailability() {
+  await connection();
+  const units = getPublicUnits();
+  const roomTypes = getRoomTypeSummaries(units);
+  const tiers = getTierSummaries(units);
+  const projectionUrls = getProjectionDownloadUrls();
+
+  return (
+    <AvailabilityExplorer
+      units={units}
+      roomTypes={roomTypes}
+      tiers={tiers}
+      projectionUrls={projectionUrls}
+    />
   );
 }

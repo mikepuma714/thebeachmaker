@@ -10,9 +10,10 @@ export function siteUrl() {
 
 export const NAV = [
   { href: "/#ownership", label: "Ownership" },
+  { href: "/#price", label: "Pricing" },
+  { href: "/#available", label: "Available" },
   { href: "/#residences", label: "Residences" },
   { href: "/#penthouses", label: "Penthouses" },
-  { href: "/#floor-plans", label: "Floor Plans" },
   { href: "/#amenities", label: "Amenities" },
   { href: "/#area", label: "Area" },
   { href: "/insights", label: "Insights" },
@@ -880,22 +881,6 @@ export const RESIDENCE_SUMMARY = {
     "Archibald Memorial Park",
     "Expertly managed resort services",
     "Marriott Bonvoy participation",
-  ],
-  interactive: [
-    {
-      id: "63028",
-      aspect: "1461 / 1080",
-      label: "Gulf-Side & Pool Elevation",
-      detail:
-        "79 residences on floors 4–7 plus 10 amenities — interactive Gulf-front and pool elevation with Private Penthouse Residences above.",
-    },
-    {
-      id: "63019",
-      aspect: "1448 / 1080",
-      label: "Street-Front Elevation",
-      detail:
-        "82 residences on floors 4–7 plus 8 amenities — interactive street-front elevation at Madeira Beach Town Center.",
-    },
   ],
 } as const;
 
