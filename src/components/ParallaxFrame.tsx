@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -15,6 +15,7 @@ export function ParallaxFrame({
   sizes = "100vw",
   intensity = 8,
   objectPosition = "50% 50%",
+  objectPositionMobile,
   children,
 }: {
   src: string;
@@ -24,7 +25,9 @@ export function ParallaxFrame({
   sizes?: string;
   intensity?: number;
   objectPosition?: string;
-  children?: React.ReactNode;
+  /** Used below the `md` breakpoint when a wide frame would otherwise crop the subject. */
+  objectPositionMobile?: string;
+  children?: ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
@@ -67,8 +70,14 @@ export function ParallaxFrame({
           fill
           priority={priority}
           sizes={sizes}
-          className="object-cover"
-          style={{ objectPosition, backgroundRepeat: "no-repeat" }}
+          className={objectPositionMobile ? "object-cover parallax-image-mobile" : "object-cover"}
+          style={{
+            objectPosition,
+            backgroundRepeat: "no-repeat",
+            ...(objectPositionMobile
+              ? ({ "--parallax-object-mobile": objectPositionMobile } as CSSProperties)
+              : {}),
+          }}
         />
       </div>
       {children}

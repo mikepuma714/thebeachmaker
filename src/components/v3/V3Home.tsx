@@ -442,8 +442,9 @@ export function V3Home({
 
       <div className={introDone ? "pb-24 md:pb-0" : "invisible h-0 overflow-hidden"}>
         <V3PhotoBreak
-          src="/images/v3/photo-break-pool-sunset.webp"
-          objectPosition="42% 48%"
+          src="/images/v3/photo-break-pool-gulf-sunset.webp"
+          objectPosition="46% 55%"
+          objectPositionMobile="5% 30%"
           className="mt-0"
         />
 

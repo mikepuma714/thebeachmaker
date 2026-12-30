@@ -20,7 +20,7 @@ export function V3Faq({ projectionUrls }: V3FaqProps) {
       <div className="mx-auto max-w-3xl">
         <h2 className="font-serif text-3xl text-ink md:text-4xl">Questions, answered</h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft">
-          Plain answers from the Beachmaker FAQ — pricing and projections are confirmed with sales.
+          Plain answers to the questions buyers ask most.
         </p>
 
         <div className="mt-10 divide-y divide-ink/12 border-y border-ink/12">

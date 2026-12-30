@@ -6,6 +6,7 @@ type V3PhotoBreakProps = {
   src: string;
   /** Decorative only — never render captions or labels on the image. */
   objectPosition?: string;
+  objectPositionMobile?: string;
   intensity?: number;
   className?: string;
 };
@@ -13,6 +14,7 @@ type V3PhotoBreakProps = {
 export function V3PhotoBreak({
   src,
   objectPosition = "50% 45%",
+  objectPositionMobile,
   intensity = 6,
   className = "",
 }: V3PhotoBreakProps) {
@@ -27,6 +29,7 @@ export function V3PhotoBreak({
         alt=""
         intensity={intensity}
         objectPosition={objectPosition}
+        objectPositionMobile={objectPositionMobile}
         sizes="100vw"
         className="absolute inset-0 h-full w-full"
       />

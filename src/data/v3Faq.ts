@@ -10,7 +10,7 @@ export const V3_HOME_FAQS: readonly FaqItem[] = [
   {
     question: "How is this different from a timeshare?",
     answer:
-      "The Beachmaker is recorded fee-simple condominium real estate in Florida—not a timeshare or points club. Each buyer receives a deed to a specific Residence, with association assessments and hotel program terms defined in the Florida offering documents.",
+      "The Beachmaker is recorded deeded condominium real estate in Florida—not a timeshare or points club. Each buyer receives a deed to a specific Residence, with association assessments and hotel program terms defined in the Florida offering documents.",
   },
   {
     question: "How much personal use do I get?",
@@ -35,7 +35,7 @@ export const V3_HOME_FAQS: readonly FaqItem[] = [
   {
     question: "Where is it?",
     answer:
-      "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, about one mile from John's Pass. The offering includes one hundred sixty-one fee-simple Resort Residences and ten Private Penthouse Residences.",
+      "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, about one mile from John's Pass. The offering includes one hundred sixty-one Resort Residences and ten Private Penthouse Residences.",
   },
   {
     question: "Does ownership include Marriott Bonvoy benefits?",
