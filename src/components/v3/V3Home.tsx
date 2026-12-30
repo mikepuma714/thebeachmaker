@@ -38,6 +38,12 @@ const TIER_LIST_PRICES: Record<Exclude<V3TierId, "penthouse">, number> = {
   premium: 1_898_593,
 };
 
+const TIER_SWITCHER_LABELS: Record<V3TierId, string> = {
+  standard: "$837,583 Suites",
+  premium: "$1,898,593 Premium Suites",
+  penthouse: "Private Penthouses",
+};
+
 const GALLERY_IMAGES = [
   "/images/exterior-gulf-side-pool-deck.webp",
   "/images/exterior-street-front.webp",
@@ -113,7 +119,6 @@ export function V3Home({
   );
   const [selectedUnit, setSelectedUnit] = useState<V3PublicUnit | null>(null);
   const [lightboxUnit, setLightboxUnit] = useState<V3PublicUnit | null>(null);
-  const [showUnitsList, setShowUnitsList] = useState(false);
   const [showAllUnits, setShowAllUnits] = useState(false);
   const [unitSort, setUnitSort] = useState<UnitSort>("floor");
   const [visibleReasonCount, setVisibleReasonCount] = useState(reducedMotion ? 3 : 0);
@@ -208,6 +213,7 @@ export function V3Home({
       : tierRoomTypes[0]?.id ?? null;
 
   const activeRoomType = tierRoomTypes.find((r) => r.id === activeRoomTypeId) ?? null;
+  const activeTier = tiers.find((t) => t.id === selectedTierId) ?? null;
 
   const unitsForRoom = useMemo(() => {
     if (!activeRoomTypeId) return [];
@@ -244,20 +250,22 @@ export function V3Home({
     [disclosure],
   );
 
-  const handleTierSelect = (tierId: V3TierId) => {
+  const selectTier = (tierId: V3TierId) => {
     setSelectedTierId(tierId);
     setSelectedRoomTypeId(null);
-    setShowUnitsList(false);
     setShowAllUnits(false);
+    setSelectedUnit(null);
+  };
+
+  const exploreTier = (tierId: V3TierId) => {
+    selectTier(tierId);
     window.setTimeout(() => scrollToId("available"), 80);
   };
 
-  const handleShowRooms = () => {
-    setShowUnitsList(true);
+  const selectRoomType = (roomTypeId: V3RoomTypeSummary["id"]) => {
+    setSelectedRoomTypeId(roomTypeId);
     setShowAllUnits(false);
-    window.setTimeout(() => {
-      unitsListRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
+    setSelectedUnit(null);
   };
 
   const openUnitPlan = (u: V3PublicUnit) => {
@@ -458,17 +466,12 @@ export function V3Home({
             <h2 className="max-w-2xl font-serif text-3xl leading-snug md:text-4xl" data-v3-heading>
               The reasons to buy are simple. So is the pricing.
             </h2>
-            <div className="mt-12 grid gap-4 md:grid-cols-3 md:gap-6">
+            <div className="mt-12 grid gap-4 md:grid-cols-3 md:gap-6" data-pricing-cards>
               {tiers.map((tier) => (
-                <button
+                <article
                   key={tier.id}
-                  type="button"
-                  onClick={() => handleTierSelect(tier.id)}
-                  className={`group min-h-[11rem] border p-6 text-left transition-colors md:min-h-[12rem] md:p-8 ${
-                    selectedTierId === tier.id
-                      ? "border-ivory bg-bathysmal-mid"
-                      : "border-white/20 bg-transparent hover:border-white/40"
-                  }`}
+                  className="flex min-h-[11rem] flex-col border border-white/20 bg-transparent p-6 md:min-h-[13rem] md:p-8"
+                  data-pricing-card={tier.id}
                 >
                   <p className="text-[11px] uppercase tracking-[0.18em] text-ivory/70">
                     {tier.priceNote}
@@ -480,7 +483,15 @@ export function V3Home({
                       {tier.availableCount} available
                     </p>
                   ) : null}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => exploreTier(tier.id)}
+                    className="mt-8 inline-flex min-h-11 w-full items-center justify-center border border-ivory/45 px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-ivory transition-colors hover:border-ivory hover:bg-ivory/10 md:mt-auto md:pt-8"
+                    data-explore-available={tier.id}
+                  >
+                    Explore What&apos;s Available
+                  </button>
+                </article>
               ))}
             </div>
           </div>
@@ -490,14 +501,40 @@ export function V3Home({
           <div className="mx-auto max-w-6xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">What&apos;s available</h2>
             <p className="mt-3 max-w-xl text-sm text-ink-soft">
-              Choose a residence type in your tier, then pick a specific unit on the building plan.
+              Switch tiers and room types here, then pick a specific unit on the building plan.
             </p>
 
             <div
-              id="room-types"
-              className="mt-10 flex flex-wrap gap-2"
+              className="mt-10 flex flex-col gap-2 sm:flex-row sm:flex-wrap"
               role="tablist"
-              aria-label="Residence types"
+              aria-label="Pricing tiers"
+              data-tier-switcher
+            >
+              {tiers.map((tier) => (
+                <button
+                  key={tier.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedTierId === tier.id}
+                  onClick={() => selectTier(tier.id)}
+                  className={`min-h-11 border px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] sm:text-center ${
+                    selectedTierId === tier.id
+                      ? "border-ink bg-ink text-ivory"
+                      : "border-ink/20 text-ink hover:border-ink/45"
+                  }`}
+                  data-tier-tab={tier.id}
+                >
+                  {TIER_SWITCHER_LABELS[tier.id]}
+                </button>
+              ))}
+            </div>
+
+            <div
+              id="room-types"
+              className="mt-4 flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Room types"
+              data-room-type-switcher
             >
               {tierRoomTypes.map((rt) => (
                 <button
@@ -505,25 +542,33 @@ export function V3Home({
                   type="button"
                   role="tab"
                   aria-selected={activeRoomTypeId === rt.id}
-                  onClick={() => {
-                    setSelectedRoomTypeId(rt.id);
-                    setShowUnitsList(false);
-                    setShowAllUnits(false);
-                    setSelectedUnit(null);
-                  }}
+                  onClick={() => selectRoomType(rt.id)}
                   className={`min-h-11 border px-4 py-2 text-[11px] uppercase tracking-[0.14em] ${
                     activeRoomTypeId === rt.id
-                      ? "border-ink bg-ink text-ivory"
-                      : "border-ink/20 text-ink"
+                      ? "border-bronze bg-bronze text-ivory"
+                      : "border-ink/20 text-ink hover:border-ink/45"
                   }`}
+                  data-room-type-tab={rt.id}
                 >
                   {rt.shortName}
                 </button>
               ))}
             </div>
 
+            {activeTier && activeRoomType ? (
+              <p className="mt-6 text-sm text-ink" data-available-context>
+                Showing{" "}
+                <span className="font-medium">{activeTier.title}</span>
+                <span className="text-ink-soft"> · </span>
+                <span className="font-medium">{activeRoomType.shortName}</span>
+                {activeRoomType.sleepsLabel ? (
+                  <span className="text-ink-soft"> · {activeRoomType.sleepsLabel}</span>
+                ) : null}
+              </p>
+            ) : null}
+
             {activeRoomType ? (
-              <div className="mt-10 grid gap-8 lg:grid-cols-2">
+              <div className="mt-8 grid gap-8 lg:grid-cols-2">
                 <div className="relative aspect-[4/3] overflow-hidden bg-bathysmal/5">
                   <Image
                     src={activeRoomType.heroImage}
@@ -546,7 +591,7 @@ export function V3Home({
                     </div>
                   ) : null}
                   {activeRoomType.sleepsLabel ? (
-                    <p className="text-sm text-ink">Sleeps up to {activeRoomType.sleeps}</p>
+                    <p className="text-sm text-ink">{activeRoomType.sleepsLabel}</p>
                   ) : null}
                   {activeRoomType.sampleAcSqft != null && activeRoomType.sampleTotalSqft != null ? (
                     <p className="mt-2 text-sm text-ink-soft">
@@ -554,18 +599,11 @@ export function V3Home({
                       {activeRoomType.sampleTotalSqft.toLocaleString()} SF total
                     </p>
                   ) : null}
-                  <button
-                    type="button"
-                    onClick={handleShowRooms}
-                    className="mt-8 inline-flex min-h-11 items-center border border-ink bg-ink px-6 py-3 text-xs uppercase tracking-[0.16em] text-ivory hover:bg-bathysmal"
-                  >
-                    Show me the available {activeRoomType.shortName} rooms
-                  </button>
                 </div>
               </div>
             ) : null}
 
-            {showUnitsList && unitsForRoom.length > 0 && activeRoomType ? (
+            {unitsForRoom.length > 0 && activeRoomType ? (
               <div ref={unitsListRef} className="mt-14 scroll-mt-28" data-unit-grid>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>

@@ -40,7 +40,7 @@ const ROOM_SHORT: Record<V3RoomTypeId, string> = {
   cabana: "Cabana",
   villa: "One Bedroom Villa",
   family: "Family Suite",
-  hospitality: "Hospitality",
+  hospitality: "Hospitality / Executive",
   penthouse: "Penthouse",
 };
 
