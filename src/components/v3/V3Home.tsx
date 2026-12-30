@@ -139,7 +139,7 @@ export function V3Home({
 
   useEffect(() => {
     const root = document.documentElement;
-    if (introDone) root.style.setProperty("--concierge-bottom", "6.75rem");
+    if (introDone) root.style.setProperty("--concierge-bottom", "8.25rem");
     else root.style.removeProperty("--concierge-bottom");
     return () => {
       root.style.removeProperty("--concierge-bottom");
@@ -442,15 +442,20 @@ export function V3Home({
 
       <div className={introDone ? "pb-24 md:pb-0" : "invisible h-0 overflow-hidden"}>
         <V3PhotoBreak
-          src="/images/v3/photo-break-pool-gulf-sunset.webp"
-          objectPosition="46% 55%"
-          objectPositionMobile="5% 30%"
+          src="/images/v3/photo-break-pool-sunset-hires.webp"
+          objectPosition="58% 52%"
+          objectPositionMobile="62% 48%"
+          height="band"
+          intensity={2}
+          mediaScale={1}
+          sizes="(max-width: 767px) 1200px, 1600px"
+          quality={90}
           className="mt-0"
         />
 
         <section id="price" className="scroll-mt-28 bg-bathysmal px-5 pb-16 pt-24 text-ivory sm:scroll-mt-20 md:px-8 md:pb-20 md:pt-28">
           <div className="mx-auto max-w-6xl">
-            <h2 className="max-w-2xl font-serif text-3xl leading-snug md:text-4xl">
+            <h2 className="max-w-2xl font-serif text-3xl leading-snug md:text-4xl" data-v3-heading>
               The reasons to buy are simple. So is the pricing.
             </h2>
             <div className="mt-12 grid gap-4 md:grid-cols-3 md:gap-6">

@@ -35,7 +35,7 @@ export const V3_HOME_FAQS: readonly FaqItem[] = [
   {
     question: "Where is it?",
     answer:
-      "The Beachmaker, Autograph Collection Residences is a preconstruction condominium in Madeira Beach, Florida, about one mile from John's Pass. The offering includes one hundred sixty-one Resort Residences and ten Private Penthouse Residences.",
+      "The Beachmaker is a preconstruction condominium in Madeira Beach, Florida, about one mile from John's Pass. The offering includes one hundred sixty-one Resort Residences and ten Private Penthouse Residences.",
   },
   {
     question: "Does ownership include Marriott Bonvoy benefits?",

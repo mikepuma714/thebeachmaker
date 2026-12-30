@@ -9,6 +9,9 @@ const GUIDE_PICKS = [
   {
     slug: "the-beachmaker-madeira-beach-condo-hotel-explained",
     image: "/images/exterior-gulf-side-sunset-hero.webp",
+    /** Display-only; article slug/body unchanged. */
+    excerpt:
+      "What is The Beachmaker in Madeira Beach? A clear guide to the Marriott Branded Residences: ownership, amenities, Founders Club, and how to buy.",
   },
   {
     slug: "condo-hotel-rental-program-revenue-split-personal-use",
@@ -17,6 +20,8 @@ const GUIDE_PICKS = [
   {
     slug: "owning-at-the-beachmaker-madeira-beach",
     image: "/images/beach-dune-path.webp",
+    excerpt:
+      "A buyer-first guide to The Beachmaker, Marriott Branded Residences in Madeira Beach — Residences, Private Penthouse homes, Founders Club, expertly managed ownership, amenities, and the path to ownership.",
   },
 ] as const;
 
@@ -30,7 +35,11 @@ export function V3Guides({ articles }: V3GuidesProps) {
   for (const pick of GUIDE_PICKS) {
     const article = bySlug.get(pick.slug);
     if (!article) continue;
-    guides.push({ ...article, image: pick.image });
+    guides.push({
+      ...article,
+      image: pick.image,
+      description: "excerpt" in pick && pick.excerpt ? pick.excerpt : article.description,
+    });
   }
 
   if (guides.length === 0) return null;

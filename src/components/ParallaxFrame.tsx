@@ -14,8 +14,11 @@ export function ParallaxFrame({
   priority = false,
   sizes = "100vw",
   intensity = 8,
+  /** Keep near 1 for native-res photo bands so cover does not upscale past the source. */
+  mediaScale = 1.12,
   objectPosition = "50% 50%",
   objectPositionMobile,
+  quality,
   children,
 }: {
   src: string;
@@ -24,9 +27,11 @@ export function ParallaxFrame({
   priority?: boolean;
   sizes?: string;
   intensity?: number;
+  mediaScale?: number;
   objectPosition?: string;
   /** Used below the `md` breakpoint when a wide frame would otherwise crop the subject. */
   objectPositionMobile?: string;
+  quality?: number;
   children?: ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -43,10 +48,10 @@ export function ParallaxFrame({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         media,
-        { yPercent: -intensity, scale: 1.12 },
+        { yPercent: -intensity, scale: mediaScale },
         {
           yPercent: intensity,
-          scale: 1.12,
+          scale: mediaScale,
           ease: "none",
           scrollTrigger: {
             trigger: frame,
@@ -59,10 +64,10 @@ export function ParallaxFrame({
     }, frame);
 
     return () => ctx.revert();
-  }, [intensity]);
+  }, [intensity, mediaScale]);
 
   return (
-    <div ref={frameRef} className={`parallax-frame relative ${className}`}>
+    <div ref={frameRef} className={`parallax-frame relative overflow-hidden ${className}`}>
       <div ref={mediaRef} className="parallax-media absolute inset-0">
         <Image
           src={src}
@@ -70,6 +75,7 @@ export function ParallaxFrame({
           fill
           priority={priority}
           sizes={sizes}
+          quality={quality}
           className={objectPositionMobile ? "object-cover parallax-image-mobile" : "object-cover"}
           style={{
             objectPosition,

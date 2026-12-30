@@ -129,19 +129,42 @@ body {
 }
 
 @media (max-width: 767px) {
-  /* Keep flowing text from sitting under the circular Concierge FAB. */
+  /* Full-bleed photo breaks must not inherit the text safe-area inset. */
   main,
   #after-intro,
-  section,
-  article {
-    padding-right: 0.25rem;
+  article,
+  section:not([data-photo-break]) {
+    padding-right: 0;
   }
 
+  /* Keep headings, cards, and guide copy clear of the circular Concierge FAB. */
+  h1,
+  h2,
+  h3,
+  [data-v3-heading] {
+    padding-right: 4rem;
+  }
+
+  #price .grid,
+  [data-v3-guides] ul {
+    padding-right: 4.25rem;
+  }
+
+  #price .grid > *,
+  [data-v3-guides] li > a,
   [data-buyer-guides] li > a,
   [data-amenity-mode="stack"] li,
   #founders .grid > div,
-  #interactive table td:last-child {
-    padding-right: 3.25rem;
+  #interactive table td:last-child,
+  [data-v3-faq] button,
+  [data-v3-faq] [role="region"] {
+    padding-right: 1.25rem;
+  }
+
+  /* Avoid a horizontal linen gutter from parallax / full-bleed media. */
+  html,
+  body {
+    overflow-x: hidden;
   }
 }
 
