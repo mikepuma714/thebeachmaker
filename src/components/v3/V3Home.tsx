@@ -497,7 +497,7 @@ export function V3Home({
           </div>
         </section>
 
-        <section id="available" className="scroll-mt-28 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20">
+        <section id="available" className="scroll-mt-28 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20" data-v3-gutter>
           <div className="mx-auto max-w-6xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">What&apos;s available</h2>
             <p className="mt-3 max-w-xl text-sm text-ink-soft">
@@ -568,7 +568,7 @@ export function V3Home({
             ) : null}
 
             {activeRoomType ? (
-              <div className="mt-8 grid gap-8 lg:grid-cols-2">
+              <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
                 <div className="relative aspect-[4/3] overflow-hidden bg-bathysmal/5">
                   <Image
                     src={activeRoomType.heroImage}
@@ -697,6 +697,7 @@ export function V3Home({
 
         <section
           id="how-to-buy"
+          data-v3-gutter
           className="scroll-mt-28 border-t border-ink/10 bg-linen-deep/40 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20"
         >
           <div className="mx-auto max-w-3xl">
@@ -763,7 +764,7 @@ export function V3Home({
           </div>
         </section>
 
-        <section id="look-inside" className="scroll-mt-28 bg-bathysmal px-5 py-16 text-ivory sm:scroll-mt-20 md:px-8 md:py-20">
+        <section id="look-inside" data-v3-gutter className="scroll-mt-28 bg-bathysmal px-5 py-16 text-ivory sm:scroll-mt-20 md:px-8 md:py-20">
           <div className="mx-auto max-w-7xl">
             <h2 className="font-serif text-4xl md:text-5xl">Oh, and it&apos;s pretty.</h2>
             <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-gallery>
@@ -795,7 +796,7 @@ export function V3Home({
           </div>
         </section>
 
-        <section id="comparison" className="scroll-mt-28 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20">
+        <section id="comparison" data-v3-gutter className="scroll-mt-28 px-5 py-16 sm:scroll-mt-20 md:px-8 md:py-20">
           <div className="mx-auto max-w-5xl">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">Condo-hotel vs. timeshare</h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
@@ -803,7 +804,7 @@ export function V3Home({
               finance, or pass on. The hotel operates it when you are not in residence.
             </p>
             <div className="mt-12 grid gap-8 md:grid-cols-2">
-              <article className="border border-ink/15 p-6 md:p-8">
+              <article data-v3-gutter className="border border-ink/15 p-6 md:p-8">
                 <h3 className="font-serif text-2xl text-ink">The Beachmaker</h3>
                 <ul className="mt-5 space-y-4 text-sm leading-relaxed text-ink-soft">
                   <li>Fee-simple deed to your unit, hotel-managed outside your stays.</li>
@@ -812,7 +813,7 @@ export function V3Home({
                   <li>Boutique Autograph Collection hotel on the Gulf in Madeira Beach.</li>
                 </ul>
               </article>
-              <article className="border border-ink/15 bg-linen-deep/30 p-6 md:p-8">
+              <article data-v3-gutter className="border border-ink/15 bg-linen-deep/30 p-6 md:p-8">
                 <h3 className="font-serif text-2xl text-ink">Typical timeshare</h3>
                 <ul className="mt-5 space-y-4 text-sm leading-relaxed text-ink-soft">
                   <li>Use rights through points or fixed weeks — not a deed to a specific home.</li>
@@ -834,7 +835,7 @@ export function V3Home({
 
         <V3Guides articles={articles} />
 
-        <section className="border-t border-ink/10 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
+        <section data-v3-gutter className="border-t border-ink/10 bg-bathysmal px-5 py-16 text-ivory md:px-8 md:py-20">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="font-serif text-3xl md:text-4xl">Talk with us</h2>
             <p className="mt-4 text-sm text-ivory/85">

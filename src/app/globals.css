@@ -129,11 +129,12 @@ body {
 }
 
 @media (max-width: 767px) {
-  /* Full-bleed photo breaks must not inherit the text safe-area inset. */
+  /* Full-bleed photo breaks must not inherit the text safe-area inset.
+     [data-v3-gutter] elements keep their own symmetric horizontal padding. */
   main,
   #after-intro,
-  article,
-  section:not([data-photo-break]) {
+  article:not([data-v3-gutter]),
+  section:not([data-photo-break], [data-v3-gutter]) {
     padding-right: 0;
   }
 
