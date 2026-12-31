@@ -6,33 +6,39 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useInquiry } from "@/components/InquiryProvider";
 import { TextWithUsModal } from "@/components/TextWithUsModal";
+import { lockPageScroll } from "@/lib/page-scroll-lock";
+import { getScrollY, getViewportHeight, onPageScroll } from "@/lib/sticky-scroll";
 import { TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 import { NAV } from "@/lib/site";
 
 const MENU_PREVIEWS: Record<string, { src: string; alt: string }> = {
+  "/#available": {
+    src: "/images/floorplans/floorplan-king-suite-a.webp",
+    alt: "Available Residences floor plan",
+  },
+  "/#how-to-buy": {
+    src: "/images/suite-king-living-area.webp",
+    alt: "How buying works",
+  },
   "/#ownership": {
     src: "/images/exterior-front-arrival.webp",
     alt: "Arrival at The Beachmaker",
-  },
-  "/#residences": {
-    src: "/images/suite-king-living-area.webp",
-    alt: "Resort Residence living area",
   },
   "/#penthouses": {
     src: "/images/suite-king-bedroom.webp",
     alt: "Private Residence bedroom",
   },
-  "/#floor-plans": {
-    src: "/images/floorplans/floorplan-king-suite-a.webp",
-    alt: "Residence floor plan",
-  },
   "/#amenities": {
     src: "/images/exterior-gulf-side-pool-deck.webp",
     alt: "Pool amenities",
   },
-  "/#area": {
-    src: "/images/beach-sunset.webp",
-    alt: "Madeira Beach sunset",
+  "/#faq": {
+    src: "/images/exterior-gulf-side-sunset-hero.webp",
+    alt: "Buyer FAQ",
+  },
+  "/#guides": {
+    src: "/images/beach-dune-path.webp",
+    alt: "Buyer guides",
   },
   "/insights": {
     src: "/images/exterior-gulf-side-sunset-hero.webp",
@@ -52,36 +58,56 @@ export function Header() {
 
   useEffect(() => {
     if (!isHome) return;
+    let past: boolean | null = null;
+    // Small toolbar-driven height changes must not move the threshold.
+    let viewport = getViewportHeight();
+    const update = (next: boolean) => {
+      if (next === past) return;
+      past = next;
+      setScrolledPast(next);
+    };
     const onScroll = () => {
-      // Force solid/legible header during hero exit beat
-      if (document.documentElement.dataset.heroExit === "1") {
-        setScrolledPast(true);
-        return;
-      }
       const intro = document.getElementById("intro");
+      const slack = past ? 32 : 0;
       if (!intro) {
-        setScrolledPast(window.scrollY > 40);
+        update(getScrollY() > 40 - slack);
         return;
       }
-      // Switch to solid before pin ends so ivory-on-linen never happens
-      const threshold = intro.offsetTop + intro.offsetHeight - window.innerHeight * 0.55;
-      setScrolledPast(window.scrollY > threshold);
+      // Stay translucent over the pinned dark hero (suite pricing included).
+      // Switch to solid linen only once we've nearly left #intro.
+      const exitFlag = document.documentElement.dataset.heroExit === "1";
+      const progress = Number(document.documentElement.dataset.heroProgress || 0);
+      const holding = past === true && progress > 0.88;
+      const threshold = intro.offsetTop + intro.offsetHeight - viewport * 0.12 - slack;
+      update(exitFlag || holding || getScrollY() > threshold);
+    };
+    let pending = 0;
+    // Runs after the hero has written this frame's progress.
+    const schedule = () => {
+      if (pending) return;
+      pending = window.requestAnimationFrame(() => {
+        pending = 0;
+        onScroll();
+      });
+    };
+    const onResize = () => {
+      if (Math.abs(getViewportHeight() - viewport) > 160) viewport = getViewportHeight();
+      onScroll();
     };
     const frame = window.requestAnimationFrame(onScroll);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const unlisten = onPageScroll(schedule);
+    window.addEventListener("resize", onResize);
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(pending);
+      unlisten();
+      window.removeEventListener("resize", onResize);
     };
   }, [isHome]);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (!menuOpen) return;
+    return lockPageScroll();
   }, [menuOpen]);
 
   const solid = !isHome || scrolledPast;
@@ -93,7 +119,7 @@ export function Header() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
           light
-            ? "bg-transparent text-ivory"
+            ? "border-b border-transparent bg-transparent text-ivory"
             : "border-b border-ink/10 bg-linen/95 text-ink backdrop-blur"
         }`}
       >
@@ -103,26 +129,16 @@ export function Header() {
         >
           Skip to content
         </a>
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
-          <Link href="/" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-3" aria-label="The Beachmaker home">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-5 md:px-8">
+          <Link href="/" className="flex min-w-0 shrink items-center" aria-label="The Beachmaker home">
             <Image
-              src={light ? "/images/brand/emblem-gold.svg" : "/images/brand/emblem-dark.svg"}
-              alt=""
-              width={36}
-              height={42}
-              unoptimized
-              className="h-7 w-auto shrink-0 sm:h-10"
+              src={light ? "/images/brand/logo-lockup-light.png" : "/images/brand/logo-lockup-dark.png"}
+              alt="The Beachmaker — Madeira Beach · Autograph Collection Hotels · Marriott-Branded Residences"
+              width={678}
+              height={480}
+              priority
+              className="h-[44px] w-auto object-contain object-left sm:h-[56px] md:h-[62px]"
             />
-            <span className="block min-w-0">
-              <span className="block whitespace-nowrap font-serif text-[10px] tracking-[0.06em] sm:text-[15px] sm:tracking-[0.14em]">
-                THE BEACHMAKER
-              </span>
-              <span
-                className={`mt-0.5 hidden text-[10px] uppercase tracking-[0.22em] sm:block ${light ? "text-ivory/75" : "text-ink-soft"}`}
-              >
-                Madeira Beach
-              </span>
-            </span>
           </Link>
 
           <nav className="hidden items-center gap-5 xl:flex" aria-label="Primary">

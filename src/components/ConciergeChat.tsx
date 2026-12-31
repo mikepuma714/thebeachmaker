@@ -11,6 +11,7 @@ import {
 import { LeadOptInNotice } from "@/components/LeadOptInNotice";
 import { TextWithUsModal } from "@/components/TextWithUsModal";
 import type { ConciergeApiResponse, ConciergeAttachment } from "@/lib/concierge-types";
+import { lockPageScroll } from "@/lib/page-scroll-lock";
 import { buildTextSmsHref, TEXT_INSTANT_SMS_HREF } from "@/lib/site-contact";
 
 type ChatMessage = {
@@ -73,6 +74,12 @@ export function ConciergeChat() {
     const top = el.offsetTop - container.offsetTop - 12;
     container.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
+
+  useEffect(() => {
+    if (!open || !isMobileViewport()) return;
+    const unlock = lockPageScroll();
+    return unlock;
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

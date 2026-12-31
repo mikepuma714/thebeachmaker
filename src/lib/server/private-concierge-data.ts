@@ -13,7 +13,7 @@ export function computeDepositSchedule(price: number) {
 }
 
 export const DAVIDSON_DISCLAIMER =
-  "Hotel revenues have been prepared by Davidson utilizing local market knowledge and data points from in-market comparable hotels and resorts. Investment returns and costs of ownership are hypothetical and for illustrative purposes only. This material is not a recommendation or investment advice, and prospective buyers are encouraged to complete their own diligence. *Hotel revenues are shown on a stabilized basis.";
+  "Hotel revenues have been prepared by Davidson utilizing local market knowledge and data points from in-market comparable hotels and resorts. Investment returns and costs of ownership are hypothetical and for illustrative purposes only. This material is not a recommendation or investment advice, and prospective buyers are encouraged to complete their own diligence. *Hotel revenues are shown on a stabilized basis. These projections were prepared by Davidson Hospitality Group using generic sample deal assumptions. Because rates, occupancy, and operating variables are always subject to change, buyers who want a unit-specific projection should consult directly with Davidson—reach out to our team and we'll be glad to schedule that conversation.";
 
 export const DAVIDSON_SUITES = {
   label: "Suites overview",

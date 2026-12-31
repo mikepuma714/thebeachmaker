@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useInquiry } from "@/components/InquiryProvider";
+import { exploreTier } from "@/lib/explore-tier";
+import type { TierId } from "@/lib/availability/types";
+import { getPageScroller, scrollPageTo, trackStickyProgress, usesStickyScroll } from "@/lib/sticky-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,42 +23,74 @@ const ROOM_COUNT = 172;
 const roomHi = (i: number) => `/images/hero-room/hi/frame-${String(i + 1).padStart(3, "0")}.webp`;
 const roomLo = (i: number) => `/images/hero-room/lo/frame-${String(i + 1).padStart(3, "0")}.webp`;
 
-/** Crossfade the last pan frame into the first balcony frame. */
-const DISSOLVE_FRAMES = 7;
 /** Room index of source frame 108 (~4.5s): the bedroom is on screen. */
 const BEDROOM_INDEX = 86;
+/** Hold a settled bedroom frame (pricing readable) — skip the long post-arrival scrub. */
+const SUITE_HOLD_FRAME = BEDROOM_INDEX + 10;
 
 /**
- * Pin progress on the 900vh stage.
- * 0–PAN_END scrubs every pan frame from the first tick.
- * Then a 7-frame dissolve into the balcony, then the move into the bedroom.
- * ROOM_END–1 holds the last bedroom frame until the pin releases.
+ * Pin progress — journey ends soon after suite pricing settles (no 6-scroll dead hold).
+ * 0–PAN_END: exterior pan
+ * PAN_END–DISSOLVE_END: balcony dissolve
+ * DISSOLVE_END–SUITE_END: balcony → bedroom + pricing fade-in
+ * SUITE_END–ROOM_END: brief settled hold, then pin releases into #available
  */
-const PAN_END = 0.46;
-const ROOM_END = 0.8;
+const PAN_END = 0.48;
+const DISSOLVE_END = 0.51;
+const SUITE_END = 0.96;
+const ROOM_END = 0.995;
 
-const CHAPTERS = [
-  {
-    eyebrow: "Madeira Beach",
-    title: "The Beachmaker",
-    lines: ["Autograph Collection Hotel", "Marriott Branded Residences"] as const,
-    body: null as string | null,
-  },
-  {
-    eyebrow: "Inside",
-    title: "Step into your suite",
-    lines: null as readonly string[] | null,
-    body: "The journey ends where ownership feels like home — refined Residences ready for coastal living.",
-  },
+const OVERLAY_MAX = 0.68;
+
+const REASONS = [
+  "Effortless ownership. You own it. Fully furnished, fully managed.",
+  "Millions of annual visitors, an award-winning beach, two resort pools, and breathtaking event venues drive demand.",
+  "Only 161 hotel residences, with no resort of this caliber nearby—built to stay in high demand.",
 ] as const;
+
+const PRICING_CARDS: {
+  id: TierId;
+  eyebrow: string;
+  price: string;
+  downNote: string;
+  title: string;
+}[] = [
+  {
+    id: "standard",
+    eyebrow: "KING, DOUBLE QUEEN, AND CABANA",
+    price: "$837,583",
+    downNote: "Only 20% down ($167,517) to reserve until 2028 closing",
+    title: "King & Double Queen Suites",
+  },
+  {
+    id: "premium",
+    eyebrow: "VILLAS, FAMILY, ENTERTAINMENT, HOSPITALITY, EXECUTIVE",
+    price: "$1,898,593",
+    downNote: "Only 20% down ($379,719) to reserve until 2028 closing",
+    title: "Premium Suites",
+  },
+  {
+    id: "penthouse",
+    eyebrow: "INDIVIDUAL PENTHOUSE PRICING",
+    price: "$3,270,000 – $4,339,500",
+    downNote: "Only 20% down ($654,000 – $867,900) to reserve until 2028 closing",
+    title: "Private Penthouses",
+  },
+];
+
+type IntroPhase =
+  | "typewriter"
+  | "brands"
+  | "reasons-lead"
+  | "reasons"
+  | "scroll-cue"
+  | "done";
 
 type Camera = {
   panFrame: number;
   roomFrame: number;
   mix: number;
 };
-
-type TextState = { chapter: number; opacity: number; y: number };
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
@@ -66,10 +100,6 @@ function clamp01(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
-/**
- * Slope at progress 0 is 1.15 / PAN_END, so the first ~100px of an 800vh pin
- * advances several pan frames. No frozen opening.
- */
 function cameraFromProgress(progress: number): Camera {
   const p = clamp01(progress);
   if (p <= PAN_END) {
@@ -81,44 +111,47 @@ function cameraFromProgress(progress: number): Camera {
       mix: 0,
     };
   }
-  if (p >= ROOM_END) {
-    return { panFrame: PAN_COUNT - 1, roomFrame: ROOM_COUNT - 1, mix: 1 };
-  }
-  const span = DISSOLVE_FRAMES + (ROOM_COUNT - 1);
-  const pos = ((p - PAN_END) / (ROOM_END - PAN_END)) * span;
-  if (pos <= DISSOLVE_FRAMES) {
+  if (p <= DISSOLVE_END) {
+    const u = (p - PAN_END) / (DISSOLVE_END - PAN_END);
     return {
       panFrame: PAN_COUNT - 1,
       roomFrame: 0,
-      mix: pos / DISSOLVE_FRAMES,
+      mix: clamp01(u),
+    };
+  }
+  if (p <= SUITE_END) {
+    const u = (p - DISSOLVE_END) / (SUITE_END - DISSOLVE_END);
+    return {
+      panFrame: PAN_COUNT - 1,
+      roomFrame: Math.round(u * SUITE_HOLD_FRAME),
+      mix: 1,
     };
   }
   return {
     panFrame: PAN_COUNT - 1,
-    roomFrame: Math.min(ROOM_COUNT - 1, Math.round(pos - DISSOLVE_FRAMES)),
+    roomFrame: SUITE_HOLD_FRAME,
     mix: 1,
   };
 }
 
-/** Arrive through the pan. Suite copy only once the bedroom is the frame. */
-function textFromProgress(progress: number): TextState {
+function overlayFromProgress(progress: number, introDone: boolean, introOverlay: number) {
+  if (!introDone) return introOverlay;
   const p = clamp01(progress);
-  const camera = cameraFromProgress(p);
-  if (p < PAN_END) {
-    const t = p / PAN_END;
-    if (t < 0.9) return { chapter: 0, opacity: 1, y: 0 };
-    const u = (t - 0.9) / 0.1;
-    return { chapter: 0, opacity: 1 - u, y: lerp(0, -8, u) };
+  if (p <= 0.04) return lerp(introOverlay, 0, p / 0.04);
+  return 0;
+}
+
+function suitePricingOpacity(progress: number, canvasPath: boolean) {
+  if (canvasPath) {
+    const camera = cameraFromProgress(progress);
+    if (camera.mix < 1 || camera.roomFrame < BEDROOM_INDEX) return 0;
+    const into = camera.roomFrame - BEDROOM_INDEX;
+    if (into < 8) return into / 8;
+    return 1;
   }
-  if (camera.mix < 1 || camera.roomFrame < BEDROOM_INDEX) {
-    return { chapter: 1, opacity: 0, y: 16 };
-  }
-  const into = camera.roomFrame - BEDROOM_INDEX;
-  if (into < 10) {
-    const u = into / 10;
-    return { chapter: 1, opacity: u, y: lerp(16, 0, u) };
-  }
-  return { chapter: 1, opacity: 1, y: 0 };
+  // Mobile image-swap journey: suite lands after the mid-point
+  if (progress < 0.42) return 0;
+  return clamp01((progress - 0.42) / 0.18);
 }
 
 function drawCover(
@@ -148,38 +181,266 @@ function drawCover(
   ctx.drawImage(image, dx, dy, drawWidth, drawHeight);
 }
 
+function PricingCards({ compact }: { compact?: boolean }) {
+  return (
+    <div
+      className={
+        compact
+          ? "mt-1.5 grid min-h-0 flex-1 grid-cols-1 content-end gap-1"
+          : "mt-3 grid min-h-0 flex-1 grid-cols-1 content-end gap-2 sm:mt-8 sm:flex-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible"
+      }
+      data-pricing-cards
+    >
+      {PRICING_CARDS.map((card) => (
+        <article
+          key={card.id}
+          className={
+            compact
+              ? "flex flex-col rounded-sm border border-white/40 bg-[#1D252D]/72 px-2.5 py-1.5 backdrop-blur-md"
+              : "flex flex-col rounded-sm border border-white/40 bg-[#1D252D]/68 p-3 backdrop-blur-md sm:p-5 md:p-6"
+          }
+          data-pricing-card={card.id}
+        >
+          <p
+            className={
+              compact
+                ? "truncate text-[7px] uppercase tracking-[0.1em] text-ivory/70"
+                : "text-[8px] uppercase tracking-[0.12em] text-ivory/70 sm:text-[10px] sm:tracking-[0.16em]"
+            }
+          >
+            {card.eyebrow}
+          </p>
+          <p
+            className={
+              compact
+                ? "mt-0.5 font-serif text-[15px] leading-none tabular-nums text-ivory"
+                : "mt-1.5 font-serif text-lg tabular-nums text-ivory sm:mt-3 sm:text-3xl md:text-[2rem]"
+            }
+          >
+            {card.price}
+          </p>
+          <p
+            className={
+              compact
+                ? "mt-0.5 text-[9px] leading-tight text-ivory/85"
+                : "mt-1 text-[10px] leading-snug text-ivory/85 sm:mt-2 sm:text-[12px] md:text-[13px]"
+            }
+          >
+            {card.downNote}
+          </p>
+          <p
+            className={
+              compact
+                ? "mt-0.5 font-serif text-[12px] leading-tight text-ivory"
+                : "mt-1.5 font-serif text-sm leading-snug text-ivory sm:mt-2.5 sm:text-lg md:text-xl"
+            }
+          >
+            {card.title}
+          </p>
+          <button
+            type="button"
+            onClick={() => exploreTier(card.id)}
+            className={
+              compact
+                ? "mt-1 inline-flex min-h-7 w-full items-center justify-center border border-ivory/50 px-2 py-1 text-[8px] uppercase tracking-[0.1em] text-ivory"
+                : "mt-2.5 inline-flex min-h-9 w-full items-center justify-center border border-ivory/50 px-3 py-1.5 text-[9px] uppercase tracking-[0.12em] text-ivory transition-colors hover:border-ivory hover:bg-ivory/10 sm:mt-5 sm:min-h-11 sm:py-2.5 sm:text-[11px] sm:tracking-[0.16em]"
+            }
+            data-explore-available={card.id}
+          >
+            Explore What&apos;s Available
+          </button>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export function HeroCanvas() {
-  const { openInquiry } = useInquiry();
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [scrub, setScrub] = useState(false);
+  /** Desktop canvas frame-scrub path */
+  const [canvasPath, setCanvasPath] = useState(false);
   const [framesReady, setFramesReady] = useState(false);
-  const [textOpacity, setTextOpacity] = useState(0);
-  const [textY, setTextY] = useState(0);
-  const [displayChapter, setDisplayChapter] = useState(0);
-  const displayChapterRef = useRef(0);
-  const textOpacityRef = useRef(0);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const topScrimRef = useRef<HTMLDivElement>(null);
+  const bottomScrimRef = useRef<HTMLDivElement>(null);
+  const pricingRef = useRef<HTMLDivElement>(null);
+  const suiteRef = useRef<HTMLDivElement>(null);
+
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("typewriter");
+  const [typewriterText, setTypewriterText] = useState("");
+  const [introSkipped, setIntroSkipped] = useState(false);
+  const [visibleReasonCount, setVisibleReasonCount] = useState(0);
+  const [introOverlay, setIntroOverlay] = useState(0);
+
+  const reducedMotionRef = useRef(false);
+  const introDone = introSkipped || introPhase === "done";
+
+  /** Writes scroll-driven hero styles straight to the DOM, without a React render. */
+  const applyProgress = useCallback((progress: number, desktop: boolean) => {
+    const veil = overlayFromProgress(progress, true, OVERLAY_MAX);
+    const pricing = suitePricingOpacity(progress, desktop);
+    if (veilRef.current) {
+      veilRef.current.style.opacity = String(veil);
+      veilRef.current.dataset.heroVeil = veil.toFixed(2);
+    }
+    if (suiteRef.current) suiteRef.current.style.opacity = String(clamp01((progress - 0.36) / 0.12));
+    if (topScrimRef.current) topScrimRef.current.style.opacity = String(pricing);
+    if (bottomScrimRef.current) bottomScrimRef.current.style.opacity = String(pricing);
+    const pricingEl = pricingRef.current;
+    if (pricingEl) {
+      pricingEl.style.opacity = String(pricing);
+      pricingEl.style.pointerEvents = pricing > 0.4 ? "auto" : "none";
+      const hidden = String(pricing < 0.05);
+      if (pricingEl.getAttribute("aria-hidden") !== hidden) {
+        pricingEl.setAttribute("aria-hidden", hidden);
+      }
+    }
+    const root = document.documentElement;
+    root.dataset.heroProgress = progress.toFixed(3);
+    if (desktop ? progress >= 0.995 : progress > 0.92) root.dataset.heroExit = "1";
+    else delete root.dataset.heroExit;
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    setIntroPhase("done");
+    setIntroSkipped(true);
+    setTypewriterText("Welcome to The Beachmaker");
+    setVisibleReasonCount(3);
+    setIntroOverlay(OVERLAY_MAX);
+  }, []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const desktop = window.matchMedia("(min-width: 1024px)");
-    const fine = window.matchMedia("(pointer: fine)");
-    const update = () => setScrub(desktop.matches && fine.matches && !motion.matches);
+    const coarse = window.matchMedia("(pointer: coarse)");
+    const update = () => {
+      reducedMotionRef.current = motion.matches;
+      // Canvas scrub on desktop width; mobile/coarse uses image-swap journey (still pinned).
+      setCanvasPath(desktop.matches && !coarse.matches && !motion.matches);
+      if (motion.matches) finishIntro();
+    };
     update();
     motion.addEventListener("change", update);
     desktop.addEventListener("change", update);
-    fine.addEventListener("change", update);
+    coarse.addEventListener("change", update);
     return () => {
       motion.removeEventListener("change", update);
       desktop.removeEventListener("change", update);
-      fine.removeEventListener("change", update);
+      coarse.removeEventListener("change", update);
     };
-  }, []);
+  }, [finishIntro]);
+
+  /* Deep links and menu jumps land mid-page, so they must not stay locked in the intro. */
+  useEffect(() => {
+    const scroller = getPageScroller();
+    if (introDone || !scroller) return;
+    const check = () => {
+      const hash = window.location.hash;
+      if (scroller.scrollTop > 0 || (hash && hash !== "#intro" && hash !== "#main")) finishIntro();
+    };
+    const frame = window.requestAnimationFrame(check);
+    scroller.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("hashchange", check);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      scroller.removeEventListener("scroll", check);
+      window.removeEventListener("hashchange", check);
+    };
+  }, [introDone, finishIntro]);
+
+  /* Intro lock until scroll-cue — Lenis stop only when present (desktop). */
+  useEffect(() => {
+    const lenis = window.__beachmakerLenis;
+    const lockTarget = getPageScroller() ?? document.body;
+    if (introDone) {
+      lockTarget.style.overflow = "";
+      document.documentElement.classList.remove("lenis-stopped");
+      lenis?.start();
+      return;
+    }
+    lockTarget.style.overflow = "hidden";
+    document.documentElement.classList.add("lenis-stopped");
+    lenis?.stop();
+    return () => {
+      lockTarget.style.overflow = "";
+      document.documentElement.classList.remove("lenis-stopped");
+      window.__beachmakerLenis?.start();
+    };
+  }, [introDone]);
 
   useEffect(() => {
-    if (!scrub) {
-      setFramesReady(false);
+    if (introPhase === "done" || reducedMotionRef.current) return;
+
+    const full = "Welcome to The Beachmaker";
+    if (introPhase === "typewriter") {
+      const overlayTween = { v: 0 };
+      const fade = gsap.to(overlayTween, {
+        v: OVERLAY_MAX,
+        duration: 1.8,
+        ease: "power2.out",
+        onUpdate: () => setIntroOverlay(overlayTween.v),
+      });
+
+      let i = 0;
+      let cancelled = false;
+      const step = () => {
+        if (cancelled) return;
+        i += 1;
+        setTypewriterText(full.slice(0, i));
+        if (i >= full.length) {
+          window.setTimeout(() => {
+            if (!cancelled) setIntroPhase("brands");
+          }, 500);
+        } else {
+          window.setTimeout(step, 42);
+        }
+      };
+      step();
+      return () => {
+        cancelled = true;
+        fade.kill();
+      };
+    }
+
+    const timers: number[] = [];
+    if (introPhase === "brands") {
+      timers.push(window.setTimeout(() => setIntroPhase("reasons-lead"), 2400));
+    } else if (introPhase === "reasons-lead") {
+      timers.push(window.setTimeout(() => setIntroPhase("reasons"), 1600));
+    } else if (introPhase === "reasons") {
+      timers.push(window.setTimeout(() => setIntroPhase("scroll-cue"), 3600));
+    }
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [introPhase]);
+
+  useEffect(() => {
+    if (introPhase !== "reasons" || reducedMotionRef.current) return;
+    const timers = [
+      window.setTimeout(() => setVisibleReasonCount(1), 180),
+      window.setTimeout(() => setVisibleReasonCount(2), 900),
+      window.setTimeout(() => setVisibleReasonCount(3), 1700),
+    ];
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [introPhase]);
+
+  useEffect(() => {
+    if (introDone || introPhase !== "scroll-cue") return;
+    // Passive only — never preventDefault (native iOS momentum)
+    const onScrollIntent = () => finishIntro();
+    window.addEventListener("wheel", onScrollIntent, { passive: true });
+    window.addEventListener("touchmove", onScrollIntent, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", onScrollIntent);
+      window.removeEventListener("touchmove", onScrollIntent);
+    };
+  }, [introDone, introPhase, finishIntro]);
+
+  /* Desktop canvas scrub */
+  useEffect(() => {
+    if (!canvasPath || !introDone) {
+      if (!canvasPath) setFramesReady(false);
       return;
     }
     const section = sectionRef.current;
@@ -243,19 +504,6 @@ export function HeroCanvas() {
       lastPaint = signature;
     }
 
-    function applyText(progress: number) {
-      const text = textFromProgress(progress);
-      if (text.opacity < 0.05 || textOpacityRef.current < 0.05) {
-        if (displayChapterRef.current !== text.chapter) {
-          displayChapterRef.current = text.chapter;
-          setDisplayChapter(text.chapter);
-        }
-      }
-      textOpacityRef.current = text.opacity;
-      setTextOpacity(text.opacity);
-      setTextY(text.y);
-    }
-
     function loadInto(src: string, index: number, into: (HTMLImageElement | null)[]) {
       return new Promise<void>((resolve) => {
         const img = new window.Image();
@@ -272,6 +520,7 @@ export function HeroCanvas() {
     resize();
     window.addEventListener("resize", resize);
     document.documentElement.dataset.heroProgress = "0";
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
@@ -280,16 +529,15 @@ export function HeroCanvas() {
         end: "bottom bottom",
         pin: pin,
         pinType: "fixed",
-        scrub: 1.2,
+        scrub: 0.55,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          paint(cameraFromProgress(self.progress));
-          applyText(self.progress);
-          document.documentElement.dataset.heroProgress = self.progress.toFixed(3);
-          if (self.progress > 0.9) document.documentElement.dataset.heroExit = "1";
-          else delete document.documentElement.dataset.heroExit;
+          const p = self.progress;
+          paint(cameraFromProgress(p));
+          applyProgress(p, true);
         },
+        onRefresh: (self) => applyProgress(self.progress, true),
       });
     }, section);
 
@@ -299,7 +547,6 @@ export function HeroCanvas() {
       if (cancelled) return;
       resize();
       paint(cameraFromProgress(0));
-      applyText(0);
       setFramesReady(true);
       ScrollTrigger.refresh();
 
@@ -328,27 +575,59 @@ export function HeroCanvas() {
       ctx.revert();
       setFramesReady(false);
     };
-  }, [scrub]);
+  }, [canvasPath, introDone, applyProgress]);
+
+  /* Mobile/tablet: CSS sticky frame inside #page-scroll; only child opacity is scripted. */
+  useEffect(() => {
+    if (canvasPath || !introDone || reducedMotionRef.current) return;
+    // First client pass still has canvasPath=false on desktop.
+    if (!usesStickyScroll()) return;
+    const section = sectionRef.current;
+    const pin = pinRef.current;
+    if (!section || !pin) return;
+
+    const stop = trackStickyProgress(section, pin, (p) => applyProgress(p, false));
+    return () => {
+      stop();
+      delete document.documentElement.dataset.heroProgress;
+      delete document.documentElement.dataset.heroExit;
+    };
+  }, [canvasPath, introDone, applyProgress]);
 
   function skipIntro() {
-    const section = sectionRef.current;
-    if (!section) return;
-    const targetTop = section.offsetTop + section.offsetHeight + 8;
-    const lenis = window.__beachmakerLenis;
-    if (lenis) lenis.scrollTo(targetTop, { immediate: true });
-    else window.scrollTo({ top: targetTop, behavior: "auto" });
-    document.getElementById("after-intro")?.focus({ preventScroll: true });
+    finishIntro();
   }
 
-  const active = CHAPTERS[displayChapter] ?? CHAPTERS[0];
-  const showCopy = textOpacity > 0.02;
-  const suiteCopyOn = displayChapter === 1 && textOpacity > 0.55;
+  function skipToContent() {
+    finishIntro();
+    const section = sectionRef.current;
+    if (!section) return;
+    window.setTimeout(() => {
+      const targetTop = section.offsetTop + section.offsetHeight + 8;
+      const lenis = window.__beachmakerLenis;
+      if (lenis) lenis.scrollTo(targetTop, { immediate: false });
+      else scrollPageTo(targetTop, "smooth");
+      document.getElementById("after-intro")?.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  const showReasons =
+    !introDone &&
+    (introPhase === "reasons-lead" || introPhase === "reasons" || introPhase === "scroll-cue");
+  const showWelcome = !introDone && (introPhase === "typewriter" || introPhase === "brands");
+  const compactPricing = !canvasPath;
 
   return (
-    <section ref={sectionRef} id="intro" className="hero-v2-stage relative bg-bathysmal">
+    <section
+      ref={sectionRef}
+      id="intro"
+      className={`hero-v2-stage relative overflow-x-clip bg-bathysmal ${
+        !canvasPath && introDone ? "hero-v2-stage--mobile-journey" : ""
+      }`}
+    >
       <div
         ref={pinRef}
-        className="hero-v2-pin relative min-h-[100svh] min-h-[100dvh] h-[100dvh] overflow-hidden bg-bathysmal"
+        className="hero-v2-pin relative overflow-x-clip overflow-y-hidden bg-bathysmal"
       >
         <Image
           src="/images/hero-poster.webp"
@@ -356,115 +635,180 @@ export function HeroCanvas() {
           fill
           priority
           sizes="100vw"
-          className={`object-cover object-[42%_35%] transition-opacity duration-500 ${scrub && framesReady ? "opacity-0" : "opacity-100"}`}
+          className={`object-cover object-[42%_35%] ${
+            canvasPath ? "transition-opacity duration-500" : ""
+          } ${canvasPath && framesReady ? "opacity-0" : "opacity-100"}`}
         />
-        {scrub ? (
+        {!canvasPath ? (
+          <div ref={suiteRef} className="absolute inset-0" style={{ opacity: 0 }} data-hero-suite>
+            <Image
+              src="/images/suite-king-bedroom.webp"
+              alt="King Residence bedroom at The Beachmaker"
+              fill
+              sizes="100vw"
+              className="object-cover object-[50%_45%]"
+            />
+          </div>
+        ) : null}
+        {canvasPath ? (
           <canvas
             ref={canvasRef}
             className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${framesReady ? "opacity-100" : "opacity-0"}`}
             aria-hidden="true"
           />
         ) : null}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bathysmal/75 via-bathysmal/20 to-bathysmal/30" />
 
-        <div className="relative z-10 flex h-full flex-col justify-end px-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-28 md:px-12 md:pb-20">
-          {scrub ? (
-            <div
-              className="max-w-2xl will-change-transform"
-              style={{
-                opacity: textOpacity,
-                transform: `translate3d(0, ${textY}px, 0)`,
-                pointerEvents: showCopy ? "auto" : "none",
-                WebkitFontSmoothing: "antialiased",
-                MozOsxFontSmoothing: "grayscale",
-                textRendering: "geometricPrecision",
-              }}
-              aria-hidden={!showCopy}
-            >
-              <p className="text-[12px] font-medium uppercase tracking-[0.28em] text-ivory/90">
-                {active.eyebrow}
-              </p>
-              <h1
-                className="mt-3 font-serif text-4xl font-medium leading-[1.02] tracking-tight text-ivory md:text-6xl lg:text-7xl"
-                style={{
-                  textShadow: "none",
-                  WebkitTextStroke: "0",
-                  fontSynthesis: "none",
-                  paintOrder: "fill",
-                }}
-              >
-                {active.title}
-              </h1>
-              {active.lines ? (
-                <div className="mt-3 space-y-1">
-                  {active.lines.map((line) => (
-                    <p
-                      key={line}
-                      className="font-serif text-lg font-medium tracking-wide text-ivory/95 md:text-2xl"
-                    >
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              ) : null}
-              {active.body ? (
-                <p className="mt-4 max-w-xl text-base leading-7 text-ivory/90 md:text-lg md:leading-8">
-                  {active.body}
-                </p>
-              ) : null}
-            </div>
-          ) : (
-            <div className="max-w-2xl">
-              <p className="text-[12px] font-medium uppercase tracking-[0.28em] text-ivory/90">
-                Madeira Beach
-              </p>
-              <h1 className="mt-3 font-serif text-[2.55rem] font-medium leading-[0.98] tracking-tight text-ivory sm:text-5xl md:text-7xl">
-                The Beachmaker
-              </h1>
-              <div className="mt-3 space-y-1">
-                <p className="font-serif text-lg font-medium tracking-wide text-ivory/95 sm:text-xl md:text-2xl">
-                  Autograph Collection Hotel
-                </p>
-                <p className="font-serif text-lg font-medium tracking-wide text-ivory/95 sm:text-xl md:text-2xl">
-                  Marriott Branded Residences
-                </p>
-              </div>
-            </div>
-          )}
+        <div
+          ref={veilRef}
+          className="pointer-events-none absolute inset-0 z-[1] bg-[#1D252D]"
+          style={{ opacity: introOverlay }}
+          aria-hidden
+          data-hero-veil={introOverlay.toFixed(2)}
+        />
 
+        <div
+          ref={topScrimRef}
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[28%] bg-gradient-to-b from-[#1D252D]/65 via-[#1D252D]/25 to-transparent"
+          style={{ opacity: 0 }}
+          aria-hidden
+          data-hero-top-scrim
+        />
+
+        <div
+          ref={bottomScrimRef}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[55%] bg-gradient-to-t from-[#1D252D]/80 via-[#1D252D]/35 to-transparent"
+          style={{ opacity: 0 }}
+          aria-hidden
+        />
+
+        {showWelcome || showReasons ? (
           <div
-            className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4"
-            style={
-              scrub
-                ? { opacity: suiteCopyOn ? Math.max(textOpacity, 0.85) : textOpacity }
-                : undefined
-            }
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 pt-24 pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-center text-ivory sm:px-8 md:pt-20"
+            data-intro-phase={introPhase}
           >
             <button
               type="button"
-              onClick={() => openInquiry()}
-              data-hero-inquire
-              className="cta-gold min-h-11 px-7 py-3.5 text-xs uppercase tracking-[0.2em]"
+              onClick={skipIntro}
+              className="absolute right-4 top-[max(5.5rem,env(safe-area-inset-top)+4.5rem)] z-[25] text-[11px] uppercase tracking-[0.22em] text-ivory/55 hover:text-ivory sm:right-8"
             >
-              Inquire Now
+              Skip
             </button>
-            {scrub ? (
-              <button
-                type="button"
-                onClick={skipIntro}
-                className="text-xs uppercase tracking-[0.18em] text-ivory/80 underline-offset-4 hover:text-ivory hover:underline"
-              >
-                Skip intro
-              </button>
-            ) : (
-              <a
-                href="#residences"
-                className="text-xs uppercase tracking-[0.18em] text-ivory/85 underline-offset-4 hover:underline"
-              >
-                View Residences
-              </a>
-            )}
+
+            <div
+              className={`flex w-full max-w-4xl flex-col items-center justify-center ${
+                showReasons ? "gap-5 sm:gap-6" : "gap-8 sm:gap-10"
+              }`}
+            >
+              {showWelcome ? (
+                <h1 className="max-w-[16ch] font-serif text-[2.35rem] leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[5.5rem]">
+                  {typewriterText}
+                  {introPhase === "typewriter" ? (
+                    <span
+                      className="ml-1 inline-block w-[0.08em] bg-ivory align-baseline motion-safe:animate-pulse"
+                      style={{ height: "0.85em" }}
+                      aria-hidden
+                    />
+                  ) : null}
+                </h1>
+              ) : null}
+
+              {introPhase === "brands" ? (
+                <div className="space-y-3 motion-safe:animate-[fadeIn_0.9s_ease-out]">
+                  <p className="text-xs uppercase tracking-[0.28em] text-ivory/75 sm:text-sm md:text-base">
+                    Autograph Collection Hotel
+                  </p>
+                  <p className="text-xs uppercase tracking-[0.28em] text-ivory/75 sm:text-sm md:text-base">
+                    Marriott Branded Residences
+                  </p>
+                </div>
+              ) : null}
+
+              {showReasons ? (
+                <p className="max-w-2xl font-serif text-[1.55rem] leading-snug motion-safe:animate-[fadeIn_0.7s_ease-out] sm:text-4xl md:text-5xl">
+                  Here are 3 reasons to buy a residence.
+                </p>
+              ) : null}
+
+              {introPhase === "reasons" || introPhase === "scroll-cue" ? (
+                <ol className="mx-auto w-full max-w-2xl space-y-5 text-left sm:space-y-7">
+                  {REASONS.map((reason, i) => {
+                    const visible =
+                      introPhase === "scroll-cue" ||
+                      visibleReasonCount > i ||
+                      reducedMotionRef.current;
+                    return (
+                      <li
+                        key={reason}
+                        className={`grid grid-cols-[2.5rem_1fr] items-start gap-x-3 sm:grid-cols-[3.5rem_1fr] sm:gap-x-5 ${
+                          visible
+                            ? "motion-safe:animate-[dropIn_0.55s_ease-out]"
+                            : "invisible opacity-0"
+                        }`}
+                      >
+                        <span className="font-serif text-4xl leading-none text-[#94795D] sm:text-5xl md:text-[3.75rem]">
+                          {i + 1}
+                        </span>
+                        <p className="pt-[0.2em] text-[15px] leading-snug text-ivory/90 sm:text-[17px] md:text-[22px] md:leading-snug">
+                          {reason}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : null}
+
+              {introPhase === "scroll-cue" ? (
+                <div className="mt-1 flex flex-col items-center gap-5 motion-safe:animate-[fadeIn_0.7s_ease-out]">
+                  <p className="max-w-md text-sm text-ivory/85 sm:text-lg">
+                    Now that should be enough. But if you need more, scroll down.
+                  </p>
+                  <span className="flex flex-col items-center gap-2 text-ivory/45" aria-hidden>
+                    <span className="h-9 w-px bg-ivory/40" />
+                  </span>
+                </div>
+              ) : null}
+            </div>
           </div>
+        ) : null}
+
+        {/* Suite pricing — compact on mobile so all 3 cards fit inside the sticky frame */}
+        <div
+          ref={pricingRef}
+          className={
+            compactPricing
+              ? "absolute inset-0 z-30 flex flex-col justify-end px-3 pb-[calc(4.25rem+env(safe-area-inset-bottom))] pt-[max(5.5rem,env(safe-area-inset-top)+4.5rem)]"
+              : "absolute inset-0 z-30 flex flex-col justify-end px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-[max(5.75rem,env(safe-area-inset-top)+4.75rem)] md:px-10 md:pb-10 md:pt-28 lg:px-12"
+          }
+          style={{ opacity: 0, pointerEvents: "none" }}
+          aria-hidden
+          data-suite-pricing
+        >
+          <h2
+            className={
+              compactPricing
+                ? "max-w-xl shrink-0 font-serif text-[1.15rem] leading-snug text-ivory"
+                : "max-w-xl shrink-0 font-serif text-[1.35rem] leading-snug text-ivory sm:text-3xl md:text-4xl lg:text-[2.75rem]"
+            }
+          >
+            The reasons to buy are simple.
+            <span className="mt-0.5 block">So is the pricing.</span>
+          </h2>
+
+          <PricingCards compact={compactPricing} />
+
+          {introDone ? (
+            <button
+              type="button"
+              onClick={skipToContent}
+              className={
+                compactPricing
+                  ? "mt-1.5 shrink-0 self-start text-[9px] uppercase tracking-[0.16em] text-ivory/65 underline-offset-4"
+                  : "mt-3 shrink-0 self-start text-[10px] uppercase tracking-[0.18em] text-ivory/65 underline-offset-4 hover:text-ivory hover:underline sm:mt-5"
+              }
+            >
+              Skip intro
+            </button>
+          ) : null}
         </div>
       </div>
     </section>

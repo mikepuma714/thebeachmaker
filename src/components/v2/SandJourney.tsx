@@ -213,7 +213,7 @@ export function ProcessShoreline({ children }: { children: ReactNode }) {
             position: "sticky",
             top: HEADER_H,
             height: `calc(100svh - ${HEADER_H}px)`,
-            maxHeight: `calc(100dvh - ${HEADER_H}px)`,
+            maxHeight: `calc(100svh - ${HEADER_H}px)`,
           }}
         >
           <video

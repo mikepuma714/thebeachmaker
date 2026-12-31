@@ -15,6 +15,7 @@ import "./globals.css";
 const halvarStandIn = Barlow_Condensed({
   subsets: ["latin"],
   weight: ["500", "600"],
+  style: ["normal", "italic"],
   variable: "--font-halvar-standin",
   display: "swap",
   adjustFontFallback: false,
@@ -31,7 +32,7 @@ const ridleyStandIn = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "The Beachmaker, Autograph Collection Residences | Madeira Beach",
+    default: "The Beachmaker, Marriott Branded Residences | Madeira Beach",
     template: "%s | The Beachmaker",
   },
   description: ENTITY_DEFINITION,
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "The Beachmaker, Autograph Collection Residences",
+    title: "The Beachmaker, Marriott Branded Residences",
     description:
       "161 Resort Residences with 90 personal-use days and expertly managed, effortless ownership, plus 10 Private Penthouse Residences in Madeira Beach — one mile from John's Pass.",
     url: "/",
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Beachmaker, Autograph Collection Residences",
+    title: "The Beachmaker, Marriott Branded Residences",
     description:
       "161 Resort Residences and 10 Private Penthouse Residences in Madeira Beach, Florida.",
     images: ["/images/exterior-gulf-side-sunset-hero.webp"],
@@ -88,10 +89,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd data={organization} />
         <InquiryProvider>
           <SmoothScroll />
-          <SiteLoader />
-          <Header />
-          <main id="main">{children}</main>
-          <Footer />
+          {/* Full-viewport scroller on phones and touch screens; pass-through on desktop. */}
+          <div id="page-scroll">
+            <SiteLoader />
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+          </div>
           <InquiryModal />
           <ConciergeChat />
         </InquiryProvider>

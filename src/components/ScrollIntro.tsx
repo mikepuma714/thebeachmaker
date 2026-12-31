@@ -218,7 +218,7 @@ export function ScrollIntro() {
 
   return (
     <section ref={sectionRef} id="intro" className="intro-stage relative bg-bathysmal">
-      <div ref={pinRef} className="intro-pin relative min-h-[100svh] min-h-[100dvh] h-[100dvh] overflow-hidden">
+      <div ref={pinRef} className="intro-pin relative h-[100svh] min-h-[100svh] overflow-x-clip overflow-y-hidden">
         <Image
           src="/images/hero-poster.webp"
           alt="Golden-hour Gulf-side view of The Beachmaker at sunset"

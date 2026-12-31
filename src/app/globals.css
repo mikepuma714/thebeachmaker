@@ -72,6 +72,11 @@
   --foreground: #141b22;
 }
 
+html {
+  /* clip (not hidden) — preserves sticky and avoids iOS nested scroll traps */
+  overflow-x: clip;
+}
+
 html.lenis,
 html.lenis body {
   height: auto;
@@ -85,28 +90,57 @@ html.lenis.lenis-stopped {
   overflow: hidden;
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  overflow-x: clip;
   /* Clearance for the compact mobile Concierge icon / desktop pill. */
   padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 767px) {
   /* Keep flowing text from sitting under the circular Concierge FAB. */
-  main,
-  #after-intro,
-  section,
-  article {
-    padding-right: 0.25rem;
-  }
-
   [data-buyer-guides] li > a,
   [data-amenity-mode="stack"] li,
   #founders .grid > div,
-  #interactive table td:last-child {
+  #available [data-unit-card] {
     padding-right: 3.25rem;
+  }
+}
+
+@keyframes markerPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.7;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.85);
+    opacity: 0;
   }
 }
 
@@ -124,23 +158,22 @@ body {
 .intro-stage,
 .hero-v2-stage {
   height: 100svh;
-  height: 100dvh;
 }
 
-/* Pin/scrub distance is desktop-only — mobile/tablet stay a single static viewport. */
+/* Desktop frame-scrub path. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .intro-stage {
     height: 400vh;
   }
 
   /*
-   * Pin distance = height - 100vh.
-   * ~900vh stage ⇒ ~800vh pin so a 100px wheel tick advances only a few
-   * frames (La Vida–style). progress=1 lands as the next section arrives —
-   * suite frame holds full-bleed through unpin (no blank linen void).
+   * Pin distance = height - 100svh.
+   * Tightened vs the old 900vh so suite pricing settles and the next scroll
+   * exits into #available — no multi-flick frozen hold on the last frame.
    */
   .hero-v2-stage {
-    height: 900vh;
+    /* Pin ≈ 380vh — suite pricing settles near the end so the next scroll exits to #available. */
+    height: 480vh;
   }
 
   .featured-expand-stage {
@@ -156,6 +189,136 @@ body {
 .intro-pin,
 .hero-v2-pin {
   width: 100%;
+}
+
+.hero-v2-pin {
+  height: 100svh;
+  min-height: 100svh;
+}
+
+/*
+ * Phones, tablets and touch screens (STICKY_SCROLL_QUERY in lib/sticky-scroll.ts).
+ * The page scrolls inside a box that fills the visible viewport. Each scene is a
+ * tall track with a sticky frame the exact height of that box. The compositor holds
+ * the frame, so no script moves it against the scroll.
+ */
+@media (max-width: 1023px), (pointer: coarse) {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  #page-scroll {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: none;
+    scrollbar-gutter: auto;
+    /* --scroller-h is the measured height of this box (lib/sticky-scroll.ts). */
+    --frame-h: var(--scroller-h, 100dvh);
+  }
+
+  /* The fixed scroller is its own stacking context, so keep the launcher under its overlays. */
+  html[data-page-locked] [data-concierge-open] {
+    visibility: hidden;
+  }
+
+  .site-footer-end {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  .hero-v2-stage,
+  .hero-v2-pin {
+    width: 100%;
+    height: var(--frame-h);
+    min-height: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-v2-stage.hero-v2-stage--mobile-journey {
+      height: calc(var(--frame-h) * 2);
+    }
+
+    .featured-expand-stage {
+      height: calc(var(--frame-h) * 1.95);
+      min-height: 0;
+    }
+
+    .amenity-wipe-stage {
+      height: calc(var(--frame-h) * (1 + var(--amenity-slides, 6) * 0.26));
+      min-height: 0;
+    }
+
+    .hero-v2-stage--mobile-journey .hero-v2-pin,
+    .featured-expand-pin,
+    .detail-gallery-pin,
+    .amenity-wipe-pin {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: var(--frame-h);
+      min-height: 0;
+      overflow: hidden;
+      overflow: clip;
+    }
+
+    /* Stacked layout at every width: heading above, renderings below. */
+    .featured-expand-pin {
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .featured-expand-pin [data-featured-titles] {
+      position: relative;
+      top: auto;
+      translate: none;
+      display: block;
+      flex-shrink: 0;
+      background: var(--color-bathysmal, #111820);
+      padding: max(5.25rem, calc(env(safe-area-inset-top) + 4rem)) 1.25rem 1rem;
+    }
+
+    .featured-expand-pin [data-featured-titles] > span {
+      display: block;
+    }
+
+    .featured-expand-area {
+      position: relative;
+      inset: auto;
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow: hidden;
+      overflow: clip;
+    }
+
+    .featured-expand-track {
+      display: block;
+    }
+
+    .featured-expand-track > [data-featured-column] {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+    }
+
+    .featured-expand-focus {
+      /* Overrides the inline desktop card size; clip-path does the reveal. */
+      inset: 0;
+      width: auto !important;
+      height: auto !important;
+      will-change: clip-path;
+    }
+  }
 }
 
 @keyframes fadeUp {
