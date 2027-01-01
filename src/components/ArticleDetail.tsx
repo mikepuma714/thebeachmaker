@@ -73,7 +73,7 @@ export function ArticleDetail({
           <p className="mt-4 text-sm text-ink-soft/70">
             {article.author} · Updated {article.updatedAt}
           </p>
-          <div className="prose-beachmaker mt-10 text-ink-soft">
+          <div className="mt-10 text-ink-soft">
             <Markdown source={article.body} />
           </div>
           {article.faq.length > 0 ? (

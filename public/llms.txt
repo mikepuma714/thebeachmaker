@@ -29,6 +29,7 @@ Earliest owners may receive first selection of premier Residences, a luxury furn
 - /articles — Legacy journal URL (same articles as /insights)
 - /insights/the-beachmaker-madeira-beach-condo-hotel-explained — Condo-hotel ownership explained
 - /insights/condo-hotel-rental-program-revenue-split-personal-use — Condo-hotel rental programs: revenue splits, personal use & fees
+- /insights/condo-hotel-financing-florida-dscr-condotel-loans — Condo-hotel financing in Florida: non-warrantable loans, DSCR, down payments & reserves
 - /founders-club → /#founders
 - /blog → /insights
 
